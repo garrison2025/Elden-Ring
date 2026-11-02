@@ -1,0 +1,118 @@
+/**
+ * Google-facing static build integrity audit. This audits documents and
+ * internal links, not field Core Web Vitals, search ranking or GSC indexing.
+ */
+import {readFile,stat,access,readdir} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const origin='https://elden-ring-5i9.pages.dev';
+const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy'];
+const routePath=s=>s?'/'+s+'/':'/';
+const decode=s=>String(s).replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
+const clean=s=>decode(s.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();
+const exact=(html,re,label)=>{
+ const matches=[...html.matchAll(re)];
+ if(matches.length!==1)throw Error('[SEO AUDIT] '+label+' expected once; found '+matches.length);
+ return decode(matches[0][1]);
+};
+export async function auditSearchBuild(directory='dist'){
+ const root=path.resolve(directory);
+ const load=p=>readFile(path.join(root,p),'utf8');
+ const exists=async p=>{try{await access(path.join(root,p));return true}catch{return false}};
+ const info=JSON.parse(await load('deployment-info.json'));
+ const released=!info.researchNoindex;
+ const expected=routes.map(routePath).sort();
+ const result={releaseMode:released?'reviewed-seven-routes':'preview-noindex',
+  reviewedPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
+  missing:[],assetBytes:{},sections:null,limit:'No measured CWV/ranking claims'};
+ if(released){
+  if(JSON.stringify(info.indexedRoutes.slice().sort())!==JSON.stringify(expected))
+   throw Error('[SEO AUDIT] Unexpected published routes');
+  const sitemap=await load('sitemap.xml');
+  const mapped=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]).sort();
+  if(JSON.stringify(mapped)!==JSON.stringify(expected.map(x=>origin+x).sort()))
+   throw Error('[SEO AUDIT] Published sitemap != seven canonical URLs');
+ }
+ const titles=new Set(),descs=new Set();
+ for(const slug of routes){
+  const key=routePath(slug),html=await load((slug?slug+'/':'')+'index.html');
+  const title=clean(exact(html,/<title>([\s\S]*?)<\/title>/gi,'title '+key));
+  const desc=exact(html,/<meta\s+name="description"\s+content="([^"]+)"/gi,'description '+key);
+  const h1=clean(exact(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi,'H1 '+key));
+  const robots=exact(html,/<meta\s+name="robots"\s+content="([^"]+)"/gi,'robots '+key);
+  if(title.length<18||title.length>90||h1.length<12||desc.length<70||desc.length>260)
+   throw Error('[SEO AUDIT] Non-descriptive public title, H1 or description '+key);
+  if(titles.has(title)||descs.has(desc))throw Error('[SEO AUDIT] Duplicate titles/descriptions '+key);
+  titles.add(title);descs.add(desc);
+  if(!html.includes('lang="en"'))throw Error('[SEO AUDIT] Missing document language '+key);
+  const canon=[...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)];
+  const og=[...html.matchAll(/<meta\s+property="og:url"\s+content="([^"]+)"/g)];
+  const schemas=[...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if(!released){
+   if(!robots.startsWith('noindex')||canon.length||og.length||schemas.length)
+    throw Error('[SEO AUDIT] Preview is leaking public release metadata '+key);
+  }else{
+   if(robots!=='index,follow'||canon.length!==1||canon[0][1]!==origin+key||
+     og.length!==1||og[0][1]!==origin+key||schemas.length!==1)
+    throw Error('[SEO AUDIT] Canonical/robots/social/schema discrepancy '+key);
+   const graph=JSON.parse(schemas[0][1])['@graph'];
+   if(graph?.find(x=>x['@type']==='WebPage')?.url!==origin+key)
+    throw Error('[SEO AUDIT] WebPage schema canonical mismatch '+key);
+  }
+  result.reviewedPages.push({path:key,title,h1,descriptionLength:desc.length,robots});
+ }
+ const home=await load('index.html');
+ const reviewed=home.match(/<div class="tool-cards">([\s\S]*?)<\/div>/);
+ const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/);
+ const cardLinks=part=>[...part.matchAll(/<a\b([^>]+)>/g)].filter(x=>/class="panel tool-card"/.test(x[1])).map(x=>x[1].match(/\bhref="([^"]+)"/)?.[1]);
+ if(!reviewed||!research||!home.includes('id="research-title"')||
+  !home.includes('not approved for Google indexing'))
+  throw Error('[SEO AUDIT] Homepage has no explicit reviewed/research distinction');
+ const primary=cardLinks(reviewed[1]),secondary=cardLinks(research[1]);
+ if(JSON.stringify(primary)!==JSON.stringify(['build-planner/','class-optimizer/','level-rune-calculator/','equip-load-calculator/'])||
+  secondary.length!==7||secondary.some(x=>routes.includes(x.replaceAll('/',''))))
+  throw Error('[SEO AUDIT] Home reviewed tool priority changed or research incorrectly promoted');
+ result.sections={reviewedCards:primary.length,researchCards:secondary.length};
+ const dirs=['',...(await readdir(root,{withFileTypes:true})).filter(x=>x.isDirectory()).map(x=>x.name)];
+ for(const slug of dirs){
+  const htmlFile=(slug?slug+'/':'')+'index.html';
+  if(!await exists(htmlFile))continue;
+  const html=await load(htmlFile),base=new URL(routePath(slug),origin);
+  for(const x of html.matchAll(/<a\b[^>]*href=["']([^"']*)["']/g)){
+   const href=decode(x[1]).trim();
+   if(/^(?:mailto:|tel:|\/\/)/i.test(href))continue;
+   if(/^(?:javascript:|data:)/i.test(href)){result.missing.push([slug,href,'unsafe href']);continue}
+   let url;try{url=new URL(href,base)}catch{result.missing.push([slug,href,'malformed URL']);continue}
+   if(url.origin!==origin)continue;
+   const target=url.pathname.endsWith('/')?url.pathname+'index.html':url.pathname;
+   let file;try{file=decodeURIComponent(target).replace(/^\/+/,'')}catch{
+    result.missing.push([slug,href,'invalid encoding']);continue}
+   result.internalLinks++;
+   if(!await exists(file)){result.missing.push([slug,href,'missing page/file']);continue}
+   if(!routes.map(routePath).includes(url.pathname))result.unindexedLinks++;
+   if(url.hash&&routes.map(routePath).includes(url.pathname)){
+    const anchor=decodeURIComponent(url.hash.slice(1)),content=await load(file);
+    if(!content.includes('id="'+anchor+'"')&&!content.includes("id='"+anchor+"'"))
+     result.missing.push([slug,href,'missing target fragment']);
+    else result.verifiedFragments++;
+   }
+  }
+  for(const x of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/g)){
+   const href=decode(x[1]).trim();if(!href||href.startsWith('#'))continue;
+   let url;try{url=new URL(href,base)}catch{result.missing.push([slug,href,'invalid asset URL']);continue}
+   if(url.origin!==origin)continue;
+   const asset=decodeURIComponent(url.pathname).replace(/^\/+/,'');
+   if(!await exists(asset)){result.missing.push([slug,href,'missing asset']);continue}
+   if(/\.(?:css|mjs|js)$/i.test(asset))
+    result.assetBytes[asset]=(await stat(path.join(root,asset))).size;
+  }
+ }
+ if(result.missing.length)throw Error('[SEO AUDIT] Broken links, fragments or assets: '+JSON.stringify(result.missing.slice(0,22)));
+ result.performanceNote='JS/CSS bytes are file-size inventory only. Need measured mobile LCP, INP, CLS (CrUX/PageSpeed) for actual Web Vitals.';
+ return result;
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ auditSearchBuild(process.argv[2]||'dist').then(result=>{
+  console.log('[SEO AUDIT] PASS '+JSON.stringify(result,null,2));
+ }).catch(error=>{console.error(error.message);process.exitCode=1});
+}

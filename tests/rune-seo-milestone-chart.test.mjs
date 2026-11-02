@@ -56,7 +56,7 @@ test('homepage, title, H1, metadata and tool links focus one rune intent, not ne
  assert.ok(page.includes('<title>Elden Ring Level Calculator – Runes Per Level | Build Lab</title>'));
  assert.ok(page.includes('<h1>Elden Ring Level & Rune Calculator</h1>'));
  assert.ok(page.includes('<a href="#rune-level-chart">runes-per-level chart</a>'));
- assert.match(home,/<h1>Elden Ring calculators\.<em>Make every level count\.<\/em><\/h1>/);
+ assert.match(home,/<h1>Elden Ring calculators\. <em>Make every level count\.<\/em><\/h1>/);
  assert.ok(home.includes('href="level-rune-calculator/#rune-level-chart"'));
  assert.match(SEO_PAGE_INTENT['level-rune-calculator'].name,/Elden Ring Level Calculator/);
  assert.equal(Object.keys(SEO_PAGE_INTENT).length,7,'No new indexable URL was invented');

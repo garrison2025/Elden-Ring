@@ -1934,6 +1934,28 @@ try{
  assert.equal(equipMobile.tableScroll,true);
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[GOOGLE SEO CLASS / EQUIP BROWSER SMOKE] PASS: ten static base classes, exact 30%/70% boundary examples, no guessed gear or extra class, mobile safe tables.');
+
+ // Search-oriented information architecture in a real Chrome session.
+ // Core reviewed tools remain the first four actionable homepage cards,
+ // with non-indexed research available but explicitly distinguished.
+ await navigate('/');
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),4);
+ assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),7);
+ assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
+ assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
+ assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const auditHomeMobile=await evaluate("({viewport:window.innerWidth,width:document.documentElement.scrollWidth,reviewed:document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length,research:document.querySelectorAll('.research-cards .tool-card').length})");
+ assert.ok(auditHomeMobile.width<=auditHomeMobile.viewport+5,
+  'Home reviewed-vs-research sections must not create mobile page overflow: '+JSON.stringify(auditHomeMobile));
+ await send('Emulation.clearDeviceMetricsOverride');
+ await navigate('/privacy/');
+ assert.equal(await evaluate("document.querySelector('h1').textContent"),'Privacy & Browser Data');
+ assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
+ await navigate('/class-optimizer/');
+ assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Build Lab');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: distinct indexed tools, seven visible research previews, readable H1 and trust title, 375px no overflow.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
