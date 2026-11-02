@@ -31,7 +31,23 @@ function initRune(){
     else{$('#farm-runs').textContent=fmt(farmingRunsNeeded(from,to,budget??0,perRun));}
     status('Updated locally. Rune budget and farming yield are optional.');
   }catch(e){clearValues(['#rune-total','#next-cost','#reachable','#leftover','#farm-runs','#rune-formula']);status(e.message,true)}}
-  ['#from','#to','#budget','#runes-per-run'].forEach(s=>$(s).addEventListener('input',update));update();
+  ['#from','#to','#budget','#runes-per-run'].forEach(s=>$(s).addEventListener('input',update));
+  // Static, readable chart rows have optional action buttons. They do not
+  // create dozens of crawlable query-param URLs or persist user state.
+  // The actual level cost is always calculated by the existing formula.
+  const milestoneTable=$('#rune-level-chart');
+  if(milestoneTable)milestoneTable.addEventListener('click',event=>{
+    const action=event.target.closest('button[data-rune-target]');
+    if(!action||!milestoneTable.contains(action))return;
+    const target=Number(action.dataset.runeTarget);
+    if(!Number.isInteger(target)||target<2||target>713)return;
+    $('#from').value='1';
+    $('#to').value=String(target);
+    update();
+    $('#rune-inputs').scrollIntoView({behavior:'auto',block:'start'});
+    $('#from').focus({preventScroll:true});
+  });
+  update();
 }
 function classOptions(select,includeExtra=false){select.innerHTML=CLASSES.filter(c=>includeExtra||!c.dlc).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}${c.dlc?' · extra content':''}</option>`).join('')}
 function statInputs(root,values){root.innerHTML=STATS.map((name,i)=>`<label class="stat-field"><span>${name}</span><input data-stat="${i}" inputmode="numeric" type="number" min="1" max="99" step="1" value="${values[i]}"><small>${['VIG','MND','END','STR','DEX','INT','FAI','ARC'][i]}</small></label>`).join('')}
