@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDamageHandoffUrl,AR_DAMAGE_CHANNELS,AR_CONTEXT_SOURCE,parseDamageHandoffContext,makeReturnToArUrl,appendDamageHandoffContext} from '../public/src/damage-ar-handoff.mjs';
@@ -74,10 +75,9 @@ test('shared scenarios preserve only explicitly provided display-only context, w
  assert.deepEqual(parseDamageHandoffContext(merged.search),sourceContext);
 });
 test('AR calculator and Damage page keep source metadata untrusted and show clear undo behavior',()=>{
- const fs=await import('node:fs');
- const ar=fs.readFileSync(new URL('../public/src/weapon-ar-calculator-app.mjs',import.meta.url),'utf8');
- const damage=fs.readFileSync(new URL('../public/src/damage-reference-app.mjs',import.meta.url),'utf8');
- const html=fs.readFileSync(new URL('../public/damage-calculator/index.html',import.meta.url),'utf8');
+ const ar=readFileSync(new URL('../public/src/weapon-ar-calculator-app.mjs',import.meta.url),'utf8');
+ const damage=readFileSync(new URL('../public/src/damage-reference-app.mjs',import.meta.url),'utf8');
+ const html=readFileSync(new URL('../public/damage-calculator/index.html',import.meta.url),'utf8');
  assert.match(ar,/createDamageHandoffUrl\(location\.href,elements,context\)/);
  assert.match(ar,/m\.result\.names\.includes\(returnVariant\)/);
  assert.match(damage,/parseDamageHandoffContext\(location\.search\)/);
