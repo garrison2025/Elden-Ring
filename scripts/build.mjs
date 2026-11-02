@@ -45,11 +45,12 @@ async function pages(dir){const arr=[];for(const entry of await readdir(dir,{wit
 // release later enables indexing for the public calculators.
 const permanentlyWithheld=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
+ 'weapon-compare',
  'weapon-database','weapon-source-review','game-evidence-queue','validation-status',
  'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'
 ]);
 const strictResearch=Object.freeze([
- 'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status'
+ 'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status','weapon-compare'
 ]);
 // Publish real, crawlable milestone data for the existing rune-intent page.
 // Readable without client-side JS, generated directly from the same formula
