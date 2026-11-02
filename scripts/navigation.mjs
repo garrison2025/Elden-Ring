@@ -12,6 +12,7 @@ const additional=[
  ['weapon-upgrade-calculator/','Smithing Stones'],
  ['weapon-database/','Weapon Database'],
  ['weapon-ar-calculator/','Weapon AR Calculator'],
+ ['weapon-compare/','Weapon Compare (research)'],
  ['damage-calculator/','Damage Calculator'],
  ['updates/','Recent Updates']
 ];

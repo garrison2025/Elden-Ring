@@ -2,6 +2,7 @@ import {listCompactWeaponNames,searchLocalWeapons,findLocalWeaponFamily,describe
 import {COMPACT_SYNTHETIC_REGULATION} from '../data/ar-compact-synthetic.mjs';
 import {rankLocalWeaponVariants} from './ar-cross-weapon-ranking.mjs';
 import {compareWeaponPair} from './ar-weapon-compare.mjs';
+import {compareSourceWeaponLoadouts,inspectCompareVariant} from './weapon-compare-sourced.mjs';
 import {auditCompactRegulation} from './regulation-audit.mjs';
 import {auditRawMathParity} from './regulation-parity.mjs';
 import {calculateSourceUpgradeProgression} from './ar-upgrade-progression.mjs';
@@ -61,6 +62,20 @@ self.onmessage=event=>{
       somberUpgrade:m.somberUpgrade,stats:m.stats,twoHanded:m.twoHanded,
       allSource:m.allSource,reinforcement:m.reinforcement,wieldableOnly:m.wieldableOnly,
       gameVersion:version,sourceReference:reference
+     }),synthetic});
+    break;
+   }
+   case 'comparison-variant':{
+    if(!source)throw new RangeError('Load a source before selecting a comparison weapon.');
+    self.postMessage({op:'comparison-variant-result',requestId:m.requestId,
+     slot:m.slot,result:inspectCompareVariant(source,m.name,version,reference)});
+    break;
+   }
+   case 'comparison-multiple':{
+    if(!source)throw new RangeError('Load a source before comparing.');
+    self.postMessage({op:'comparison-multiple-result',requestId:m.requestId,
+     result:compareSourceWeaponLoadouts(source,m.selections,m.stats,{
+       twoHanded:m.twoHanded,gameVersion:version,sourceReference:reference
      }),synthetic});
     break;
    }
