@@ -1811,6 +1811,34 @@ try{
  assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200');
  console.log('[AR TO BOSS BLOOD BROWSER SMOKE] PASS: exact source context, two source encounters, untrusted URL validation, zero automatic statuses or frames.');
 
+
+ // Google-facing rune chart must be visible in HTML even before JS executes.
+ // JS only enhances it with user-initiated target selection and no new URLs.
+ await navigate('/level-rune-calculator/');
+ await waitFor("document.querySelectorAll('#rune-level-chart tbody tr').length===25",
+  'Build-generated 25-row rune cost chart is present in the real browser');
+ assert.equal(await evaluate("document.querySelector('[data-cumulative-rune-level=\"125\"]').textContent"),'3,984,881');
+ assert.equal(await evaluate("document.querySelector('[data-cumulative-rune-level=\"150\"]').textContent"),'7,112,459');
+ assert.equal(await evaluate("document.querySelector('[data-next-rune-level=\"150\"]').textContent"),'153,680');
+ assert.equal(await evaluate("document.querySelector('[data-cumulative-rune-level=\"713\"]').textContent"),'1,692,566,842');
+ assert.equal(await evaluate("document.querySelector('[data-next-rune-level=\"713\"]').textContent"),'MAX');
+ assert.ok((await evaluate("document.querySelector('#rune-level-chart').textContent")).includes('cost to buy the next level'));
+ await evaluate("document.querySelector('[data-rune-target=\"150\"]').click()");
+ assert.equal(await evaluate("document.getElementById('from').value"),'1');
+ assert.equal(await evaluate("document.getElementById('to').value"),'150');
+ assert.equal(await evaluate("document.getElementById('rune-total').textContent"),'7,112,459',
+  'Milestone selection must drive real calculator formula, not a copied static result');
+ assert.match(await evaluate("document.getElementById('rune-formula').textContent"),/From Lv 1 to Lv 150/);
+ assert.equal(await evaluate("location.search"),'','Selecting a chart milestone cannot generate duplicate crawlable parameter URLs');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const runeMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,tableOverflow:document.querySelector('.rune-chart-scroller').scrollWidth>document.querySelector('.rune-chart-scroller').clientWidth,chartRows:document.querySelectorAll('.rune-chart-table tbody tr').length})");
+ assert.ok(runeMobile.documentWidth<=runeMobile.viewport+5,
+  'Mobile 375px rune chart must scroll inside its own region: '+JSON.stringify(runeMobile));
+ assert.equal(runeMobile.tableOverflow,true,'Milestone table must be horizontally scrollable on 375px screen');
+ assert.equal(runeMobile.chartRows,25);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[RUNE SEO CHART BROWSER SMOKE] PASS: 25 static crawlable milestones, 1->150 exact cost, no duplicate URL, mobile table scroll.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){

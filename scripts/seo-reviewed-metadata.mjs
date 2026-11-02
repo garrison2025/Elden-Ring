@@ -5,14 +5,14 @@
  * All pages/queries outside approved index routes remain unchanged.
  */
 export const SEO_PAGE_INTENT=Object.freeze({
- '':Object.freeze({name:'Elden Ring Build Lab',kind:'homepage',
-  description:'Free, unofficial Elden Ring tools for character builds, level and rune budgets, starting classes and equip load. Browser-only calculations with clear limits.'}),
+ '':Object.freeze({name:'Elden Ring Calculators – Build, Rune & Equip Load Tools',kind:'homepage',
+  description:'Free Elden Ring calculators for character builds, rune and level costs, starting classes and equip-load tiers. Browser-only tools with clear source limitations.'}),
  'build-planner':Object.freeze({name:'Elden Ring Build Planner & Stats Calculator',kind:'tool',
   description:'Allocate eight Elden Ring stats, compare class starting points, budget levels and share a build. Equipment reference limitations are disclosed.'}),
  'class-optimizer':Object.freeze({name:'Elden Ring Starting Class Optimizer',kind:'tool',
   description:'Compare Elden Ring starting classes by the minimum levels needed for your chosen eight-attribute target, with optional extra-content origins.'}),
- 'level-rune-calculator':Object.freeze({name:'Elden Ring Rune & Level Calculator',kind:'tool',
-  description:'Calculate Elden Ring level-up rune costs, your total rune budget, reachable level and farming runs from values you enter.'}),
+ 'level-rune-calculator':Object.freeze({name:'Elden Ring Level Calculator – Runes Per Level',kind:'tool',
+  description:'Calculate Elden Ring level-up rune costs from level 1 to 713. View a static cost-per-level milestone chart and use the interactive rune budget calculator.'}),
  'equip-load-calculator':Object.freeze({name:'Elden Ring Equip Load Calculator',kind:'tool',
   description:'Calculate equip-load percentage and light, medium, heavy or overloaded weight tiers using your current equipped weight and maximum load.'}),
  'about':Object.freeze({name:'About Elden Ring Build Lab',kind:'editorial',

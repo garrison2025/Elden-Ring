@@ -74,6 +74,14 @@ const main=async()=>{
   'Shared Smithing Stone basket not in deployed HTML');
  assert(build.includes('id="build-equipment-open"'),
   'Build candidate-to-equipment handoff missing from Build Planner');
+ const runeChart=await read('level-rune-calculator/index.html');
+ assert(!runeChart.includes('BUILD_VERIFIED_RUNE_COST_CHART')&&
+  (runeChart.match(/<tr><th scope="row">Level /g)||[]).length===25&&
+  runeChart.includes('data-cumulative-rune-level="150">7,112,459</td>')&&
+  runeChart.includes('data-cumulative-rune-level="713">1,692,566,842</td>')&&
+  runeChart.includes('data-next-rune-level="713">MAX</td>')&&
+  runeChart.includes('id="rune-level-chart"'),
+  'Static, crawlable rune level-cost chart missing or not built from exact formula');
  assert(equipment.includes('id="equipment-weapon-fields"')&&
   equipment.includes('id="equipment-manual-fields"')&&
   equipment.includes('id="equipment-confirm"')&&
