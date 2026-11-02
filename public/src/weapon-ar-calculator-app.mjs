@@ -1,5 +1,5 @@
 import {POWER_STATS} from './weapon-ar.mjs';
-import {createDamageHandoffUrl} from './damage-ar-handoff.mjs';
+import {createDamageHandoffUrl,AR_CONTEXT_SOURCE} from './damage-ar-handoff.mjs';
 import {rankingToCsv} from './ar-cross-weapon-ranking.mjs';
 import {TARNISHED_V117_AFFINITIES} from './tarnished-same-input.mjs';
 import {makeTarnishedSameInputUrl,compareUserEnteredReferenceAr} from './tarnished-same-input.mjs';
@@ -235,8 +235,18 @@ const renderCompare=result=>{
   try{
    // Send all five channels, explicitly zeroing absent types (never keep
    // Damage Lab's fictional 500 physical AR default on elemental weapons).
-   damageLink.href=createDamageHandoffUrl(location.href,elements);
+   const context={
+    source:AR_CONTEXT_SOURCE,
+    weapon:selectedDescription.referenceFamily||$('qar-weapon').value,
+    variant:selectedVariant,upgrade:Number($('qar-upgrade').value),
+    grip:twoHanded?'2h':'1h',
+    stats:POWER_STATS.map(key=>safeStats()[key])
+   };
+   damageLink.href=createDamageHandoffUrl(location.href,elements,context);
    damageLink.hidden=false;
+   damageLink.title='Continue with '+context.weapon+' · '+context.variant+
+    ' · +'+context.upgrade+' · '+context.grip+
+    '. Editable URL context is not proof of source accuracy.';
   }catch{
    // Unsupported or ambiguous source components must not produce a link.
    damageLink.hidden=true;
