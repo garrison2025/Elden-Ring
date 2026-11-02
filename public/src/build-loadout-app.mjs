@@ -1,3 +1,4 @@
+import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
 import {V117_EXACT_TALISMAN_COMBOS} from './v117-talisman-combos-direct.mjs';
 import {
@@ -185,29 +186,28 @@ function render(){
    }
    make('p',{text:effectSelection.note},panel);
   }
-  const runeTear=exactV117RunePhysickSelectedAttributes(topStats(),evaluated.state,{
-   origin:byId('origin')?.value??'unverified'
+  const activeRune=byId('build-v117-rune-active')?.checked===true;
+  const activePhysick=byId('build-v117-physick-active')?.checked===true;
+  const activeSite=exactV117ActivationState(topStats(),evaluated.state,{
+   origin:byId('origin')?.value??'unverified',
+   runeActive:activeRune,physickActive:activePhysick
   });
-  if(runeTear.status==='EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH'){
-   const panel=make('section',{className:'build-armor-metric-panel',
-    id:'build-v117-rune-physick-selected-combo'},result);
-   make('h3',{text:'Two-source selected Rune + Physick attributes · public v1.17'},panel);
-   make('p',{text:'Godrick\'s Great Rune + Intelligence-knot Crystal Tear · '+runeTear.status},panel);
-   make('p',{text:'Independently composed and twice-observed selected-item stats: '+
-    ['VIG','MND','END','STR','DEX','INT','FAI','ARC']
-     .map((key,i)=>key+' '+runeTear.final[i]).join(' · ')},panel);
-   make('p',{text:runeTear.warning},panel);
-  }
-  const independentRuneTear=previewSelectedRunePhysickArithmetic(topStats(),evaluated.state,{
-   origin:byId('origin')?.value??'unverified'
-  });
-  if(independentRuneTear.status==='SELECTED_ATTRIBUTE_ARITHMETIC_ONLY'){
-   const panel=make('section',{className:'build-armor-metric-panel',
-    id:'build-rune-physick-arithmetic-preview'},result);
-   make('h3',{text:'Independent selected Rune + Physick attribute arithmetic (not site-certified)'},panel);
+  if(activeSite.status==='EXACT_V117_ACTIVATION_STATE_MATCH'){
+   const p=make('section',{className:'build-armor-metric-panel',
+    id:'build-v117-active-rune-physick'},result);
+   make('h3',{text:'Actual v1.17 reference activation · two independent Chrome reads'},p);
+   make('p',{text:'Great Rune '+(activeRune?'ON':'OFF')+' · Physick '+(activePhysick?'ON':'OFF')},p);
    make('p',{text:['VIG','MND','END','STR','DEX','INT','FAI','ARC']
-    .map((key,i)=>key+' '+topStats()[i]+' → '+independentRuneTear.final[i]).join(' · ')},panel);
-   make('p',{text:independentRuneTear.warning},panel);
+    .map((key,i)=>key+' '+activeSite.final[i]).join(' · ')},p);
+   make('p',{text:'Reference HP '+activeSite.scene.hp+' · FP '+activeSite.scene.fp+
+    ' · Stamina '+activeSite.scene.stamina+' · Max Equip Load '+activeSite.scene.maxLoad.toFixed(1)+
+    ' · Physical Defense '+activeSite.scene.physicalDefense+
+    ' · Magic Defense '+activeSite.scene.magicDefense},p);
+   make('p',{text:activeSite.note+
+    ' These are explicitly activated reference preview values; they are NOT silently applied to the Build optimizer or equipment AR.'},p);
+  }else if(evaluated.state.greatRune&&evaluated.state.crystalTears.some(Boolean)){
+   const p=make('section',{className:'build-armor-metric-panel'},result);
+   make('p',{text:'Rune/Physick numeric parity not established for these exact inputs: '+activeSite.note},p);
   }
   const directPair=observedV117TalismanPair(topStats(),evaluated.state,{
    origin:byId('origin')?.value??'unverified'
@@ -430,6 +430,12 @@ function createInputs(){
  }));
  const rune=field(effects,'Equipped Great Rune','text',{
   id:'build-loadout-rune',placeholder:'Exact name; not automatically activated in the game'
+ });
+ field(effects,'Activate Great Rune · reference-site preview','checkbox',{
+  id:'build-v117-rune-active'
+ });
+ field(effects,'Activate Physick · reference-site preview','checkbox',{
+  id:'build-v117-physick-active'
  });
  const spells=byId('build-loadout-spells');
  for(let i=0;i<10;i++)spellEntries.push(field(spells,'Spell '+(i+1),'text',{

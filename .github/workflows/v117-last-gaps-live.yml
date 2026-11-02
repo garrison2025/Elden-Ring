@@ -1,0 +1,37 @@
+name: Fresh v1.17 unresolved calculator live observations (8 independent Chromium sessions)
+on:
+  pull_request:
+    paths:
+      - scripts/probe-v117-last-gaps.mjs
+      - .github/workflows/v117-last-gaps-live.yml
+      - public/src/v117-spell-scaling-engine.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [armor, damage, spell, build]
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Visit the exact public v1.17 UI using actual Chrome
+        env:
+          V117_LAST_GAP_TASK: ${{ matrix.task }}
+          V117_LAST_GAP_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-last-gaps.mjs
+      - name: Archive untouched numeric observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-v117-last-${{ matrix.task }}-${{ matrix.pass }}
+          path: .audit/v117-last-gaps-${{ matrix.task }}-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,36 @@
+name: Double Chrome NEW v1.17 sorceries (Night Comet, Magic Glintblade)
+on:
+  pull_request:
+    paths:
+      - scripts/probe-v117-two-new-sorceries.mjs
+      - .github/workflows/v117-two-new-sorceries.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        spell: ["Magic Glintblade", "Night Comet"]
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read NEW real same-input v1.17 Spell table and fail if hidden
+        env:
+          V117_NEW_SPELL_PASS: ${{ matrix.pass }}
+          V117_NEW_SPELL_NAME: ${{ matrix.spell }}
+        run: node scripts/probe-v117-two-new-sorceries.mjs
+      - name: Archive actual source rows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-spell-${{ strategy.job-index }}
+          path: .audit/tarnished-new-spell-*.json
+          if-no-files-found: warn
+          retention-days: 30

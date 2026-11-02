@@ -31,9 +31,10 @@ test('other classes, base stats, equipment, talismans and additional tears are N
  }
  assert.throws(()=>exactV117RunePhysickSelectedAttributes(Array(8).fill(100),selected()),/1–99/);
 });
-test('Build UI explicitly shows this reference selection only, not real activation',()=>{
+test('historical selected-only record is retained as historical, but Build UI uses new real-activated reference',()=>{
  const ui=readFileSync(new URL('../public/src/build-loadout-app.mjs',import.meta.url),'utf8');
- assert.match(ui,/build-v117-rune-physick-selected-combo/);
- assert.match(ui,/runeTear.warning/);
+ assert.match(ui,/build-v117-active-rune-physick/);
+ assert.match(ui,/exactV117ActivationState/);
+ assert.doesNotMatch(ui,/id:'build-v117-rune-physick-selected-combo'/);
  assert.match(V117_RUNE_PHYSICK_SELECTED_SCENE.scope,/NOT actual in-game activation/);
 });

@@ -27,8 +27,10 @@ test('active effects, stat overflow, other equipment and unmeasured tear must fa
  state.crystalTears[0]='Unmeasured';
  assert.equal(previewSelectedRunePhysickArithmetic(base,state).status,'UNKNOWN_RUNE_PHYSICK_EFFECT');
 });
-test('Build UI exposes independently calculated but expressly unverified other-base contexts',()=>{
+test('Build UI uses ACTUAL two-browser activation switch evidence, not selection-only derived estimates',()=>{
  const app=readFileSync(new URL('../public/src/build-loadout-app.mjs',import.meta.url),'utf8');
- assert.match(app,/previewSelectedRunePhysickArithmetic\(topStats\(\),evaluated\.state/);
- assert.match(app,/id:'build-rune-physick-arithmetic-preview'/);
+ assert.match(app,/exactV117ActivationState\(topStats\(\),evaluated\.state/);
+ assert.match(app,/id:'build-v117-active-rune-physick'/);
+ assert.match(app,/runeActive:activeRune,physickActive:activePhysick/);
+ assert.doesNotMatch(app,/id:'build-rune-physick-arithmetic-preview'/);
 });
