@@ -376,6 +376,36 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 <p id="damage-v117-four-move-status" class="note" role="status" aria-live="polite">Verifying exact public v1.17 move inputs…</p>
 <p class="note">The site's displayed Physical Defense field was separately changed from 100 to 150 in two browser sessions, but the four displayed hit values did not change. This behavior is recorded rather than being passed as a correct target-defense model. Site DPS Single / Paired values 464 / 547 still lack independently matched source animation timing and are not certified.</p>
 </section>
+<section class="panel damage-rounding-audit" id="damage-v117-rounding-audit" aria-labelledby="damage-v117-rounding-heading">
+<div class="eyebrow">Repeatable evidence / bounded four-move check</div>
+<h2 id="damage-v117-rounding-heading">Why 297 and 298 differ · audit every attack-stage rounding step</h2>
+<p>Compare the existing <strong>continuous community defense formula</strong> to a <strong>candidate integer motion-stage</strong> and four separately recorded Tarnished.dev v1.17 hit outputs. The archived source scene is strictly fixed: Wretch STR 15 / DEX 20 (other stats 10), Uchigatana Standard +25, one-handed, physical AR 376, no buffs, Default enemy, NG. This tool replays those <em>existing reference records</em>, not live site data or your current custom attack form.</p>
+<div class="damage-rounding-controls">
+<label class="field" for="damage-rounding-display-defense">Defense readout shown by the reference website
+<select id="damage-rounding-display-defense">
+<option value="100">100 · recorded reference display</option>
+<option value="150">150 · alternate recorded UI readout (mapping unresolved)</option>
+</select></label>
+<button id="damage-rounding-run" class="btn alt" type="button">Run four-step numerical audit</button>
+</div>
+<p id="damage-rounding-status" class="note" role="status" aria-live="polite">Click Run to reproduce the four existing source observations. No network data is loaded.</p>
+<div id="damage-rounding-results" hidden>
+<div class="damage-rounding-metrics">
+<div><span>Recorded source rows</span><strong id="damage-rounding-source-count">—</strong></div>
+<div><span>Continuous model · integer display matches</span><strong id="damage-rounding-continuous-count">—</strong></div>
+<div><span>Integer motion-stage · display matches</span><strong id="damage-rounding-staged-count">—</strong></div>
+</div>
+<p id="damage-rounding-scene" class="note"></p>
+<div class="table-wrap damage-rounding-table-wrap" tabindex="0" role="region" aria-label="Four weapon actions: observed site output versus two independent local rounding sequences">
+<table class="datatable damage-rounding-table">
+<thead><tr><th scope="col">Actual recorded action</th><th scope="col">Motion %</th><th scope="col">AR × motion</th><th scope="col">Stage-rounded AR</th><th scope="col">Observed source hit</th><th scope="col">Continuous model · integer</th><th scope="col">Stage-round model · integer</th><th scope="col">Stage − source</th></tr></thead>
+<tbody id="damage-rounding-rows"></tbody>
+</table></div>
+<p id="damage-rounding-note" class="note"></p>
+<a id="damage-rounding-proof" href="https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818" target="_blank" rel="noopener noreferrer">Review original two-browser observation workflow</a>
+</div>
+<p class="note"><strong>Critical distinction:</strong> changing the source website's displayed Physical Defense field from 100 to 150 did not change its recorded hit table. We do not know whether that readout modifies the displayed target damage. When you choose 150 above, the local formulas treat it as an <em>experimental actual defense</em>, not a certified same-input match with the reference site. No player-build calculation, arbitrary weapon damage, animation DPS or current game-client Regulation 1.17.3 certification is inferred.</p>
+</section>
 <section class="panel" id="damage-frame-sequence" aria-labelledby="damage-frame-heading">
 <h2 id="damage-frame-heading">Independent animation-frame damage &amp; sequence DPS</h2>
 <p class="note">Give every attack its actual motion value, hit count, and total animation/recovery frame count. The engine computes each hit after your entered enemy defense/negation, sums the move sequence, then divides by elapsed frames. <strong>Unknown frames cannot be guessed from AR.</strong> Inputs above supply the five AR components, enemy and damage multiplier.</p>
