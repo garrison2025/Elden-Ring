@@ -78,7 +78,7 @@ test('UI evidence is opt-in and isolated, four explicit rows, safe text-only ren
  assert.match(app,/auditV117FourActionRounding\(\{/);
  assert.match(app,/cell\.textContent=String\(txt\)/);
  assert.match(app,/damage-rounding-display-defense'\)\.addEventListener\('change',invalidateRoundingAudit\)/);
- assert.match(app,/independentlyObservedLiveThisRun/);
+ assert.match(app,/No new live observation occurred/);
  assert.match(css,/damage-rounding-table-wrap\{overflow-x:auto/);
  assert.match(css,/@media\(max-width:520px\)/);
 });
