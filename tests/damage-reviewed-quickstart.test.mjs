@@ -60,6 +60,6 @@ test('UI integrates source-only AR and motion, frames remain empty and existing 
  assert.match(js,/set\('hitBuildups',''\)/);
  assert.match(js,/invalidateFrames\(\);invalidateTimeline\(\)/);
  assert.match(html,/Evidence is scoped, not all-or-nothing/);
- assert.match(html,/not automatically reproduce the reference website/);
+ assert.match(html,/not<\/strong> automatically reproduce the reference website/);
  assert.match(html,/noindex,follow/);
 });
