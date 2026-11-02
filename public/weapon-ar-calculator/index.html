@@ -104,6 +104,36 @@
 </section>
 </aside>
 </div>
+<section class="qar-insights" aria-labelledby="qar-insights-heading">
+<div class="qar-insights-heading"><div class="eyebrow">Source-derived decisions · not actual combat damage</div><h2 id="qar-insights-heading">Understand scaling before you spend levels or stones</h2><p>These two optional reports use the exact weapon, affinity and character inputs above. They reuse the same local Attack Rating calculation engine; no guessed values or network calls are needed after the initial source load.</p></div>
+<div class="qar-insights-layout">
+<section class="panel qar-insight-panel" aria-labelledby="qar-investment-title">
+<div class="qar-heading"><span class="qar-step">05</span><div><div class="eyebrow">One attribute at a time</div><h3 id="qar-investment-title">Stat investment / scaling</h3></div></div>
+<p>How much nominal AR do you gain by investing <strong>+1, +5 or +10 points</strong> in STR, DEX, INT, FAI or ARC? Other attributes, your selected reinforcement and grip stay fixed. Exact caps at 99 and newly met wield requirements are explicit.</p>
+<button id="qar-investment-run" class="btn alt" type="button" disabled>Calculate stat point gains</button>
+<p id="qar-investment-status" class="qar-status" role="status" aria-live="polite">Choose a source-defined weapon and calculate your AR first.</p>
+<div id="qar-investment-results" hidden>
+<p id="qar-investment-basis" class="qar-fineprint"></p>
+<div class="table-wrap qar-insight-table-wrap" role="region" tabindex="0" aria-label="Scrollable stat investment table">
+<table class="datatable qar-insight-table"><thead><tr><th scope="col">Attribute</th><th scope="col">Points used</th><th scope="col">Before → after</th><th scope="col">Nominal AR</th><th scope="col">AR gained</th><th scope="col">AR per point</th><th scope="col">Newly met requirement</th></tr></thead><tbody id="qar-investment-rows"></tbody></table>
+</div></div>
+<p class="qar-fineprint">This is a marginal AR comparison, <strong>not</strong> the best build allocation: points may affect requirements, caps or non-AR outcomes. Near the 99 cap, an attempted +10 can use fewer points. Out-of-requirement baseline AR can be penalized.</p>
+</section>
+<section class="panel qar-insight-panel" aria-labelledby="qar-upgrade-title">
+<div class="qar-heading"><span class="qar-step">06</span><div><div class="eyebrow">Every supplied reinforcement step</div><h3 id="qar-upgrade-title">Upgrade Attack Rating curve</h3></div></div>
+<p>Compare each <strong>source-defined reinforcement level</strong> without changing weapon, affinity or attributes. See 1H/2H nominal AR and their difference. Normal weapons can have +0–+25; Somber weapons use the source's supported range, normally +0–+10.</p>
+<button id="qar-upgrades-run" class="btn alt" type="button" disabled>Calculate full upgrade curve</button>
+<p id="qar-upgrades-status" class="qar-status" role="status" aria-live="polite">Choose an exact weapon to see the legal source steps.</p>
+<div id="qar-upgrades-results" hidden>
+<p id="qar-upgrades-basis" class="qar-fineprint"></p>
+<div class="table-wrap qar-insight-table-wrap" role="region" tabindex="0" aria-label="Scrollable upgrade comparison table">
+<table class="datatable qar-insight-table"><thead><tr><th scope="col">Reinforcement</th><th scope="col">One-hand AR</th><th scope="col">Two-hand AR</th><th scope="col">Grip difference</th><th scope="col">Requirement status</th></tr></thead><tbody id="qar-upgrades-rows"></tbody></table>
+</div></div>
+<p class="qar-fineprint">Unavailable steps are shown as unavailable, not interpolated. No smithing stone cost, skill damage, weapon status buildup, real opponent damage or gameplay certification is inferred.</p>
+</section>
+</div>
+<p class="qar-fineprint">Need to compare different armaments or two distinct affinities directly? Use the <a href="../weapon-compare/">Weapon Comparison Table</a> (2–4 configurations, same shared stats). That is a separate research tool; it does not make the nominal-AR winner a combat-damage winner.</p>
+</section>
 <section class="panel qar-ranking-panel" id="qar-rank-panel" hidden aria-labelledby="qar-rank-heading">
 <div class="qar-heading"><span class="qar-step">04</span><div><div class="eyebrow">Weapon AR ranking / exact source variants</div><h2 id="qar-rank-heading">Compare multiple weapon Attack Ratings</h2></div></div>
 <p>Rank source-defined weapons and legal affinities using the <strong>same five character attributes</strong> above. Choose independent Regular and Somber upgrade levels. Grip is taken from the main calculator checkbox. Every displayed nominal AR is calculated locally from the explicitly loaded dataset, never from +0 catalogue attack sums.</p>
