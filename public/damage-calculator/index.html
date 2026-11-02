@@ -234,6 +234,28 @@
 <p id="damage-frame-status" class="note" role="status" aria-live="polite">Enter actual motion and frame data to calculate. No motion/frames are auto-generated from a weapon name.</p>
 <p class="note">Not yet verified against a selected Tarnished.dev Damage moveset unless precisely matching live move parameters and enemy context are available. This is a real parameter-driven formula, not an observed reference output being replayed.</p>
 </section>
+<section class="panel" id="damage-first-proc-timeline" aria-labelledby="damage-timeline-heading">
+<h2 id="damage-timeline-heading">Multi-hit status → first-proc → post-proc damage timeline</h2>
+<p class="note"><strong>Experimental, manual what-if only.</strong> Use the move rows immediately above. Enter motion values, frames, and an <strong>exact buildup value for each landed hit</strong> (including explicit zeros). The hit that reaches the threshold keeps pre-proc damage factors; only <em>later</em> hits use your optional hypothetical post-proc factors. A threshold prediction is <strong>not a confirmed nearby status event</strong> and never activates the separate proc-triggered equipment controls.</p>
+<div class="damage-field-grid">
+<label class="field">Status type <select id="damage-timeline-type"><option value="blood">Blood Loss</option><option value="frost">Frostbite</option><option value="poison">Poison</option><option value="rot">Scarlet Rot</option><option value="sleep">Sleep</option><option value="madness">Madness</option></select></label>
+<label class="field">Target first-proc buildup threshold <input id="damage-timeline-threshold" type="number" min=".001" max="100000" step=".001" value="200"></label>
+<label class="field">Buildup already present <input id="damage-timeline-start" type="number" min="0" max="100000" step=".001" value="0"></label>
+<label class="field">Hypothetical pre-defense attack factor after proc <input id="damage-timeline-post-attack" type="number" min="0" max="5" step=".001" value="1"></label>
+<label class="field">Hypothetical post-negation taken-damage factor after proc <input id="damage-timeline-post-taken" type="number" min="0" max="5" step=".001" value="1"></label>
+<label class="field">Manually supplied extra proc damage on crossing hit <input id="damage-timeline-burst" type="number" min="0" max="1000000" step=".001" value="0"></label>
+</div>
+<label class="damage-status-immunity"><input id="damage-timeline-immune" type="checkbox"> Target is immune to this status (no first proc)</label>
+<div class="workbench-actions"><button type="button" class="btn" id="damage-timeline-calculate">Calculate per-hit status phases</button></div>
+<div class="metric-grid">
+<div class="metric"><div class="metric-label">Hypothetical sequence damage, including manual burst</div><strong id="damage-timeline-total">—</strong></div>
+<div class="metric"><div class="metric-label">Scenario DPS from entered frames</div><strong id="damage-timeline-dps">—</strong></div>
+<div class="metric"><div class="metric-label">First threshold crossing · landed hit #</div><strong id="damage-timeline-first">—</strong></div>
+</div>
+<p id="damage-timeline-status" class="note" role="status" aria-live="polite" data-state="unverified">This is a local scenario calculator, not measured game damage. Enter per-hit buildup values in the move rows above.</p>
+<div class="table-wrap"><table class="datatable"><thead><tr><th>Move / landed hit</th><th>MV %</th><th>Buildup</th><th>Meter*</th><th>Damage phase</th><th>Hit damage</th><th>Manual proc burst</th><th>Total</th></tr></thead><tbody id="damage-timeline-rows"></tbody></table></div>
+<p class="note">*Meter is deliberately not modeled after the first proc. No decay, rising resistance, repeated procs, actual hit timestamps, immunity discovery, buff expiry, or game-client rounding are inferred. Multipliers and burst are user-supplied, <strong>not default Elden Ring values</strong>. Do not use this experimental panel as a verified gameplay prediction.</p>
+</section>
 <section class="panel damage-method">
 <h2>How this preview works</h2>
 <p><strong>For each damage type:</strong> Attack Rating × selected motion value × pre-defense multiplier → defense-ratio attenuation → enemy percentage negation → post-negation multiplier. The five remaining amounts are added for damage per hit; estimated DPS multiplies by the user's attacks-per-second value.</p>
