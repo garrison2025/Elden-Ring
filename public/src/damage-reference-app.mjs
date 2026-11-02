@@ -49,12 +49,20 @@ for(const item of SPECIAL_TALISMAN_EFFECTS){
  specialTalCheckboxes.set(item.id,checkbox);
  label.append(document.createTextNode(' '+item.name));
  const cap=make('small',label);cap.textContent=item.consecutive?' · successive-hit tier':
+ item.procTriggered?' · confirmed recent status proc':
  ' · '+Math.round((item.pve-1)*1000)/10+'% PvE';
 }
 const specialParams=()=>{
  const c=config(),attackKind=$('damage-special-kind').value;
  return{talismans:[...specialTalCheckboxes].filter(([,x])=>x.checked).map(([id])=>id),
-  chestArmor:$('damage-special-chest').value,
+  chestArmor:$('damage-special-chest').value,headArmor:$('damage-special-head').value,
+  poisonedHandInActiveSlot:$('damage-special-poisoned-hand').checked,
+  bloodProcConfirmed:$('damage-special-blood-confirmed').checked,
+  poisonOrRotProcConfirmed:$('damage-special-poison-confirmed').checked,
+  bloodSecondsElapsed:$('damage-special-blood-confirmed').checked?
+   ($('damage-special-blood-elapsed').value.trim()===''?null:Number($('damage-special-blood-elapsed').value)):null,
+  poisonSecondsElapsed:$('damage-special-poison-confirmed').checked?
+   ($('damage-special-poison-elapsed').value.trim()===''?null:Number($('damage-special-poison-elapsed').value)):null,
   auraBuff:$('damage-special-aura').value,bodyBuff:$('damage-special-body').value,attackKind,
   pvp:$('damage-special-pvp').value==='pvp',
   twoHanded:$('damage-special-twohand').checked,
@@ -77,6 +85,12 @@ function renderSpecial(base){
  try{
   const effects=calculateSituationalEquipmentEffects(specialParams());
   const preview=previewSpecialDamage(base,effects);
+  if(effects.triggered.active.length||effects.triggered.inactive.length){
+   const p=make('p',details);
+   p.textContent='Timed status effects: '+effects.triggered.active.length+
+    ' active, '+effects.triggered.inactive.length+' inactive. '+
+    'A status threshold estimate never confirms an actual proc.';
+  }
   if(effects.successive.active.length||effects.successive.unverified.length||
     effects.successive.inactive.length){
    const p=make('p',details);
@@ -200,6 +214,20 @@ function restoreFromUrl(){
  if(['0','1','2','3'].includes(tier))$('damage-special-tier').value=tier;
  if(params.get('sthorny')==='1')$('damage-special-thorny').checked=true;
  if(params.get('smildex')==='1')$('damage-special-millicent-dex').checked=true;
+ const head=params.get('shead');
+ if(['','white-mask','mushroom-crown'].includes(head))$('damage-special-head').value=head;
+ if(params.get('sphand')==='1')$('damage-special-poisoned-hand').checked=true;
+ // The URL can carry a user-confirmed actual event and elapsed time, but
+ // NEVER infer activation from status estimator fields or equipment alone.
+ const getElapsed=(flag,t,id,field)=>{
+  if(params.get(flag)!=='1')return;
+  const raw=params.get(t);
+  if(raw===null||!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(raw)||
+   Number(raw)>300)return;
+  $(id).checked=true;$(field).value=raw;
+ };
+ getElapsed('sbproc','sbtime','damage-special-blood-confirmed','damage-special-blood-elapsed');
+ getElapsed('spproc','sptime','damage-special-poison-confirmed','damage-special-poison-elapsed');
  const chest=params.get('sarmor');
  if(chest===null||['','raptor','gravebird'].includes(chest))$('damage-special-chest').value=chest??'';
  const skind=params.get('sattack');
@@ -225,7 +253,10 @@ specialGroup.addEventListener('change',render);
 for(const id of ['damage-special-kind','damage-special-pvp','damage-special-spell',
  'damage-special-aura','damage-special-body','damage-special-chest','damage-special-twohand','damage-special-paired',
  'damage-special-fullhp','damage-special-charged',
- 'damage-special-tier','damage-special-thorny','damage-special-millicent-dex'])
+ 'damage-special-tier','damage-special-thorny','damage-special-millicent-dex',
+ 'damage-special-head','damage-special-poisoned-hand',
+ 'damage-special-blood-confirmed','damage-special-poison-confirmed',
+ 'damage-special-blood-elapsed','damage-special-poison-elapsed'])
  $(id).addEventListener('change',render);
 for(const parent of [attackRow,tbody]){
  parent.addEventListener('input',render);
@@ -252,6 +283,16 @@ $('damage-copy').addEventListener('click',async()=>{
   const sp=specialParams();
   if(sp.talismans.length)url.searchParams.set('special',sp.talismans.join(','));
   if(sp.chestArmor)url.searchParams.set('sarmor',sp.chestArmor);
+  if(sp.headArmor)url.searchParams.set('shead',sp.headArmor);
+  if(sp.poisonedHandInActiveSlot)url.searchParams.set('sphand','1');
+  if(sp.bloodProcConfirmed){
+   url.searchParams.set('sbproc','1');
+   url.searchParams.set('sbtime',String(sp.bloodSecondsElapsed));
+  }
+  if(sp.poisonOrRotProcConfirmed){
+   url.searchParams.set('spproc','1');
+   url.searchParams.set('sptime',String(sp.poisonSecondsElapsed));
+  }
   if(sp.auraBuff)url.searchParams.set('saura',sp.auraBuff);
   if(sp.bodyBuff)url.searchParams.set('sbody',sp.bodyBuff);
   if(sp.attackKind!=='normal')url.searchParams.set('sattack',sp.attackKind);

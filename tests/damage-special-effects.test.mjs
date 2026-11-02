@@ -54,7 +54,7 @@ test('full-HP Ritual Sword applies to melee and sorcery only when explicitly ful
  assert.equal(stacked.knownMultiplier,1.3915);
 });
 test('all inputs have hard bounds, invalid equipment never gets a partial advertised success',()=>{
- assert.equal(TAL.length,10);assert.equal(ARMOR.length,2);
+ assert.equal(TAL.length,12);assert.equal(ARMOR.length,2);
  assert.throws(()=>run({talismans:['no-such-item']}),/supported talismans/);
  assert.throws(()=>run({talismans:Array(5).fill('claw')}),/at most four/);
  assert.throws(()=>run({talismans:['claw','claw']}),/different/);

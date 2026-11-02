@@ -1,4 +1,4 @@
-import {SPECIAL_TALISMAN_EFFECTS,SPECIAL_CHEST_EFFECTS} from './damage-special-effects.mjs';
+import {SPECIAL_TALISMAN_EFFECTS,SPECIAL_CHEST_EFFECTS,SPECIAL_HEAD_EFFECTS} from './damage-special-effects.mjs';
 import {exactV117MixedTalismanRuneTear} from './v117-mixed-talisman-rune-tear.mjs';
 import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
@@ -117,12 +117,15 @@ function render(){
   // buff activation, motion, fake AR, or enemy values silently inferred.
   const specialByName=new Map(SPECIAL_TALISMAN_EFFECTS.map(x=>[x.name,x.id]));
   const chestByName=new Map(SPECIAL_CHEST_EFFECTS.map(x=>[x.name,x.id]));
+  const headByName=new Map(SPECIAL_HEAD_EFFECTS.map(x=>[x.name,x.id]));
   const knownTal= [...new Set(evaluated.state.talismans.filter(x=>specialByName.has(x)).map(x=>specialByName.get(x)))];
   const chest=chestByName.get(evaluated.state.armorSlots[1]?.name)||'';
-  if(!unwearable&&(knownTal.length||chest)){
+  const head=headByName.get(evaluated.state.armorSlots[0]?.name)||'';
+  if(!unwearable&&(knownTal.length||chest||head)){
    const link=new URL('../damage-calculator/',location.href);
    if(knownTal.length)link.searchParams.set('special',knownTal.join(','));
    if(chest)link.searchParams.set('sarmor',chest);
+   if(head)link.searchParams.set('shead',head);
    const el=make('section',{className:'build-armor-metric-panel',
     id:'build-special-combat-handoff'},result);
    make('h3',{text:'Continue · situational combat effects'},el);
@@ -130,7 +133,8 @@ function render(){
    a.textContent='Open Damage special effects with equipped items';
    make('p',{text:'Transfers '+knownTal.length+' modeled talisman(s)'+
     (chest?' and '+evaluated.state.armorSlots[1].name:'')+
-    '. Choose the actual attack and HP/stance conditions there, and enter weapon AR and enemy defense yourself. Other equipped effects are NOT automatically added or claimed modeled.'},el);
+    (head?' and '+evaluated.state.armorSlots[0].name:'')+
+    '. Choose actual attack, HP/stance, and status proc/time conditions there. Selecting a bleed/poison talisman or head armor NEVER assumes a status proc has occurred. Enter AR and enemy defenses yourself; other effects are not automatically applied.'},el);
   }
   const armorStats=summarizeEquippedArmorMetrics(evaluated.state,armorReference?.armors??null);
   if(armorStats.equipped>0){

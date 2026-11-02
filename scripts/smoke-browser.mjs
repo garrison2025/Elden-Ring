@@ -1326,6 +1326,26 @@ try{
  // Status calculator never modifies the verified underlying AR/defense formula.
  await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='3 landed hits'",
   'First-proc arithmetic: 200 resistance, 80 effective buildup each, first on third hit');
+ // Status estimator does not auto-activate status-proc damage multipliers.
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  'Status threshold prediction must NOT auto-enable the proc buff');
+ await navigate('/damage-calculator/?special=lord-blood&shead=white-mask');
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  'Equipping Blood talisman + mask without actual confirmed event stays unbuffed');
+ await navigate('/damage-calculator/?special=lord-blood&shead=white-mask&sbproc=1&sbtime=19');
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1.32'",
+  'Actual nearby Blood proc at 19 sec activates 20% Lord and 10% White Mask');
+ assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'554.727',
+  'Source-backed active Blood bonuses multiply rather than add');
+ assert.equal(await evaluate("document.querySelector('#damage-total').textContent"),'420.248',
+  'Existing base community model must not be modified by status events');
+ await evaluate("(()=>{const x=document.querySelector('#damage-special-blood-elapsed');x.value='20';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  '20-second Blood buffs expire instead of persisting indefinitely');
+ await navigate('/damage-calculator/?special=kindred-rot&shead=mushroom-crown&sphand=1&spproc=1&sptime=25');
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1.075'",
+  'After 25s only 30s Poisoned Hand remains, while 20s Rot talisman/crown expire');
+ await navigate('/damage-calculator/');
  assert.equal(await evaluate("document.querySelector('#damage-status-resistance').textContent"),'Robustness');
  await evaluate("(()=>{const c=document.querySelector('#damage-status-immune');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='Immune'",
