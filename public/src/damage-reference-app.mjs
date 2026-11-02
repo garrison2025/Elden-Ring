@@ -13,6 +13,7 @@ import {BOSS_BLEED_REFERENCES,resolveBossBleedReference}
 import {estimateBossFirstBloodHits} from './damage-boss-first-hit-quick.mjs';
 import {estimateBossVariableBloodHits,proposeRepeatingThrustPattern}
  from './damage-boss-hit-pattern.mjs';
+import {readBossBloodRoute,makeBossBloodRouteUrl} from './boss-blood-route.mjs';
 import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood,suggestSourcedWeaponBaseBlood}
  from './damage-sourced-weapon-blood.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
@@ -354,8 +355,11 @@ $('damage-copy').addEventListener('click',async()=>{
   if(sp.arIncludesMillicentDexBonus)url.searchParams.set('smildex','1');
   if(url.toString().length>1800)throw Error('Scenario URL exceeds the safe length cap.');
   calculateSituationalEquipmentEffects(sp);
-  const shareUrl=linkedArStillSame()?
+  let shareUrl=linkedArStillSame()?
    appendDamageHandoffContext(url.toString(),linkedArContext):url.toString();
+  if(bossReferenceSelect.value)
+   shareUrl=makeBossBloodRouteUrl(shareUrl,bossReferenceSelect.value);
+  if(shareUrl.length>1800)throw Error('Scenario URL exceeds the safe length cap after adding source context.');
   await navigator.clipboard.writeText(shareUrl);
   feedback('Scenario URL copied. It contains the chosen values in the URL query; opening the link reveals those values to the hosting provider.');
  }catch(e){feedback('Copy unavailable: '+e.message,true)}
@@ -1035,4 +1039,29 @@ for(const parent of [attackRow,tbody])parent.addEventListener('input',invalidate
 for(const key of ['damage-physical-type','damage-buff','damage-post-buff','damage-frame-fps']){
  $(key).addEventListener('input',invalidateTimeline);
  $(key).addEventListener('change',invalidateTimeline);
+}
+
+
+// Source-scoped deep-link hydration runs LAST, after every Boss/status
+// listener and guard is registered. It makes a selection only; NEVER applies
+// Boss thresholds, weapon status, manual damage or a first-proc result.
+// URL strings remain editable and do not confer evidence authenticity.
+const fromArBossRoute=readBossBloodRoute(location.search);
+if(fromArBossRoute){
+ bossReferenceSelect.value=fromArBossRoute;
+ bossReferenceSelect.dispatchEvent(new Event('change',{bubbles:true}));
+ const selection=$('damage-boss-route-feedback');
+ const matched=BOSS_BLEED_REFERENCES.find(x=>x.id===fromArBossRoute);
+ const provenance=linkedArContext?
+  ('Linked weapon input: '+linkedArContext.weapon+' · '+linkedArContext.variant+
+   ' · +'+linkedArContext.upgrade+' · '+linkedArContext.grip+
+   ' · STR/DEX/INT/FAI/ARC '+linkedArContext.stats.join('/')+'. '):
+  'No validated AR source context accompanies this editable URL. ';
+ selection.hidden=false;
+ selection.textContent='Selected '+matched.name+' ('+matched.phase+') from an editable browser link. '+
+  provenance+'This is only a community NG-solo Blood Loss threshold PREVIEW: it has not'+
+  ' been applied to the multi-hit timeline, actual effective hit buildup remains'+
+  ' blank, and weapon affinity/Arcane/skill status effects are NOT inferred.'+
+  ' Choose a sourced innate base value only if appropriate, confirm actual effective'+
+  ' buildup, then explicitly calculate.';
 }
