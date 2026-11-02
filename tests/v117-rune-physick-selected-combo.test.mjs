@@ -37,5 +37,5 @@ test('historical selected-only record is retained as historical, but Build UI us
  assert.match(ui,/build-v117-active-rune-physick/);
  assert.match(ui,/exactV117ActivationState/);
  assert.doesNotMatch(ui,/id:'build-v117-rune-physick-selected-combo'/);
- assert.match(V117_RUNE_PHYSICK_SELECTED_SCENE.scope,/NOT actual in-game activation/);
+ assert.match(V117_RUNE_PHYSICK_SELECTED_SCENE.scope,/SUPERSEDED/);
 });
