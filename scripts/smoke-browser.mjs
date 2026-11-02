@@ -1688,6 +1688,43 @@ try{
  assert.match(await evaluate("document.getElementById('damage-boss-hit-feedback').textContent"),/First Blood Loss estimate not available/);
  console.log('[BOSS BLOOD QUICK HITS BROWSER SMOKE] PASS: existing source thresholds, user buildup only, exact no-decay hit counts, fresh input and no-frame/no-DPS guard.');
 
+
+ // Sourced innate Blood Loss is not effective per-landed-hit buildup. The
+ // real-browser workflow MUST forbid an implicit weapon → Boss estimate.
+ await navigate('/damage-calculator/');
+ await waitFor("document.getElementById('damage-weapon-blood-source-select')?.options.length===4",
+  'Three per-weapon community Blood Loss references are rendered');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'',
+  'Weapon innate base may not become a fictional default effective hit');
+ await evaluate("(()=>{const x=document.getElementById('damage-weapon-blood-source-select');x.value='uchigatana-base-blood';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-preview').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'45');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-copy').disabled"),true);
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true);
+ await evaluate("document.getElementById('damage-weapon-blood-source-confirm').click()");
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-copy').disabled"),false);
+ await evaluate("document.getElementById('damage-weapon-blood-source-copy').click()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'45');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true,
+  'User-confirmed base value is copied, not automatically calculated');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-confirm').checked"),false);
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-copy').disabled"),true);
+ await evaluate("(()=>{const b=document.getElementById('damage-boss-bleed-select');b.value='godrick-stormveil-ng';b.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-boss-hit-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-count').textContent"),'8',
+  'First-proc is 8 theoretical landed hits only if 45 is actual effective buildup');
+ await evaluate("(()=>{const x=document.getElementById('damage-weapon-blood-source-select');x.value='morning-star-base-blood';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'50');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'',
+  'Switching source weapon clears prior source-copied effective hit amount');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true,
+  'Old Boss hit count is stale after source-weapon change');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-copy').disabled"),true);
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-hit-buildup');x.value='72';x.dispatchEvent(new Event('input',{bubbles:true}));const s=document.getElementById('damage-weapon-blood-source-select');s.value='flamberge-base-blood';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'72',
+  'Switching reference does not overwrite unrelated player-typed effective buildup');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'55');
+ console.log('[SOURCED WEAPON BLEED BROWSER SMOKE] PASS: exact three weapon sources, explicit per-hit confirmation, no auto calculation and stale source copy removal.');
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
