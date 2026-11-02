@@ -1,3 +1,4 @@
+import {SPECIAL_TALISMAN_EFFECTS,SPECIAL_CHEST_EFFECTS} from './damage-special-effects.mjs';
 import {exactV117MixedTalismanRuneTear} from './v117-mixed-talisman-rune-tear.mjs';
 import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
@@ -112,6 +113,25 @@ function render(){
   }
   // The separate opt-in armor roster can also populate Build's armor-only
   // negations/resistances/poise; unknown entries never turn into zero.
+  // One-click transfer of EQUIPPED special items ONLY; no attack type,
+  // buff activation, motion, fake AR, or enemy values silently inferred.
+  const specialByName=new Map(SPECIAL_TALISMAN_EFFECTS.map(x=>[x.name,x.id]));
+  const chestByName=new Map(SPECIAL_CHEST_EFFECTS.map(x=>[x.name,x.id]));
+  const knownTal= [...new Set(evaluated.state.talismans.filter(x=>specialByName.has(x)).map(x=>specialByName.get(x)))];
+  const chest=chestByName.get(evaluated.state.armorSlots[1]?.name)||'';
+  if(!unwearable&&(knownTal.length||chest)){
+   const link=new URL('../damage-calculator/',location.href);
+   if(knownTal.length)link.searchParams.set('special',knownTal.join(','));
+   if(chest)link.searchParams.set('sarmor',chest);
+   const el=make('section',{className:'build-armor-metric-panel',
+    id:'build-special-combat-handoff'},result);
+   make('h3',{text:'Continue · situational combat effects'},el);
+   const a=make('a',{href:link.toString()},el);
+   a.textContent='Open Damage special effects with equipped items';
+   make('p',{text:'Transfers '+knownTal.length+' modeled talisman(s)'+
+    (chest?' and '+evaluated.state.armorSlots[1].name:'')+
+    '. Choose the actual attack and HP/stance conditions there, and enter weapon AR and enemy defense yourself. Other equipped effects are NOT automatically added or claimed modeled.'},el);
+  }
   const armorStats=summarizeEquippedArmorMetrics(evaluated.state,armorReference?.armors??null);
   if(armorStats.equipped>0){
    const panel=make('section',{className:'build-armor-metric-panel',
