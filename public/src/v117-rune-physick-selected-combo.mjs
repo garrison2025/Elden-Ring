@@ -62,7 +62,7 @@ export function previewSelectedRunePhysickArithmetic(stats,loadout,{
   actualReference:null,
   warning:exact?
    'Historical OFF/OFF selected-item display is contradicted by TWO fresh real v1.17 activation sessions. OFF/OFF is Wretch10 baseline, not +5/+10. No site-certified arithmetic from selection alone.':
-   'Arithmetic sums isolated reference deltas for research ONLY. No same-input full Build or activation proof.'};
+   'Arithmetic sums isolated reference deltas for research ONLY. No same-input full-Build comparison or activation proof.'};
 }
 
 export function exactV117RunePhysickSelectedAttributes(stats,loadout,{origin='Wretch'}={}){
