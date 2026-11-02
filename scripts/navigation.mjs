@@ -6,6 +6,7 @@
 const additional=[
  ['respec-planner/','Respec Planner'],
  ['soft-caps/','Soft Caps Guide'],
+ ['stat-calculator/','Stat Calculator (limited preview)'],
  ['weapon-requirements/','Weapon Requirements'],
  ['armor-optimizer/','Armor Optimizer'],
  ['weapon-upgrade-calculator/','Smithing Stones'],
