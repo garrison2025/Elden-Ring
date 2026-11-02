@@ -222,7 +222,7 @@ function restoreFromUrl(){
  const getElapsed=(flag,t,id,field)=>{
   if(params.get(flag)!=='1')return;
   const raw=params.get(t);
-  if(raw===null||!/^(?:\\d+(?:\\.\\d{1,3})?|\\.\\d{1,3})$/.test(raw)||
+  if(raw===null||!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(raw)||
    Number(raw)>300)return;
   $(id).checked=true;$(field).value=raw;
  };

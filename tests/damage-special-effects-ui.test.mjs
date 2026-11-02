@@ -13,7 +13,7 @@ test('special mode exists, has all condition controls and no automatic effects',
   assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(js,/previewSpecialDamage\(base,effects\)/);
  assert.match(js,/specialGroup\.addEventListener\('change',render\)/);
- assert.equal(SPECIAL_TALISMAN_EFFECTS.length,12);
+ assert.equal(SPECIAL_TALISMAN_EFFECTS.length,14);
  assert.equal(SPECIAL_CHEST_EFFECTS.length,2);
  assert.match(html,/not a Tarnished\.dev-tested final game damage result/);
 });
@@ -30,5 +30,5 @@ test('Build handoff to Damage contains only selected source-known equipment',()=
  assert.match(js,/new URL\('\.\.\/damage-calculator\/',location\.href\)/);
  assert.match(js,/id:'build-special-combat-handoff'/);
  assert.match(js,/if\(!unwearable&&\(knownTal\.length\|\|chest\)\)/);
- assert.match(js,/Other equipped effects are NOT automatically added or claimed modeled/);
+ assert.match(js,/Selecting a bleed/poison talisman or head armor NEVER assumes a status proc has occurred/);
 });
