@@ -18,7 +18,7 @@ test('eleven individually cited innate weapon Blood Loss base references only',(
   const ref=resolve(w.id);
   assert.equal(ref.name,w.name);
   assert.equal(ref.baseBloodBuildup,w.baseBloodBuildup);
-  assert.equal(ref.source,'https://eldenring.wiki.gg/wiki/'+encodeURIComponent(w.name.replaceAll(' ','_')));
+  assert.equal(ref.source,'https://eldenring.wiki.gg/wiki/'+encodeURIComponent(w.name.replaceAll(' ','_')).replaceAll("'",'%27'));
   assert.equal(ref.gameClientVerified,false);
   assert.equal(ref.effectiveBuildupVerified,false);
   assert.equal(ref.eligibleForAutomaticEffectiveHitImport,false);
