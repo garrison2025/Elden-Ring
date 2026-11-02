@@ -3,6 +3,7 @@ import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
+import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
@@ -52,6 +53,8 @@ const strictResearch=Object.freeze([
 // the interactive calculator uses; no additional routes or duplicated URLs.
 const runeFile=path.join(dist,'level-rune-calculator','index.html');
 await writeFile(runeFile,injectRuneMilestoneChart(await readFile(runeFile,'utf8')),'utf8');
+const buildSeoFile=path.join(dist,'build-planner','index.html');
+await writeFile(buildSeoFile,injectBuildSeoExamples(await readFile(buildSeoFile,'utf8')),'utf8');
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){

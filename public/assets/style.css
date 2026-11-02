@@ -414,3 +414,29 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .rune-chart-table th[scope=row]{white-space:nowrap;color:#efcf8c}
 .rune-chart-table .rune-chart-use{min-height:42px;font-size:.82rem;white-space:normal;line-height:1.3;padding:.45rem .65rem}
 @media(max-width:600px){.rune-chart-table{min-width:530px}.rune-level-reference .rune-chart-scroller{margin-inline:-.25rem;padding-inline:.25rem}.rune-chart-table .rune-chart-use{min-width:114px}}
+
+
+/* SEO Build Planner intent: visible task navigation and genuine sourced
+ * class/stat example cards, no new URL or default animation. */
+.build-seo-jumps{display:flex;flex-wrap:wrap;gap:.55rem;margin:.85rem 0 1rem}
+.build-seo-jumps a{display:inline-flex;align-items:center;min-height:43px;padding:.45rem .75rem;border:1px solid #546a64;border-radius:9px;color:#e7d39c;text-decoration:none;background:#1e2b30;font-size:.88rem}
+.build-seo-jumps a:hover,.build-seo-jumps a:focus-visible{border-color:#e3bb76;outline-offset:2px}
+#build-character{scroll-margin-top:18px}
+.build-seo-examples{margin:1rem 0;padding:1rem;border:1px solid #536b65;border-radius:13px;background:#1a262a;scroll-margin-top:16px}
+.build-seo-examples h3{font-size:clamp(1.08rem,2vw,1.35rem);margin:.25rem 0 .65rem;color:#edd09b;line-height:1.3}
+.build-seo-examples>p{line-height:1.6}
+.build-seo-examples-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.build-seo-sample{min-width:0;padding:.8rem;border:1px solid #536164;border-radius:10px;background:#222e30;display:flex;flex-direction:column;align-items:stretch}
+.build-seo-sample-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem}
+.build-seo-sample h4{font-size:1rem;line-height:1.3;margin:0;color:#f1cc87}
+.build-seo-alloc{font-size:.72rem;color:#c6d0c9}
+.build-seo-sample>p{font-size:.84rem;line-height:1.55;margin:.5rem 0}
+.build-seo-statline{margin:.55rem 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem}
+.build-seo-statline>div{display:flex;flex-direction:column;min-width:0;align-items:center;padding:.3rem .1rem;border-radius:6px;background:#172427}
+.build-seo-statline dt{font-size:.66rem;color:#b9c7c2}
+.build-seo-statline dd{margin:0;font-size:.95rem;font-weight:750;color:#f0d7a4;font-variant-numeric:tabular-nums}
+.build-seo-sample .build-seo-runes{margin-top:auto}
+.build-seo-sample button{min-height:44px;line-height:1.35;white-space:normal}
+#build-example-feedback{border-left:3px solid #b99d61;padding:.55rem .75rem;background:#233036}
+@media(max-width:1100px){.build-seo-examples-grid{grid-template-columns:1fr}}
+@media(max-width:530px){.build-seo-examples{padding:.75rem}.build-seo-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}.build-seo-jumps a{padding:.5rem .45rem;font-size:.8rem}.build-seo-sample{padding:.65rem}}

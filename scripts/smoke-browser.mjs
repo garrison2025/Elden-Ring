@@ -1839,6 +1839,48 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[RUNE SEO CHART BROWSER SMOKE] PASS: 25 static crawlable milestones, 1->150 exact cost, no duplicate URL, mobile table scroll.');
 
+
+ // SEO build examples are substantive HTML first and one-click working
+ // eight-stat calculations second, never a game-meta or saved build promise.
+ await navigate('/build-planner/');
+ await waitFor("document.querySelectorAll('.build-seo-sample').length===3",
+  'Crawlable three-class sample allocations are present in published HTML');
+ assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline').length"),3);
+ assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline dt').length"),24);
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
+ assert.ok(await evaluate("document.querySelectorAll('a[href*=\"build-quick-examples\"]').length")>=1);
+ assert.match(await evaluate("document.getElementById('build-quick-examples').textContent"),/not promised best weapons or PvP\/meta builds/);
+ await evaluate("document.querySelector('button[data-build-example=\"wretch-11\"]').click()");
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'11');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>Number(x.value))"),
+  [15,10,10,15,10,10,10,10]);
+ await evaluate("document.querySelector('button[data-build-example=\"samurai-50\"]').click()");
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'50');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>Number(x.value))"),
+  [30,11,21,12,30,9,8,8]);
+ await evaluate("document.querySelector('button[data-build-example=\"vagabond-150\"]').click()");
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Vagabond');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'150');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>Number(x.value))"),
+  [60,20,35,50,39,9,9,7]);
+ assert.equal(await evaluate("document.getElementById('build-tarnished-pack').checked"),false,
+  'Default base-game sample must not unlock edition-dependent classes');
+ assert.equal(await evaluate("document.getElementById('build-weapon').value"),'',
+  'Quick examples must never guess an equipped weapon');
+ assert.equal(await evaluate("location.search"),'',
+  'Loading a sample cannot produce duplicate crawlable parameter URLs');
+ assert.match(await evaluate("document.getElementById('build-example-feedback').textContent"),
+  /Locally saved builds and pinned A\/B comparisons are unchanged/);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const sampleMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,cards:document.querySelectorAll('.build-seo-sample').length,gridColumns:getComputedStyle(document.querySelector('.build-seo-examples-grid')).gridTemplateColumns})");
+ assert.ok(sampleMobile.documentWidth<=sampleMobile.viewport+5,
+  'Build sample cards overflow mobile page: '+JSON.stringify(sampleMobile));
+ assert.equal(sampleMobile.cards,3);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[BUILD SEO EXAMPLES BROWSER SMOKE] PASS: 3 crawlable class/stat builds, exact levels, no invented weapon, no duplicate URLs, 375px mobile.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){

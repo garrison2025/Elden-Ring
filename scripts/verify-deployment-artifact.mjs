@@ -66,6 +66,14 @@ const main=async()=>{
   'Homepage does not match bundled weapon JSON');
  assert(!home.includes('364 real weapon references')&&
   !home.includes('57 DLC requirements-only'),'Stale homepage counts shipped');
+ assert(!build.includes('BUILD_SEO_QUICK_EXAMPLES')&&
+  build.includes('id="build-quick-examples"')&&
+  (build.match(/class="build-seo-sample"/g)||[]).length===3&&
+  (build.match(/<dt>(?:VIG|MND|END|STR|DEX|INT|FAI|ARC)<\/dt>/g)||[]).length===24&&
+  build.includes('data-build-example="wretch-11"')&&
+  build.includes('data-build-example="samurai-50"')&&
+  build.includes('data-build-example="vagabond-150"'),
+  'SEO Build Planner examples must be crawlable in published static HTML');
  assert(build.includes('id="build-smithing-shortlist-panel"')&&
   build.includes('id="build-smithing-add"'),
   'Build Planner shortlist not in deployed HTML');
