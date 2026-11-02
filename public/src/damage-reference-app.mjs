@@ -47,7 +47,8 @@ for(const item of SPECIAL_TALISMAN_EFFECTS){
  checkbox.type='checkbox';checkbox.value=item.id;checkbox.dataset.effectId=item.id;
  specialTalCheckboxes.set(item.id,checkbox);
  label.append(document.createTextNode(' '+item.name));
- const cap=make('small',label);cap.textContent=' · '+Math.round((item.pve-1)*1000)/10+'% PvE';
+ const cap=make('small',label);cap.textContent=item.consecutive?' · successive-hit tier':
+ ' · '+Math.round((item.pve-1)*1000)/10+'% PvE';
 }
 const specialParams=()=>{
  const c=config(),attackKind=$('damage-special-kind').value;
@@ -60,7 +61,10 @@ const specialParams=()=>{
   charged:$('damage-special-charged').checked,
   fullHp:$('damage-special-fullhp').checked,
   spellName:$('damage-special-spell').value,
-  holyDamage:Number(c.attack.holy)>0
+  holyDamage:Number(c.attack.holy)>0,
+  consecutiveTier:Number($('damage-special-tier').value),
+  thornyActive:$('damage-special-thorny').checked,
+  arIncludesMillicentDexBonus:$('damage-special-millicent-dex').checked
  };
 };
 function renderSpecial(base){
@@ -72,6 +76,11 @@ function renderSpecial(base){
  try{
   const effects=calculateSituationalEquipmentEffects(specialParams());
   const preview=previewSpecialDamage(base,effects);
+  if(effects.successive.active.length||effects.successive.unverified.length||
+    effects.successive.inactive.length){
+   const p=make('p',details);
+   p.textContent='Consecutive-hit tier: '+effects.successive.tier+'. '+effects.successive.note;
+  }
   $('damage-special-factor').textContent='×'+effects.knownMultiplier.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
   if(preview.damagePerHit!==null){
    $('damage-special-hit').textContent=fmt(preview.damagePerHit);
@@ -186,6 +195,10 @@ function restoreFromUrl(){
  const aura=params.get('saura'),body=params.get('sbody');
  if(['','vow-incantation','vow-skill'].includes(aura))$('damage-special-aura').value=aura;
  if(['','flame-grant','exalted-flesh'].includes(body))$('damage-special-body').value=body;
+ const tier=params.get('stier');
+ if(['0','1','2','3'].includes(tier))$('damage-special-tier').value=tier;
+ if(params.get('sthorny')==='1')$('damage-special-thorny').checked=true;
+ if(params.get('smildex')==='1')$('damage-special-millicent-dex').checked=true;
  const chest=params.get('sarmor');
  if(chest===null||['','raptor','gravebird'].includes(chest))$('damage-special-chest').value=chest??'';
  const skind=params.get('sattack');
@@ -210,7 +223,8 @@ $('damage-calculate').addEventListener('click',render);
 specialGroup.addEventListener('change',render);
 for(const id of ['damage-special-kind','damage-special-pvp','damage-special-spell',
  'damage-special-aura','damage-special-body','damage-special-chest','damage-special-twohand','damage-special-paired',
- 'damage-special-fullhp','damage-special-charged'])
+ 'damage-special-fullhp','damage-special-charged',
+ 'damage-special-tier','damage-special-thorny','damage-special-millicent-dex'])
  $(id).addEventListener('change',render);
 for(const parent of [attackRow,tbody]){
  parent.addEventListener('input',render);
@@ -246,6 +260,9 @@ $('damage-copy').addEventListener('click',async()=>{
   if(sp.fullHp)url.searchParams.set('sfull','1');
   if(sp.charged)url.searchParams.set('scharged','1');
   if(sp.spellName)url.searchParams.set('sspell',sp.spellName);
+  if(sp.consecutiveTier)url.searchParams.set('stier',String(sp.consecutiveTier));
+  if(sp.thornyActive)url.searchParams.set('sthorny','1');
+  if(sp.arIncludesMillicentDexBonus)url.searchParams.set('smildex','1');
   if(url.toString().length>1800)throw Error('Scenario URL exceeds the safe length cap.');
   calculateSituationalEquipmentEffects(sp);
   await navigator.clipboard.writeText(url.toString());

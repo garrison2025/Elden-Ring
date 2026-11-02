@@ -1343,6 +1343,19 @@ try{
   'An invalid equipment combination cannot publish a numeric adjusted hit');
  // Buffs are a separate Aura/Body system. Physical and Magic attack parts
  // must not get an incorrect universal FGMS 20% bonus.
+ // Explicit tier, zero inferred hit-counts; Millicent +5 Dex requires updated AR.
+ await navigate('/damage-calculator/?physical=250&special=rotten-winged,millicent&stier=3&sthorny=1');
+ await waitFor("document.querySelector('#damage-special-status')?.textContent.includes('unresolved')",
+  'Millicent +5 Dex requires an explicitly corrected weapon AR');
+ assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'—',
+  'A missing +5 Dex AR correction cannot produce a fake numeric adjusted hit');
+ await evaluate("(()=>{const x=document.querySelector('#damage-special-millicent-dex');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1.50516'",
+  'Rotten Winged + Millicent + Thorny at confirmed tier 3 multiply, not add');
+ assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'263.403');
+ await evaluate("(()=>{const t=document.querySelector('#damage-special-tier');t.value='0';t.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  'No successive bonus merely because the tiered equipment was selected');
  await navigate('/damage-calculator/?physical=250&magic=250&saura=vow-incantation&sbody=flame-grant');
  await waitFor("document.querySelector('#damage-special-hit')?.textContent==='442.75'",
   'Real browser: Golden Vow aura stacks with Physical/Fire body buff only for eligible channels');

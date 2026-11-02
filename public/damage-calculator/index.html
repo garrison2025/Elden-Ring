@@ -120,6 +120,22 @@
 </div>
 <h3>Equipped talismans (maximum four)</h3>
 <div id="damage-special-talisman-options" class="damage-special-talisman-options" role="group" aria-label="Select equipped talismans"></div>
+<div class="panel" id="damage-consecutive-attack-panel">
+<h3>Successive attacks · confirmed stack tier</h3>
+<p class="note">This is <strong>not a hit counter</strong>. Tier thresholds depend on weapon/move-specific point gains, multiple-hit detection and stack decay. Select the actual current tier rather than assuming three button presses guarantee a buff. Tier 0 applies no successive-hit damage bonus.</p>
+<label class="field">Currently confirmed successive-hit tier
+<select id="damage-special-tier">
+<option value="0">Tier 0 · no active successive-hit bonus (default)</option>
+<option value="1">Tier 1 · first active bonus</option>
+<option value="2">Tier 2 · second active bonus</option>
+<option value="3">Tier 3 · maximum active bonus</option>
+</select></label>
+<div class="damage-special-context">
+<label><input id="damage-special-thorny" type="checkbox"> Thorny Cracked Tear is actively in effect (Flask consumed; up to 180 seconds)</label>
+<label><input id="damage-special-millicent-dex" type="checkbox"> My entered weapon AR <strong>already includes</strong> Millicent's Prosthesis +5 Dexterity</label>
+</div>
+<p class="note">Winged Sword Insignia and Rotten Winged Sword Insignia cannot be equipped together; Millicent's Prosthesis can stack with either. The +5 Dexterity passive is <strong>not</strong> recalculated automatically here. If that AR condition is not confirmed, the adjusted hit and DPS are withheld.</p>
+</div>
 <p class="note">Shard of Alexander and Warrior Jar Shard are mutually exclusive. Godfrey Icon is only numerically applied here to the three explicitly listed eligible sorceries when charged; charged skill and incantation eligibility is not guessed. Two-Handed Sword Talisman excludes paired-stance weapons.</p>
 <div class="metric-grid">
 <div class="metric"><div class="metric-label">Active conditional multiplier</div><strong id="damage-special-factor">×1</strong></div>

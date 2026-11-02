@@ -1,3 +1,4 @@
+import {evaluateConsecutiveAttackBonus,CONSECUTIVE_ATTACK_TIERS} from './damage-successive-attack.mjs';
 /** Source-attributed situational *damage multiplier preview* for Elden Ring.
  * Separate from the core manual defense formula and NOT independent site parity.
  * Equipment only activates under explicitly supplied user input conditions.
@@ -8,6 +9,7 @@
  * projectile-specific and PvP rules. Do not publish these as exact game hit values.
  */
 export const SPECIAL_TALISMAN_EFFECTS=Object.freeze([
+ ...CONSECUTIVE_ATTACK_TIERS.filter(x=>x.id!=='thorny').map(x=>Object.freeze({id:x.id,name:x.name,consecutive:true,rule:'Explicit active consecutive-hit tier (manual)',source:x.source})),
  Object.freeze({id:'claw',name:'Claw Talisman',pve:1.15,pvp:1.075,
   rule:'jump melee light/heavy',source:'https://eldenring.wiki.gg/wiki/Claw_Talisman'}),
  Object.freeze({id:'axe',name:'Axe Talisman',pve:1.10,pvp:1.10,
@@ -94,6 +96,7 @@ function eligibility(e,c){
 }
 export function calculateSituationalEquipmentEffects({
  talismans=[],chestArmor='',auraBuff='',bodyBuff='',attackKind='normal',pvp=false,
+ consecutiveTier=0,thornyActive=false,arIncludesMillicentDexBonus=false,
  twoHanded=false,pairedStance=false,charged=false,fullHp=false,
  spellName='',holyDamage=false
 }={}){
@@ -108,15 +111,18 @@ export function calculateSituationalEquipmentEffects({
  if(typeof bodyBuff!=='string'||(bodyBuff!==''&&!Object.hasOwn(BODY,bodyBuff)))
   throw new RangeError('Choose one supported body buff at most.');
  if(!SPECIAL_ATTACK_KINDS.includes(attackKind))throw new RangeError('Unsupported attack category.');
- for(const [n,v] of Object.entries({pvp,twoHanded,pairedStance,charged,fullHp,holyDamage}))okay(v,n);
+ for(const [n,v] of Object.entries({pvp,twoHanded,pairedStance,charged,fullHp,holyDamage,thornyActive,arIncludesMillicentDexBonus}))okay(v,n);
  if(typeof spellName!=='string'||spellName.length>70)throw new RangeError('Invalid spell name.');
  if(talismans.includes('alexander')&&talismans.includes('warrior'))
   throw new RangeError('Shard of Alexander and Warrior Jar Shard cannot be equipped together.');
+ if(talismans.includes('winged')&&talismans.includes('rotten-winged'))
+  throw new RangeError('Winged and Rotten Winged Sword Insignias cannot be equipped together.');
  const equipped=[...talismans.map(id=>TAL[id]),...(chestArmor?[CHEST[chestArmor]]:[])];
  const active=[],inactive=[],unverified=[];
  const context={attackKind,pvp,twoHanded,pairedStance,charged,fullHp,spellName,holyDamage};
  let factor=1;
  for(const entry of equipped){
+  if(entry.consecutive)continue; // Managed by exact tier table, not ordinary flat item buffs.
   const state=eligibility(entry,context);
   const observed={id:entry.id,name:entry.name,rule:entry.rule,source:entry.source,
    multiplier:pvp?entry.pvp:entry.pve};
@@ -126,6 +132,13 @@ export function calculateSituationalEquipmentEffects({
   }else if(state?.kind==='unverified')unverified.push({...observed,reason:state.reason});
   else inactive.push({...observed,reason:'The declared attack/HP/stance context does not satisfy this item’s activation condition.'});
  }
+ const successive=evaluateConsecutiveAttackBonus({
+  talismans:talismans.filter(id=>TAL[id]?.consecutive),
+  tier:consecutiveTier,thornyActive,arIncludesMillicentDexBonus
+ });
+ factor*=successive.multiplier;
+ active.push(...successive.active);inactive.push(...successive.inactive);
+ unverified.push(...successive.unverified);
  const a=auraBuff?AURA[auraBuff]:null,b=bodyBuff?BODY[bodyBuff]:null;
  for(const buff of [a,b]){
   if(!buff)continue;
@@ -142,11 +155,11 @@ export function calculateSituationalEquipmentEffects({
   status:unverified.length?'PARTIAL_UNKNOWN_SPECIAL_MECHANIC':'SOURCE_DOCUMENTED_CONDITIONAL_MULTIPLIERS',
   knownMultiplier:Math.round(universal*1e8)/1e8,
   channelMultipliers,hasChannelSpecificBuff:!!b,
-  auraBuff,bodyBuff,
+  auraBuff,bodyBuff,successive,
   active,inactive,unverified,
   context:Object.freeze({...context}),
   generalGameParity:false,
-  note:'Community-documented situational and aura/body buff multipliers only. Only one aura and one body buff can be active in this supported selector. Effects are not an independent Tarnished.dev or game-client same-input final damage result.'
+  note:'Source-documented conditional multipliers; consecutive-hit tier is player-confirmed, NOT inferred from hit count. Millicent +5 DEX is not silently simulated. No Tarnished.dev or game-client same-input final damage certified.'
  };
 }
 /** Keep the existing independent damage formula unchanged. A partial/unsupported
