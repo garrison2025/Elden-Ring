@@ -1801,7 +1801,8 @@ try{
  assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'malenia-phase1-ng');
  assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'421');
  assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200');
- await navigate(checkedArBossRoute+'&boss_ngsolo=malenia-phase1-ng');
+ await navigate(checkedArBossRoute.replace('#damage-boss-status-reference',
+  '&boss_ngsolo=malenia-phase1-ng#damage-boss-status-reference'));
  assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'',
   'Conflicting/duplicated deep-link source ID must not select a target');
  assert.equal(await evaluate("document.getElementById('damage-boss-route-feedback').hidden"),true);
