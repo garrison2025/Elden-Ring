@@ -142,7 +142,7 @@
 | 50 | what does dex do in elden ring | /soft-caps/ | 1,000 | 19 | 0.00 | Stats & Soft Caps（8词） | 曲线需来源/数值核验 |
 | 51 | when does intelligence peak elden ring | /soft-caps/ | 1,000 | 27 | 0.00 | Stats & Soft Caps（8词） | 曲线需来源/数值核验 |
 | 52 | elden ring poise | /soft-caps/ | 880 | 23 | 0.00 | Stats & Soft Caps（8词） | 曲线需来源/数值核验 |
-| 53 | elden ring respec | /soft-caps/ | 880 | 22 | 0.00 | Stats & Soft Caps（8词） | 独立 Respec 意图可使用当前计算器；索引另需验收 |
+| 53 | elden ring respec | /soft-caps/ | 880 | 22 | 0.00 | Stats & Soft Caps（8词） | 独立 Respec 意图由已审核 `/respec-planner/` 承接；历史原 URL 列保留 |
 | 54 | elden ring stat caps | /soft-caps/ | 880 | 27 | 0.00 | Stats & Soft Caps（8词） | 曲线需来源/数值核验 |
 | 55 | elden ring best weapons | /weapons/ [P2可选] | 2,900 | 22 | 0.00 | Weapon Browser & Comparison（9词） | 数据许可/真实内容与任务审核后再决定 |
 | 56 | best strength weapons elden ring | /weapons/ [P2可选] | 2,400 | 24 | 0.00 | Weapon Browser & Comparison（9词） | 数据许可/真实内容与任务审核后再决定 |
