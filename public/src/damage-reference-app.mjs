@@ -1,3 +1,4 @@
+import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
@@ -236,3 +237,25 @@ $('damage-frame-calculate').addEventListener('click',()=>{
  }
 });
 addFrame();
+
+{
+ const tbody=$('damage-v117-four-move-real-rows');
+ const note=$('damage-v117-four-move-status');
+ if(tbody&&note){
+  try{
+   const actual=compareV117FourUchiActionHits();
+   tbody.replaceChildren();
+   for(const x of actual.cases){
+    const tr=make('tr',tbody);
+    for(const val of [x.name,String(x.mv),String(x.site),String(x.local),x.status==='EXACT_SOURCE_SCENE_NUMERIC_MATCH'?'MATCH':'MISMATCH']){
+     make('td',tr).textContent=val;
+    }
+   }
+   note.textContent=actual.status+'. '+actual.note;
+   note.dataset.state='ready';
+  }catch(error){
+   note.dataset.state='error';
+   note.textContent='Cannot independently reproduce public attack rows: '+error.message;
+  }
+ }
+}
