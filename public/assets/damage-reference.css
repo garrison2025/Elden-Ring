@@ -11,3 +11,11 @@
 .damage-special-breakdown li{margin:.5rem 0;line-height:1.65}
 .damage-special-breakdown a{white-space:nowrap}
 @media(max-width:600px){.damage-special-context,.damage-special-talisman-options{grid-template-columns:minmax(0,1fr)}}
+
+/* Finite-source action picker: readable buttons without dense side-by-side overflow. */
+.damage-reference-actions{align-items:end;margin:1rem 0 .7rem}
+.damage-source-apply{display:flex;align-items:flex-end;min-width:0}
+.damage-source-apply .btn{width:100%;min-height:46px;white-space:normal;line-height:1.35}
+#damage-v117-apply-ar-status,#damage-v117-apply-move-status{border-left:2px solid #ad9869;padding-left:.8rem}
+#damage-v117-apply-ar-status[data-state="error"],#damage-v117-apply-move-status[data-state="error"]{border-left-color:#ec9e90}
+@media(max-width:470px){.damage-source-apply .btn{width:100%}}

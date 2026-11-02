@@ -205,6 +205,11 @@
 <div class="metric-grid"><div class="metric"><div class="metric-label">Observed AR</div><strong id="damage-v117-ar">—</strong></div>
 <div class="metric"><div class="metric-label">Observed DPS · Single</div><strong id="damage-v117-single">—</strong></div>
 <div class="metric"><div class="metric-label">Observed DPS · Paired</div><strong id="damage-v117-paired">—</strong></div></div>
+<div class="workbench-actions">
+<button class="btn alt" type="button" id="damage-v117-apply-ar">Use observed AR in the manual calculator</button>
+<a class="btn alt" href="#damage-frame-sequence">Go to sequence calculator</a>
+</div>
+<p id="damage-v117-apply-ar-status" class="note" role="status" aria-live="polite">Reference AR is shown above but not applied to your calculation inputs.</p>
 <p id="damage-v117-evidence-status" class="note" role="status" aria-live="polite">Loading source observations…</p>
 <p class="note">The reference also lists poise 5. Results for another weapon, enhancement, character, buff, enemy or moveset are <strong>not observed</strong> in this reference panel; the manual calculator above remains separately labelled as an estimate.</p>
 <a href="../spell-calculator/">View the three independently observed spell reference scenarios ↗</a>
@@ -214,6 +219,12 @@
 <p class="note">Real twice-read v1.17 source: Wretch STR 15 / DEX 20, Standard Uchigatana +25, one handed, Default target, no buffs, NG. Unlike source-only DPS above, these four <strong>single hit</strong> values are independently recomputed using public Katana motion values and explicit integer attack-stage rounding.</p>
 <div class="table-wrap"><table class="datatable"><thead><tr><th>Real selected action</th><th>Motion %</th><th>Site hit</th><th>Independent hit</th><th>Verdict</th></tr></thead>
 <tbody id="damage-v117-four-move-real-rows"></tbody></table></div>
+<div class="damage-field-grid damage-reference-actions">
+<label class="field" for="damage-v117-move-choice">Choose a previously matched action
+<select id="damage-v117-move-choice"><option value="0">1-Handed R1 1 · 100% MV</option><option value="1">1-Handed R1 2 · 101% MV</option><option value="2">1-Handed R2 1 · 125% MV</option><option value="3">1-Handed Charged R2 1 · 160% MV</option></select></label>
+<div class="damage-source-apply"><button type="button" class="btn alt" id="damage-v117-apply-move">Replace move rows with this source action</button></div>
+</div>
+<p id="damage-v117-apply-move-status" class="note" role="status" aria-live="polite">The four source action rows apply only to Wretch STR 15 / DEX 20, Standard Uchigatana +25. Frame timing and status buildup remain unknown.</p>
 <p id="damage-v117-four-move-status" class="note" role="status" aria-live="polite">Verifying exact public v1.17 move inputs…</p>
 <p class="note">The site's displayed Physical Defense field was separately changed from 100 to 150 in two browser sessions, but the four displayed hit values did not change. This behavior is recorded rather than being passed as a correct target-defense model. Site DPS Single / Paired values 464 / 547 still lack independently matched source animation timing and are not certified.</p>
 </section>
@@ -313,7 +324,7 @@
 <h2>How this preview works</h2>
 <p><strong>For each damage type:</strong> Attack Rating × selected motion value × pre-defense multiplier → defense-ratio attenuation → enemy percentage negation → post-negation multiplier. The five remaining amounts are added for damage per hit; estimated DPS multiplies by the user's attacks-per-second value.</p>
 <p>Defense-ratio breakpoints are ⅛, 1, 2.5 and 8. Even at zero defense, the documented ratio model caps this stage at 90% rather than 100%. Split elemental AR is attenuated separately for each corresponding defense. This preview is grounded in <a href="https://eldenring.wiki.gg/wiki/Stats_and_Attributes" target="_blank" rel="noopener noreferrer">Eldenpedia's damage explanation</a> and the documented <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3476225321" target="_blank" rel="noopener noreferrer">community ratio equations</a>.</p>
-<p><strong>Not yet equivalent to Tarnished.dev v1.17:</strong> its Damage Calculator itself is marked a work in progress. This implementation does not yet choose actual moveset motion values, game enemy presets/NG scaling, critical or counter-hit multipliers, PvP, conditional buffs, status or damage-rounding steps. Do not treat the community model as independently checked same-input damage from Tarnished.dev.</p>
+<p><strong>Evidence is scoped, not all-or-nothing.</strong> The AR selector contains three twice-observed public v1.17 Uchigatana scenarios; the action table contains four independently reconstructed same-input single-hit results. Source-backed multi-hit status patterns, two named community boss Blood Loss thresholds and several situational equipment effects have separate evidence labels. The source website itself describes its Damage Calculator as a work in progress. The independent manual damage and frame-DPS engine does <strong>not</strong> automatically reproduce the reference website's move-specific rounding, target sensitivity, hit timing or overall DPS, and the source observations are <strong>not</strong> a game-client Regulation 1.17.3 certification. NG+, PvP, arbitrary enemy defenses and unobserved moves remain experimental.</p>
 </section>
 <nav class="related-tools" aria-label="Continue"><span class="eyebrow">Connected tools</span>
 <a href="../weapon-ar-calculator/">Calculate v1.17 weapon AR ↗</a>

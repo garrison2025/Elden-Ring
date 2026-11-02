@@ -1548,6 +1548,36 @@ try{
   /Recalculate the hypothetical timeline/,'Input edit invalidates captured evidence scenario');
  assert.equal(await evaluate("document.getElementById('damage-evidence-export').disabled"),true);
  console.log('[DAMAGE EVIDENCE BROWSER SMOKE] PASS: source preset, blank frames, three-hit trace, screenshot gate and invalidation.');
+
+ // Reuse finite exact-input reference data rather than repeating source checks.
+ // Only the confirmed AR channels and MV are filled; never presume opponent,
+ // hit times, status buildup, or source-site DPS to be derived by this calculator.
+ await evaluate("(()=>{const s=document.getElementById('damage-v117-scene');s.value='15,20';s.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-v117-apply-ar').click()})()");
+ const copiedAr=await evaluate("['physical','magic','fire','lightning','holy'].map(k=>document.getElementById('damage-attack-'+k).value)");
+ assert.deepEqual(copiedAr,['376','0','0','0','0'],
+  'Only five directly source-observed AR channels are imported, elemental demo values cleared');
+ assert.match(await evaluate("document.getElementById('damage-v117-apply-ar-status').textContent"),
+  /Observed source DPS 464\/547 is NOT this manual calculator/);
+ await evaluate("(()=>{document.getElementById('damage-v117-move-choice').value='1';document.getElementById('damage-v117-apply-move').click()})()");
+ const move=await evaluate("(()=>{const e=document.querySelector('#damage-frame-entries');const v=k=>e.querySelector('[data-frame-field='+k+']')?.value;return {count:e.children.length,label:v('label'),hits:v('hits'),mv:v('mv'),hitMvs:v('hitMvs'),status:v('hitBuildups'),frames:v('frames')}})()");
+ assert.equal(move.count,1);
+ assert.equal(move.label,'1-Handed R1 2');
+ assert.equal(move.hits,'1');
+ assert.equal(move.mv,'101');
+ assert.equal(move.hitMvs,'101');
+ assert.equal(move.status,'');
+ assert.equal(move.frames,'','Actual frame counts are not inferred from public source hit damage');
+ await evaluate("(()=>{const s=document.getElementById('damage-v117-scene');s.value='20,20';s.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-v117-apply-move').click()})()");
+ assert.match(await evaluate("document.getElementById('damage-v117-apply-move-status').textContent"),
+  /Move not applied:.*only at STR 15 \/ DEX 20/i,
+  'Observed four-action data are never silently mapped to unobserved character builds');
+ assert.equal(await evaluate("document.querySelector('#damage-frame-entries [data-frame-field=mv]').value"),'101',
+  'Rejected cross-scene move leaves previous editor values unchanged');
+ await evaluate("document.getElementById('damage-v117-apply-ar').click()");
+ assert.equal(await evaluate("document.getElementById('damage-attack-physical').value"),'388',
+  'Existing second source AR scene can be imported without a new data audit');
+ console.log('[DAMAGE SOURCE QUICK START BROWSER SMOKE] PASS: observed AR, scoped move, unknown frames and cross-scene rejection.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
