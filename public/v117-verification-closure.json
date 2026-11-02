@@ -333,15 +333,33 @@
     "currentGameProof": {
       "target": "Game client App 1.17.2 / Regulation 1.17.3",
       "approvedGameClientGoldens": 0,
-      "status": "NOT_CERTIFIED_FROM_REFERENCE_SITE_ONLY"
+      "status": "NOT_CERTIFIED_FROM_REFERENCE_SITE_ONLY",
+      "note": "Transparency only; not an additional numerical gate for v1.17 site parity."
     },
     "stopRepeatRule": "Do not re-run historic 487 weapon or 568 armor audits, do not recheck the 24 Pebble and 13 other simple-sorcery exact goldens or a single selected-effect combination just to raise counts. Reopen only the specific blocked functionality when a genuinely new independent source or game-client observation exists. Never reinterpret CI green as whole-engine numerical parity.",
     "nextReopenPrerequisites": [
-      "Armor: lawful complete DLC set and 13-metric source ranking cases",
-      "Damage: versioned enemy statistics + real move frame/motion tables + actual damage goldens",
-      "Spell: five simple sorceries source-matched in 37 scenes; reopen for distinct new spell classes, catalyst corrections, charged AoE, school buffs, seals and independently verified current-game defense data",
-      "Build: observed activation-state semantics and conditional multi-effect downstream goldens"
+      "Armor: new same-input Tarnished.dev v1.17 armor pool/13-metric scores/top-five ordering with observable reference rows",
+      "Damage: new same-input, visibly observed Tarnished.dev v1.17 damage outputs and necessary enemy/motion settings",
+      "Spell: additional visibly observed v1.17 spell inputs or new spell/catalyst formula coverage; zero-defense-only site features must not be tested against invisible enemy inputs",
+      "Build: new observable v1.17 reference activation toggles and output-level same-input combinations; unchecked selection is not activation"
     ],
-    "legacyDocs": "docs/FOUR_ENGINE_REAL_SITE_ACCEPTANCE_20261102.md contains historical pre-upgrade spell examples; not a current final acceptance summary"
+    "legacyDocs": "docs/FOUR_ENGINE_REAL_SITE_ACCEPTANCE_20261102.md contains historical pre-upgrade spell examples; not a current final acceptance summary",
+    "comparatorOnlyDecision": "Four limited modules accepted; 0 full v1.17 website parity certified; current game-client goldens are OUT_OF_SCOPE for comparator acceptance."
+  },
+  "comparatorAcceptancePolicy": {
+    "benchmark": "Tarnished.dev",
+    "version": "public v1.17",
+    "soleNumericalPassAuthority": true,
+    "requireCurrentGameClientGoldens": false,
+    "minimumMatchingEvidence": "two independent real Chromium reads with same effective site inputs plus exact local output",
+    "statuses": [
+      "MATCH",
+      "MISMATCH",
+      "UNOBSERVABLE",
+      "LOCAL_ONLY",
+      "OUT_OF_SCOPE"
+    ],
+    "fullFourEngineParityCertified": false,
+    "notes": "Game-client verification and licensing are separate from v1.17 website numerical parity. Zero official-game samples do not invalidate a real v1.17 website match; absent reference inputs cannot be accepted as MATCH."
   }
 }
