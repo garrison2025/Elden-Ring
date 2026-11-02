@@ -2,6 +2,7 @@ import {estimateFirstStatusProc,STATUS_FAMILIES} from './damage-status-buildup.m
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
+import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
 const $=id=>document.getElementById(id);
@@ -386,6 +387,7 @@ const addFrame=()=>{
   {name:'mv',label:'Motion value %',type:'number',value:'100',min:'0',max:'500',step:'0.001'},
   {name:'hits',label:'Hit count',type:'number',value:'1',min:'1',max:'100',step:'1'},
   {name:'hitMvs',label:'Per-hit motion values % (optional, comma-separated)',type:'text',value:''},
+  {name:'hitBuildups',label:'Per-hit status buildup (required for timeline; comma-separated; enter explicit 0 for no buildup)',type:'text',value:''},
   {name:'frames',label:'Animation + recovery frames (required)',type:'number',value:'',min:'1',max:'10000',step:'1'}
  ];
  for(const meta of fields){
@@ -472,4 +474,83 @@ addFrame();
    note.textContent='Cannot independently reproduce public attack rows: '+error.message;
   }
  }
+}
+
+
+// Separate, opted-in first-proc timeline; never treat a threshold prediction
+// as a nearby, player-confirmed event for status-triggered equipment buffs.
+const timelineSection=$('damage-first-proc-timeline');
+const invalidateTimeline=()=>{
+ for(const id of ['damage-timeline-total','damage-timeline-dps','damage-timeline-first'])
+  $(id).textContent='—';
+ $('damage-timeline-rows').replaceChildren();
+ $('damage-timeline-status').dataset.state='unverified';
+ $('damage-timeline-status').textContent='Inputs changed. Recalculate the experimental first-proc scenario.';
+};
+const parseTimelineHits=(raw,label)=>{
+ const tokens=raw.split(',').map(x=>x.trim());
+ if(!raw.trim()||tokens.some(x=>!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(x)))
+  throw Error(label+' requires explicit comma-separated values with at most 3 decimals.');
+ return tokens.map(Number);
+};
+$('damage-timeline-calculate').addEventListener('click',()=>{
+ try{
+  const base=config(),numberField=id=>{
+   const raw=$(id).value.trim();
+   if(!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(raw))
+    throw Error(id+' needs a finite decimal with up to 3 places.');
+   return Number(raw);
+  };
+  const moves=[...frames.children].map(node=>{
+   const value=k=>node.querySelector('[data-frame-field="'+k+'"]').value.trim();
+   const label=value('label'),mv=value('mv'),hits=value('hits'),count=value('frames');
+   if(!mv||!hits||!count)throw Error('Motion value, hit count and frames are required.');
+   const move={label,motionValue:Number(mv),hits:Number(hits),frames:Number(count),
+    hitBuildups:parseTimelineHits(value('hitBuildups'),'Per-hit buildup')};
+   if(value('hitMvs'))move.hitMotionValues=parseTimelineHits(value('hitMvs'),'Per-hit motion values');
+   return move;
+  });
+  const r=calculateFirstProcHitTimeline({
+   attack:base.attack,enemy:base.enemy,physicalType:base.physicalType,
+   damageMultiplier:numberField('damage-buff'),
+   afterNegationMultiplier:numberField('damage-post-buff'),
+   framesPerSecond:Number($('damage-frame-fps').value),moves,
+   status:$('damage-timeline-type').value,
+   threshold:numberField('damage-timeline-threshold'),
+   startingBuildup:numberField('damage-timeline-start'),
+   immune:$('damage-timeline-immune').checked,
+   afterProcAttackMultiplier:numberField('damage-timeline-post-attack'),
+   afterProcTakenMultiplier:numberField('damage-timeline-post-taken'),
+   procBurstDamage:numberField('damage-timeline-burst')
+  });
+  $('damage-timeline-total').textContent=fmt(r.damagePerSequence);
+  $('damage-timeline-dps').textContent=fmt(r.estimatedDps);
+  $('damage-timeline-first').textContent=r.firstProcHit===null?'Not reached':String(r.firstProcHit);
+  const output=$('damage-timeline-rows');output.replaceChildren();
+  for(const hit of r.rows){
+   const tr=make('tr',output);
+   for(const value of [hit.label+' #'+hit.hitInMove,
+    fmt(hit.motionValue),fmt(hit.buildup),
+    hit.buildupAfter===null?'Not modeled':fmt(hit.buildupAfter),
+    hit.phase.replaceAll('_',' ').toLowerCase(),
+    fmt(hit.damagePerHit),hit.procBurstDamage?fmt(hit.procBurstDamage):'—',
+    fmt(hit.totalWithBurst)])
+    make('td',tr).textContent=value;
+  }
+  $('damage-timeline-status').dataset.state='ready';
+  $('damage-timeline-status').textContent=r.status+' · '+r.caveat;
+ }catch(error){
+  invalidateTimeline();
+  $('damage-timeline-status').dataset.state='error';
+  $('damage-timeline-status').textContent='Timeline rejected: '+String(error.message).slice(0,350);
+ }
+});
+timelineSection.addEventListener('input',invalidateTimeline);
+timelineSection.addEventListener('change',invalidateTimeline);
+frames.addEventListener('input',invalidateTimeline);
+frames.addEventListener('click',invalidateTimeline);
+for(const parent of [attackRow,tbody])parent.addEventListener('input',invalidateTimeline);
+for(const key of ['damage-physical-type','damage-buff','damage-post-buff','damage-frame-fps']){
+ $(key).addEventListener('input',invalidateTimeline);
+ $(key).addEventListener('change',invalidateTimeline);
 }
