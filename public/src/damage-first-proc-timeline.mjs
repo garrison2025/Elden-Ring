@@ -4,6 +4,7 @@
  */
 import {calculateManualDamage} from './damage-reference-model.mjs';
 import {STATUS_FAMILIES} from './damage-status-buildup.mjs';
+import {getBloodCorrection} from './damage-sourced-status-presets.mjs';
 const STATUS_IDS=new Set(STATUS_FAMILIES.map(x=>x.id));
 const fail=s=>{throw new RangeError(s)};
 const integer=(n,label,min,max)=>{
@@ -22,10 +23,16 @@ export function calculateFirstProcHitTimeline({
  damageMultiplier=1,afterNegationMultiplier=1,
  status='blood',threshold,startingBuildup=0,immune=false,
  afterProcAttackMultiplier=1,afterProcTakenMultiplier=1,
- procBurstDamage=0
+ procBurstDamage=0,bloodResistanceCorrectionId=null
 }={}){
  if(!STATUS_IDS.has(status))fail('Unsupported status family');
  if(typeof immune!=='boolean')fail('Immunity must be boolean');
+ // Blood only: other statuses often cannot immediately repeat during their
+ // active duration. A documented correction ID never proves enemy identity.
+ const correction=bloodResistanceCorrectionId===null?null:getBloodCorrection(bloodResistanceCorrectionId);
+ if(correction&&status!=='blood')
+  fail('Repeat-proc correction supports Blood Loss only; other status durations are unmodeled');
+
  const limit=number(threshold,'First-proc target threshold',0.001,100000);
  const initial=number(startingBuildup,'Starting buildup',0,100000);
  if(initial>=limit)fail('Starting buildup must be less than the first-proc threshold');
@@ -37,6 +44,7 @@ export function calculateFirstProcHitTimeline({
  const fps=integer(framesPerSecond,'FPS',1,240);
  if(!Array.isArray(moves)||moves.length<1||moves.length>8)fail('Provide 1–8 moves');
  let meter=initial,firstProcHit=null,totalFrames=0,globalHit=0;
+ let currentThreshold=limit;const procHits=[];
  let totalHitDamage=0,totalBurst=0;
  const rows=[],perMove=[];
  for(const [moveIndex,move] of moves.entries()){
@@ -71,13 +79,20 @@ export function calculateFirstProcHitTimeline({
    let triggered=false;
    const buildupBefore=meter;
    let buildupAfter=null;
-   if(!wasTriggered){
+   if(!wasTriggered||correction){
     meter=round(meter+buildups[i]);
     buildupAfter=meter;
-    if(!immune&&meter>=limit){
+    if(!immune&&meter>=currentThreshold){
      triggered=true;
-     firstProcHit=globalHit;
-     meter=null;
+     if(firstProcHit===null)firstProcHit=globalHit;
+     procHits.push(globalHit);
+     if(correction){
+      // Each increment is a REPLACEMENT against original base threshold,
+      // not the sum of successive correction values.
+      const index=Math.min(procHits.length-1,correction.length-1);
+      currentThreshold=round(limit+correction[index]);
+      meter=0; // no-decay, immediate blood-loss reset model
+     }else meter=null;
     }
    }
    const eventBurst=triggered?extra:0;
@@ -87,7 +102,12 @@ export function calculateFirstProcHitTimeline({
    totalBurst+=eventBurst;
    rows.push({moveIndex:moveIndex+1,label:move.label.trim(),hitInMove:i+1,
     globalHit,motionValue:values[i],buildup:buildups[i],
-    buildupBefore,buildupAfter,phase:triggered?'TRIGGER_HIT':wasTriggered?'AFTER_FIRST_PROC':'BEFORE_FIRST_PROC',
+    buildupBefore,buildupAfter,thresholdAtHit:triggered&&correction?
+     (procHits.length===1?limit:round(limit+correction[Math.min(procHits.length-2,correction.length-1)])):
+     (correction?currentThreshold:limit),
+    nextThreshold:correction?currentThreshold:null,
+    phase:triggered?(wasTriggered?'REPEAT_TRIGGER_HIT':'TRIGGER_HIT'):
+     wasTriggered?'AFTER_FIRST_PROC':'BEFORE_FIRST_PROC',
     triggered,damagePerHit:damage.damagePerHit,procBurstDamage:eventBurst,
     totalWithBurst:round(damage.damagePerHit+eventBurst),
     appliedAttackMultiplier:wasTriggered?afterAttack:1,
@@ -100,9 +120,14 @@ export function calculateFirstProcHitTimeline({
  return{status:'EXPERIMENTAL_FIRST_PROC_TIMELINE',verification:'EXPERIMENTAL',
   statusFamily:status,immune,threshold:limit,startingBuildup:initial,
   firstProcHit,firstProcMove:firstProcHit===null?null:rows[firstProcHit-1].moveIndex,
+  procHits,procCount:procHits.length,bloodResistanceCorrectionId:correction?bloodResistanceCorrectionId:null,
+  nextBloodThreshold:correction?currentThreshold:null,
   totalFrames,framesPerSecond:fps,hitCount:globalHit,rows,perMove,
   totalHitDamage:round(totalHitDamage),totalProcBurstDamage:round(totalBurst),
   damagePerSequence:totalDamage,sequenceSeconds:round(totalFrames/fps),
   estimatedDps:round(totalDamage*fps/totalFrames),
-  caveat:'Hypothetical zero-decay FIRST proc only. Hit order is entered order, not proven animation timestamps. The triggering hit uses pre-proc damage factors; subsequent hits use explicitly entered hypothetical post-proc factors. Proc burst is user-supplied, not inferred. After the first proc, meter, resistance growth, repeated procs, expiry of timed buffs and actual game rounding are unknown. No in-game or Tarnished.dev parity is claimed.'};
+  caveat:(correction?
+   'Hypothetical repeated Blood Loss threshold crossings only, using a user-selected community correction ID. Corrections REPLACE the prior bonus on base resistance. All hit buildup/motion/frames/target initial resistance remain manually supplied; immediate meter reset, zero decay and identical manually entered burst per proc are assumptions. Target mapping, status timing, PvP and actual game damage are NOT verified.':
+   'Hypothetical zero-decay FIRST proc only. Hit order is entered order, not proven animation timestamps. The triggering hit uses pre-proc damage factors; subsequent hits use explicitly entered hypothetical post-proc factors. Proc burst is user-supplied, not inferred. After the first proc, meter, resistance growth, repeated procs, expiry of timed buffs and actual game rounding are unknown.')+
+   ' No in-game or Tarnished.dev parity is claimed.'};
 }
