@@ -50,7 +50,7 @@ test('Actual Tarnished v1.17 Wretch10 Poise-only Top10 order is retained without
  assert.deepEqual(rows.map(x=>x.sitePoise),[70,70,70,70,70,70,70,70,69,69]);
  assert.deepEqual(rows.map(x=>x.siteWeight),[33.7,33.3,33.7,33.7,33.7,33.3,33.3,33.7,33.3,33]);
  assert.equal(rows.filter(x=>x.status==='INDIVIDUAL_SITE_FIELDS_RECONSTRUCT_VISIBLE_RANK_ROW').length,7);
- assert.deepEqual(rows.filter(x=>x.missingIndependentSourcePieces.length>0)
+ assert.deepEqual(rows.filter(x=>(x.missingIndependentSourcePieces?.length??0)>0)
   .map(x=>x.rank),[7,9,10]);
  assert.ok(rows.filter(x=>x.status==='INDIVIDUAL_SITE_FIELDS_RECONSTRUCT_VISIBLE_RANK_ROW')
   .every(x=>x.calculatedPoise===x.sitePoise&&x.calculatedWeight===x.siteWeight&&!x.rankingAlgorithmVerified));
