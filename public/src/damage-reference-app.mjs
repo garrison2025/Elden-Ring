@@ -5,6 +5,8 @@ import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
 import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
  from './damage-sourced-status-presets.mjs';
+import {BOSS_BLEED_REFERENCES,resolveBossBleedReference}
+ from './damage-boss-bleed-references.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
 const $=id=>document.getElementById(id);
@@ -523,6 +525,46 @@ const invalidateTimeline=()=>{
  $('damage-timeline-status').dataset.state='unverified';
  $('damage-timeline-status').textContent='Inputs changed. Recalculate the experimental first-proc scenario.';
 };
+// Only an explicit click copies a named community boss's NG/solo BLEED
+// threshold/correction ID. Existing enemy defense, negation and weapon AR
+// remain untouched, because those values are not certified by this snapshot.
+const bossReferenceSelect=$('damage-boss-bleed-select');
+for(const entry of BOSS_BLEED_REFERENCES){
+ const option=make('option',bossReferenceSelect);
+ option.value=entry.id;
+ option.textContent=entry.name+' · '+entry.encounter+
+  ' · '+entry.phase+' · NG solo · initial Blood Loss '+entry.baseBloodThreshold;
+}
+bossReferenceSelect.addEventListener('change',()=>{
+ $('damage-boss-bleed-message').dataset.state='unverified';
+ $('damage-boss-bleed-message').textContent=
+  'Encounter selection changed but nothing has been applied. Click the source button explicitly.';
+});
+$('damage-boss-bleed-apply').addEventListener('click',()=>{
+ const msg=$('damage-boss-bleed-message');
+ try{
+  const raw=bossReferenceSelect.value;
+  if(!raw)throw Error('Select a supported NG solo boss encounter.');
+  const boss=resolveBossBleedReference(raw,{journey:'NG',cooperators:0});
+  $('damage-timeline-type').value='blood';
+  $('damage-timeline-threshold').value=String(boss.threshold);
+  $('damage-timeline-blood-correction').value=boss.bloodResistanceCorrectionId;
+  $('damage-timeline-start').value='0';
+  $('damage-timeline-immune').checked=false;
+  invalidateTimeline();
+  msg.dataset.state='ready';
+  msg.textContent=boss.name+' ('+boss.phase+') · community NG solo source. '+
+   'Blood Loss base '+boss.threshold+'; reported threshold series '+
+   boss.sourceReportedThresholds.join(' / ')+
+   '; correction ID '+boss.bloodResistanceCorrectionId+
+   '. Starting buildup reset to 0 and immunity cleared. '+
+   'Enemy defense, damage negation, weapon AR, motion values and frames are NOT changed. '+
+   'Independent current-regulation game validation is still missing.';
+ }catch(error){
+  msg.dataset.state='error';
+  msg.textContent='Boss reference not applied: '+String(error.message).slice(0,250);
+ }
+});
 const parseTimelineHits=(raw,label)=>{
  const tokens=raw.split(',').map(x=>x.trim());
  if(!raw.trim()||tokens.some(x=>!/^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/.test(x)))
