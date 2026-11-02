@@ -238,17 +238,22 @@ try{
 
 
  await evaluate("(()=>{const t=document.querySelector('#build-loadout-talismans input');t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));const r=document.querySelector('#build-loadout-rune');r.value=\"Godrick's Great Rune\";r.dispatchEvent(new Event('input',{bubbles:true}))})()");
- await waitFor("document.querySelector('#build-v117-isolated-effect-results')?.textContent.includes('VIG 10 → 15')",
-  'Actual Godrick rune selected-item +5 each from real Chrome appears');
- assert.match(await evaluate("document.querySelector('#build-v117-isolated-effect-results').textContent"),
-  /checkbox still OFF/,'Do not hide reference UI activation discrepancy');
- await evaluate("(()=>{const r=document.querySelector('#build-loadout-rune');r.value='';r.dispatchEvent(new Event('input',{bubbles:true}));const t=document.querySelector('#build-loadout-activations input');t.value='Intelligence-knot Crystal Tear';t.dispatchEvent(new Event('input',{bubbles:true}))})()");
- await waitFor("document.querySelector('#build-v117-isolated-effect-results')?.textContent.includes('INT 10 → 20')",
-  'Actual one Physick tear source selection result matches ten-point intelligence change');
- await evaluate("(()=>{const t=document.querySelector('#build-loadout-activations input');t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));const o=document.querySelector('#origin');o.value='Samurai';o.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("!document.querySelector('#build-v117-isolated-effect-results')",
+  'Selected-but-inactive Great Rune must not display contradictory +5 proof');
+ await evaluate("(()=>{const t=document.querySelector('#build-loadout-activations input');t.value='Intelligence-knot Crystal Tear';t.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#build-v117-active-rune-physick')?.textContent.includes('Great Rune OFF · Physick OFF')",
+  'Explicit OFF/OFF reference state is visible, without granting bonuses');
+ assert.match(await evaluate("document.querySelector('#build-v117-active-rune-physick').textContent"),
+  /VIG 10/,'Unactivated Godrick + Physick must keep Wretch VIG10');
+ await evaluate("(()=>{const a=document.querySelector('#build-v117-rune-active');const b=document.querySelector('#build-v117-physick-active');a.checked=true;a.dispatchEvent(new Event('change',{bubbles:true}));b.checked=true;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#build-v117-active-rune-physick')?.textContent.includes('Great Rune ON · Physick ON')",
+  'Only explicitly ON/ON permits v1.17 verified effect reference');
+ assert.match(await evaluate("document.querySelector('#build-v117-active-rune-physick').textContent"),
+  /INT 25/,'ON/ON exact same-input Wretch10 reference should reach INT25');
+ await evaluate("(()=>{const r=document.querySelector('#build-loadout-rune');r.value='';r.dispatchEvent(new Event('input',{bubbles:true}));const t=document.querySelector('#build-loadout-activations input');t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));const a=document.querySelector('#build-v117-rune-active');const b=document.querySelector('#build-v117-physick-active');a.checked=false;b.checked=false;const o=document.querySelector('#origin');o.value='Samurai';o.dispatchEvent(new Event('change',{bubbles:true}))})()");
  assert.ok(!(await evaluate("document.querySelector('#build-loadout-results').textContent")).includes('build-v117-isolated-effect-results'),
   'Clearing selected effects prevents stale source proof from surviving');
- console.log('[REAL V117 BUILD EFFECTS] Starscourge STR+5 0.8 load, Godrick selected +5×8, Intelligence knot selected INT+10, toggle anomaly disclosed.');
+ console.log('[REAL V117 BUILD EFFECTS] Starscourge source 0.8 weight; Rune/Tear OFF state never grants bonuses and ON/ON same-input numbers only after explicit switch selection.');
  // Real Chrome exercises the FIVE exactly observed dual/triple talisman
  // scenes separately from individual isolated previews (no invented stacking).
  await evaluate("(()=>{const o=document.querySelector('#origin');o.value='Wretch';o.dispatchEvent(new Event('change',{bubbles:true}));const t=document.querySelectorAll('#build-loadout-talismans input');t[0].value=\"Radagon's Soreseal\";t[1].value=\"Marika's Soreseal\";t[1].dispatchEvent(new Event('input',{bubbles:true}))})()");

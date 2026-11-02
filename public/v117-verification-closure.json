@@ -329,11 +329,12 @@
         "accepted": [
           "10 original starting classes / 360 naked-vitals baseline scenes",
           "14 isolated talisman scenes and five explicit combined talisman scenes",
-          "Four independent live reference Rune/Physick switch-state scenarios (OFF/OFF; OFF/ON; ON/OFF; ON/ON), twice observed with eight attributes + HP/FP/Stamina/Equip Load/Physical Defense/Magic Defense, run 41376804251"
+          "Four independent live reference Rune/Physick switch-state scenarios (OFF/OFF; OFF/ON; ON/OFF; ON/ON), twice observed with eight attributes + HP/FP/Stamina/Equip Load/Physical Defense/Magic Defense, run 41376804251",
+          "One NEW real v1.17 Wretch10 Starscourge Heirloom + Godrick Rune + INT-knot Tear three-category stacking case: all four real switch states, 32 independently recomputed final stats; reference-only HP/FP/stamina/defenses, run 41379657078"
         ],
         "referenceToggles": {
-          "greatRune": false,
-          "physick": false
+          "greatRune": "explicit ON/OFF four scenarios",
+          "physick": "explicit ON/OFF four scenarios"
         },
         "notAccepted": [
           "Rune Arc lifetime/duration, other Runes and Tears, arbitrary buff/gear stacking; four reference-site selected activation combinations are now verified",
@@ -349,9 +350,11 @@
           "tests/v117-rune-physick-selected-combo.test.mjs",
           "tests/v117-independent-build-composition.test.mjs",
           "public/src/v117-build-activation-reference.mjs",
-          "tests/v117-four-unresolved-real-evidence.test.mjs"
+          "tests/v117-four-unresolved-real-evidence.test.mjs",
+          "docs/V117_THREE_CATEGORY_BUILD_EFFECTS_20261102.md",
+          "tests/v117-mixed-talisman-rune-tear.test.mjs"
         ],
-        "release": "EXACT_SCENES_ONLY__ACTIVATION_UNCERTIFIED",
+        "release": "EXACT_ACTIVATION_AND_THREE_CATEGORY_SCENES_ONLY__ARBITRARY_EFFECT_STACKS_NOT_CERTIFIED",
         "actualSwitchReferenceRun": 41376804251,
         "actualSwitchReferencePasses": 2,
         "verifiedSwitchStateCount": 4,
@@ -373,7 +376,7 @@
       },
       "buildRunePhysickActivation": {
         "status": "FOUR_TRUE_SWITCH_STATES_OBSERVED_TWICE",
-        "reason": "Two fresh Chromium passes explicitly clicked BOTH Rune and Physick controls, four true 8-stat/vital scenes. Older OFF/OFF selected-only bonuses are inconsistent and excluded from numerical acceptance.",
+        "reason": "Actual ON/OFF checkboxes were controlled in two independent v1.17 Chrome sessions; 4 unbuffed states + 4 combined Starscourge/Great Rune/Tear states now verified. Old selected-only OFF/OFF claim is superseded and barred from numeric previews.",
         "sourceRun": 41376804251
       }
     },

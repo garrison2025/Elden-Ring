@@ -12,7 +12,7 @@ const load=(type,name)=>{const s=emptyBuildLoadout();
  if(type==='physick')s.crystalTears[0]=name;
  return s;
 };
-test('three genuine twice-read single-selection reference rows stay exact, no conflated activation',()=>{
+test('talisman remains independently observed, while old unactivated Rune/Physick previews are suppressed',()=>{
  const targets=[
   ['talisman','Starscourge Heirloom',[10,10,10,15,10,10,10,10],false],
   ['rune',"Godrick's Great Rune",[15,15,15,15,15,15,15,15],true],
@@ -21,31 +21,36 @@ test('three genuine twice-read single-selection reference rows stay exact, no co
  assert.equal(Object.keys(known).length,16);
  for(const [type,name,expected,mismatch] of targets){
   const x=preview(base,load(type,name));
-  assert.equal(x.items.length,1);
-  assert.equal(x.items[0].status,'direct-site-same-input-selection');
-  assert.deepEqual(x.items[0].values,expected);
-  assert.equal(x.items[0].checkBoxMismatch,mismatch);
-  assert.equal(x.items[0].sourceJobs.length,2);
-  if(mismatch)assert.match(x.items[0].note,/checkbox still OFF/);
+  assert.equal(x.items.length,mismatch?0:1);
+  if(mismatch){
+   assert.match(x.unresolved[0],/Activation switch required/);
+   assert.equal(known[type+':'+name].sourceJobs.length,2);
+  }else{
+   assert.equal(x.items[0].status,'direct-site-same-input-selection');
+   assert.deepEqual(x.items[0].values,expected);
+   assert.equal(x.items[0].sourceJobs.length,2);
+  }
  }
 });
 test('new same-name entry combined with other effect never presents a fully checked Build',()=>{
  const s=load('talisman','Starscourge Heirloom');
  s.greatRune="Godrick's Great Rune";s.crystalTears[0]='Intelligence-knot Crystal Tear';
  const out=preview(base,s);
- assert.equal(out.items.length,3);
- for(const x of out.items)assert.equal(x.status,'isolated-effect-arithmetic-not-full-build');
- assert.match(out.note,/never sum multiple/);
- assert.equal(preview(base,s,{origin:'Samurai'}).items.length,3);
+ assert.equal(out.items.length,1); // only talisman has noncontradicted single-selection proof
+ assert.equal(out.items[0].status,'isolated-effect-arithmetic-not-full-build');
+ assert.equal(out.unresolved.length,2);
+ assert.match(out.note,/never sum arbitrary/);
+ assert.equal(preview(base,s,{origin:'Samurai'}).items.length,1);
 });
 test('unobserved effects never invent a numeric result; caps fail closed',()=>{
  const x=load('talisman','Unknown Placeholder Talisman');
  assert.equal(preview(base,x).items.length,0);
  assert.equal(preview(base,x).unresolved[0],'talisman: Unknown Placeholder Talisman');
- const rune=load('rune',"Godrick's Great Rune"),stats=[98,10,10,10,10,10,10,10];
- assert.equal(preview(stats,rune).items[0].status,'unverified-stat-cap');
- assert.equal(preview(stats,rune).items[0].values,null);
- assert.throws(()=>preview([100,...base.slice(1)],rune),RangeError);
+ const talisman=load('talisman','Starscourge Heirloom'),stats=[10,10,10,98,10,10,10,10];
+ assert.equal(preview(stats,talisman).items[0].status,'unverified-stat-cap');
+ assert.equal(preview(stats,talisman).items[0].values,null);
+ assert.equal(preview(base,load('rune',"Godrick's Great Rune")).items.length,0);
+ assert.throws(()=>preview([100,...base.slice(1)],talisman),RangeError);
 });
 test('talisman weight is only exact for real Wretch 0.8 source record, unknown names prevent fictitious exact load',()=>{
  const catalog={weapons:[]},a=evaluateBuildLoadout(load('talisman','Starscourge Heirloom'),catalog);

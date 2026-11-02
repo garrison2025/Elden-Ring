@@ -1,8 +1,9 @@
-/** Limited single-selection preview for 14 talismans plus two other independently
- * twice-observed public Tarnished.dev v1.17 item selections.
- * Never sum effects from distinct items or feed them into AR/defense/HP.
- * Reference's Great Rune and Physick checkboxes appeared OFF despite their
- * displayed +stats; selection-only proof is NOT game activation verification.
+/** Only 14 historical twice-observed TALISMAN isolated selection effects are
+ * eligible for preview. Prior selected-but-unactivated Rune/Physick snapshots
+ * were contradicted by fresh true checkbox interactions on public v1.17
+ * (run 41376804251). No Rune or Physick numbers are generated from selection
+ * alone. Exact active effects are separately handled in v117-build-activation-
+ * reference and v117-mixed-talisman-rune-tear. Full gear stacking is unverified.
  */
 import {validateBuildLoadout} from './build-loadout.mjs';
 import {V117_ISOLATED_SELECTED_EFFECTS as ITEMS} from './v117-isolated-effect-goldens.mjs';
@@ -24,12 +25,10 @@ export function previewV117SelectedBuildEffects(stats,loadout,{origin='Wretch'}=
  const items=[];
  for(const entry of selected){
   const known=ITEMS[entry.kind+':'+entry.name];
-  if(!known)continue;
+  if(!known||known.checkboxMismatch)continue; // obsolete unactivated Rune/Tear numbers must not surface
   const cap=known.delta.some((d,i)=>stats[i]+d>99);
   const exact=isDirectBaseline&&!cap;
-  const warning=known.checkboxMismatch?
-    'Tarnished.dev v1.17 displayed this item selection bonus with its Activate checkbox still OFF. This preview does not assert game activation, duration or real stacking.':
-    'This is the isolated reference item effect, not a certified multi-item Build.';
+  const warning='Only this isolated talisman effect is source-observed. It cannot certify other gear or simultaneous Rune/Physick activation.';
   items.push({
    kind:known.kind,name:known.name,source:'Tarnished.dev public v1.17, two independent real Chrome reads',
    sourceJobs:known.sourceJobs,bonus:[...known.delta],
@@ -45,6 +44,9 @@ export function previewV117SelectedBuildEffects(stats,loadout,{origin='Wretch'}=
  }
  return{status:items.length?'verified-selection-reference-available':'no-verified-selected-effects',
   labels:LABELS,items,
-  unresolved:selected.filter(x=>!ITEMS[x.kind+':'+x.name]).map(x=>x.kind+': '+x.name),
-  note:'Single-selection evidence only; never sum multiple selected item bonuses or interpret these results as full game-client stats.'};
+  unresolved:selected.filter(x=>!ITEMS[x.kind+':'+x.name]||
+    ITEMS[x.kind+':'+x.name].checkboxMismatch).map(x=>
+    (ITEMS[x.kind+':'+x.name]?.checkboxMismatch?'Activation switch required — ':'')+
+    x.kind+': '+x.name),
+  note:'Talisman selection preview only. Rune and Physick require explicit ON/OFF v1.17 reference scenes, not old contradicted selected-only effects; never sum arbitrary items.'};
 }
