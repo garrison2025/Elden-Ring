@@ -1,9 +1,20 @@
 import {comparePoiseResultToPublicReference,V117_ARMOR_POISE_REFERENCE} from './tarnished-v117-scoped-reference-scenes.mjs';
+import {V117_ARMOR_POISE_TOP10_CAPTURE} from './v117-armor-poise-top-ten-observed.mjs';
 import {siteVerifiedArmorSubset} from './tarnished-armor-eligibility.mjs';
 import {weightedVerifiedArmorSubset} from './armor-weighted-optimizer.mjs';
 import {ARMOR_METRICS} from './armor-source-optin.mjs';
 import {loadPinnedArmorSource} from './armor-source-optin.mjs';
 const $=id=>document.getElementById(id);
+const siteTable=$('v117-reference-top-five-actual-rows');
+if(siteTable)for(const item of V117_ARMOR_POISE_TOP10_CAPTURE.rows.slice(0,5)){
+ const tr=document.createElement('tr');
+ for(const value of [String(item.rank),item.arms,
+  [item.head,item.chest,item.arms,item.legs].join(' / '),String(item.poise),
+  item.weight.toFixed(1)]){
+  const td=document.createElement('td');td.textContent=value;tr.append(td);
+ }
+ siteTable.append(tr);
+}
 const slotNames=['Head','Chest','Arms','Legs'];
 const slotId=slot=>'armor-full-slot-'+slot.toLowerCase();
 const slotRestrictions=()=>{
