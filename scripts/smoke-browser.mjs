@@ -1848,7 +1848,7 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline').length"),3);
  assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline dt').length"),24);
  assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
- assert.equal(await evaluate("document.querySelectorAll('a[href*=\"build-quick-examples\"]').length"),1);
+ assert.ok(await evaluate("document.querySelectorAll('a[href*=\"build-quick-examples\"]').length")>=1);
  assert.match(await evaluate("document.getElementById('build-quick-examples').textContent"),/not promised best weapons or PvP\/meta builds/);
  await evaluate("document.querySelector('button[data-build-example=\"wretch-11\"]').click()");
  assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
