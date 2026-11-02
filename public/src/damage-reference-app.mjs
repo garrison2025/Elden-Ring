@@ -627,11 +627,56 @@ for(const entry of BOSS_BLEED_REFERENCES){
  option.textContent=entry.name+' · '+entry.encounter+
   ' · '+entry.phase+' · NG solo · initial Blood Loss '+entry.baseBloodThreshold;
 }
+// A boss selected in the Enemy step is only a preview. The actual copied
+// status fields are never silently marked as sourced when manually changed.
+let appliedBossThresholds=null;
+const bossSourceMessage=$('damage-boss-bleed-message');
+const forgetBossAttribution=(message)=>{
+ appliedBossThresholds=null;
+ bossSourceMessage.dataset.state='unverified';
+ bossSourceMessage.textContent=message;
+};
+const bossFieldMatchesApplied=()=>appliedBossThresholds!==null&&
+ $('damage-timeline-type').value==='blood'&&
+ $('damage-timeline-threshold').value===appliedBossThresholds.threshold&&
+ $('damage-timeline-blood-correction').value===appliedBossThresholds.correction&&
+ $('damage-timeline-start').value==='0'&&
+ !$('damage-timeline-immune').checked;
+const renderBossSelectionPreview=()=>{
+ const id=bossReferenceSelect.value;
+ const preview=$('damage-boss-bleed-preview');
+ if(!id){
+  preview.hidden=true;
+  return;
+ }
+ try{
+  const source=resolveBossBleedReference(id,{journey:'NG',cooperators:0});
+  $('damage-boss-bleed-preview-name').textContent=source.name+' · '+source.phase+
+   ' · '+source.encounter+' · first journey (NG) solo';
+  $('damage-boss-bleed-preview-first').textContent=String(source.threshold);
+  $('damage-boss-bleed-preview-next').textContent=
+   source.sourceReportedThresholds.slice(1).join(' / ');
+  $('damage-boss-bleed-preview-correction').textContent=source.bloodResistanceCorrectionId;
+  $('damage-boss-bleed-source-link').href=source.source;
+  preview.hidden=false;
+ }catch(error){
+  preview.hidden=true;
+  bossSourceMessage.dataset.state='error';
+  bossSourceMessage.textContent='No supported source for this selected encounter: '+String(error.message);
+ }
+};
 bossReferenceSelect.addEventListener('change',()=>{
- $('damage-boss-bleed-message').dataset.state='unverified';
- $('damage-boss-bleed-message').textContent=
-  'Encounter selection changed but nothing has been applied. Click the source button explicitly.';
+ forgetBossAttribution('Boss selection changed. No new status values applied. Any previously copied thresholds remain as manual inputs until you click Apply.');
+ renderBossSelectionPreview();
 });
+for(const inputId of ['damage-timeline-type','damage-timeline-threshold',
+ 'damage-timeline-blood-correction','damage-timeline-start','damage-timeline-immune']){
+ for(const eventName of ['input','change'])$(inputId).addEventListener(eventName,()=>{
+  if(appliedBossThresholds&&!bossFieldMatchesApplied())
+   forgetBossAttribution('Boss source attribution cleared because status inputs changed. Previously copied numbers now count as manually edited; select and apply the Boss again to restore the source context.');
+ });
+}
+renderBossSelectionPreview();
 $('damage-boss-bleed-apply').addEventListener('click',()=>{
  const msg=$('damage-boss-bleed-message');
  try{
@@ -644,6 +689,8 @@ $('damage-boss-bleed-apply').addEventListener('click',()=>{
   $('damage-timeline-start').value='0';
   $('damage-timeline-immune').checked=false;
   invalidateTimeline();
+  appliedBossThresholds={threshold:String(boss.threshold),
+   correction:boss.bloodResistanceCorrectionId};
   msg.dataset.state='ready';
   msg.textContent=boss.name+' ('+boss.phase+') · community NG solo source. '+
    'Blood Loss base '+boss.threshold+'; reported threshold series '+
