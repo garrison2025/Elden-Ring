@@ -689,12 +689,21 @@ const bloodWeaponPreview=$('damage-weapon-blood-source-preview');
 const bloodWeaponConfirmation=$('damage-weapon-blood-source-confirm');
 const bloodWeaponCopy=$('damage-weapon-blood-source-copy');
 const bloodWeaponStatus=$('damage-weapon-blood-source-status');
+let sourceCopiedHit=null;
 for(const weapon of SOURCED_WEAPON_BASE_BLOOD){
  const option=make('option',bloodWeaponSelect);
  option.value=weapon.id;
  option.textContent=weapon.name+' · cited innate base '+weapon.baseBloodBuildup;
 }
 function renderSourcedBaseWeapon(){
+ const field=$('damage-boss-hit-buildup');
+ // Source A's explicitly copied number must never masquerade as source B's
+ // per-hit effective value. Preserve unrelated manually edited input.
+ if(sourceCopiedHit&&field.value===sourceCopiedHit.value){
+  field.value='';
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ sourceCopiedHit=null;
  bloodWeaponConfirmation.checked=false;
  bloodWeaponCopy.disabled=true;
  const id=bloodWeaponSelect.value;
@@ -717,6 +726,10 @@ function renderSourcedBaseWeapon(){
  }
 }
 bloodWeaponSelect.addEventListener('change',renderSourcedBaseWeapon);
+$('damage-boss-hit-buildup').addEventListener('input',()=>{
+ if(sourceCopiedHit&&$('damage-boss-hit-buildup').value!==sourceCopiedHit.value)
+  sourceCopiedHit=null;
+});
 bloodWeaponConfirmation.addEventListener('change',()=>{
  bloodWeaponCopy.disabled=!bloodWeaponConfirmation.checked||!bloodWeaponSelect.value||
   bloodWeaponPreview.hidden;
@@ -729,6 +742,7 @@ bloodWeaponCopy.addEventListener('click',()=>{
   const field=$('damage-boss-hit-buildup');
   field.value=String(ref.baseBloodBuildup);
   field.dispatchEvent(new Event('input',{bubbles:true}));
+  sourceCopiedHit={id:ref.id,value:field.value};
   bloodWeaponConfirmation.checked=false;
   bloodWeaponCopy.disabled=true;
   bloodWeaponStatus.textContent='Copied '+ref.baseBloodBuildup+' as YOUR confirmed effective'+
