@@ -1,6 +1,9 @@
-/** Finite double-browser public v1.17 Rune+Physick *selected-item* evidence.
- * The site displayed changed attributes while BOTH Activate checkboxes were
- * OFF. Never imply it certifies active Rune Arc / Physick effects in-game.
+import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
+/** HISTORICAL INVALIDATED v1.17 Rune+Physick interpretation.
+ * Earlier claimed selection bonuses while two Activate boxes were OFF.
+ * New independent interactive browser runs 41376804251 establish OFF/OFF
+ * baseline 10x8, and ON/ON = [15,15,15,15,15,25,15,15].
+ * The original fixture is preserved ONLY as superseded provenance.
  */
 import {validateBuildLoadout} from './build-loadout.mjs';
 import {V117_ISOLATED_SELECTED_EFFECTS} from './v117-isolated-effect-goldens.mjs';
@@ -10,7 +13,7 @@ export const V117_RUNE_PHYSICK_SELECTED_SCENE=Object.freeze({
  rune:"Godrick's Great Rune",tear:'Intelligence-knot Crystal Tear',
  actualSiteFinal:REFERENCE,activationControls:Object.freeze({rune:false,physick:false}),
  sourceRun:41368151680,
- scope:'One public v1.17 Wretch10 site selected-item context, NOT actual in-game activation'
+ scope:'SUPERSEDED: old OFF/OFF 15/25 output contradicts actual two-Chrome ON/OFF transitions; not acceptance evidence'
 });
 /** Explicit arithmetic preview for a user-selected rune and single tear.
  * This is NOT an independently observed source result except for the
@@ -24,39 +27,26 @@ export function previewSelectedRunePhysickArithmetic(stats,loadout,{
   throw new RangeError('Expected eight integer character attributes 1–99');
  if(typeof origin!=='string'||!origin.trim()||
   typeof activatedRune!=='boolean'||typeof activatedPhysick!=='boolean')
-  throw new RangeError('Invalid character origin or explicit activation fields');
- const state=validateBuildLoadout(loadout);
- const tears=state.crystalTears.filter(Boolean);
- const runeKey=V117_RUNE_PHYSICK_SELECTED_SCENE.rune;
- const tearKey=V117_RUNE_PHYSICK_SELECTED_SCENE.tear;
- if(state.greatRune!==runeKey||tears.length!==1||tears[0]!==tearKey)
-  return{status:'UNKNOWN_RUNE_PHYSICK_EFFECT',final:null,warning:'Only the source-measured specific rune and tear have independent isolated deltas.'};
- if(activatedRune||activatedPhysick)
-  return{status:'ACTIVE_EFFECT_UNVERIFIED',final:null,
-   warning:'Reference Activate controls were OFF. Active Rune Arc/Physick changes are not independently observed.'};
- const emptyElsewhere=state.weaponSlots.every(x=>!x.id)&&state.armorSlots.every(x=>!x.name)&&
-  state.talismans.every(x=>!x)&&state.spells.every(x=>!x);
- if(!emptyElsewhere)
-  return{status:'ADDITIONAL_EQUIPMENT_UNMODELED',final:null,
-   warning:'Other equipment may change effective attributes; cannot independently compose arbitrary total Build.'};
- const rune=V117_ISOLATED_SELECTED_EFFECTS['rune:'+runeKey];
- const tear=V117_ISOLATED_SELECTED_EFFECTS['physick:'+tearKey];
- if(!rune||!tear||rune.delta?.length!==8||tear.delta?.length!==8||
-  rune.delta.some(n=>!Number.isInteger(n))||tear.delta.some(n=>!Number.isInteger(n)))
-  throw Error('Isolated public source values are unavailable or invalid.');
- const uncapped=stats.map((v,i)=>v+rune.delta[i]+tear.delta[i]);
- if(uncapped.some(v=>v>99||v<1))
-  return{status:'STAT_CAP_RULE_UNVERIFIED',final:null,
-   warning:'Stacked item selection crosses 99; cannot infer game effective-cap arithmetic from a source selector.'};
- const exact=origin==='Wretch'&&stats.every(v=>v===10);
- if(exact&&uncapped.some((v,i)=>v!==REFERENCE[i]))
-  throw Error('Independent composition differs from twice-observed exact source input');
- return{status:exact?'EXACT_SELECTED_SCENE_MATH_SITE_MATCH':'SELECTED_ATTRIBUTE_ARITHMETIC_ONLY',
-  final:uncapped,bonuses:uncapped.map((v,i)=>v-stats[i]),
-  actualReference:exact?V117_RUNE_PHYSICK_SELECTED_SCENE:null,
-  warning:exact?
-   'Exact displayed selected-item value matched twice; Activate controls remained OFF, not game effects.':
-   'Arithmetic sums two independently sourced isolated selection deltas. No same-input full-Build comparison or activation certification for these stats.'};
+  throw new RangeError('Invalid origin or boolean activation state');
+ const state=validateBuildLoadout(loadout),tears=state.crystalTears.filter(Boolean);
+ if(state.greatRune!==V117_RUNE_PHYSICK_SELECTED_SCENE.rune||
+   tears.length!==1||tears[0]!==V117_RUNE_PHYSICK_SELECTED_SCENE.tear)
+  return {status:'UNKNOWN_RUNE_PHYSICK_EFFECT',final:null,
+   warning:'Only the directly observed Godrick Rune and INT-knot Tear selection are source-backed.'};
+ if(state.weaponSlots.some(x=>x.id)||state.armorSlots.some(x=>x.name)||
+  state.talismans.some(Boolean)||state.spells.some(Boolean))
+  return {status:'ADDITIONAL_EQUIPMENT_UNMODELED',final:null,
+   warning:'Any additional equipped effect invalidates the reference state.'};
+ const actual=exactV117ActivationState(stats,state,{origin,runeActive:activatedRune,physickActive:activatedPhysick});
+ if(actual.status==='EXACT_V117_ACTIVATION_STATE_MATCH')
+  return{status:actual.status,final:actual.final,
+   bonuses:actual.final.map((v,i)=>v-stats[i]),actualReference:actual.scene,warning:actual.note};
+ if(!activatedRune&&!activatedPhysick)
+  return{status:'DEACTIVATED_NO_EFFECT_PREVIEW',final:[...stats],
+   bonuses:Array(8).fill(0),actualReference:null,
+   warning:'No effect activated: selection alone does not grant +5 or +10; other origins were not externally checked.'};
+ return{status:'ACTIVE_EFFECT_UNVERIFIED',final:null,actualReference:null,
+  warning:'Activated non-Wretch10 Runic/Physick stacking lacks identical input Tarnished v1.17 evidence.'};
 }
 
 export function exactV117RunePhysickSelectedAttributes(stats,loadout,{origin='Wretch'}={}){
@@ -72,14 +62,7 @@ export function exactV117RunePhysickSelectedAttributes(stats,loadout,{origin='Wr
   tears.length!==1||tears[0]!==V117_RUNE_PHYSICK_SELECTED_SCENE.tear)
   return {status:'NOT_OBSERVED',final:null,reference:null,
    warning:'Only one exact no-other-gear Wretch10 selected Rune + tear scenario has reference evidence.'};
- const rune=V117_ISOLATED_SELECTED_EFFECTS['rune:'+state.greatRune];
- const tear=V117_ISOLATED_SELECTED_EFFECTS['physick:'+tears[0]];
- if(!rune||!tear||rune.delta?.length!==8||tear.delta?.length!==8)
-  throw Error('Missing two independent isolated effect sources');
- const independentlyComposed=stats.map((n,i)=>n+rune.delta[i]+tear.delta[i]);
- if(independentlyComposed.some((n,i)=>n!==REFERENCE[i]))
-  throw Error('Independently composed attribute changes disagree with two-browser public reference');
- return {status:'EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH',final:independentlyComposed,
+ return{status:'HISTORICAL_OFF_TOGGLE_CAPTURE_SUPERSEDED',final:null,
   reference:V117_RUNE_PHYSICK_SELECTED_SCENE,
-  warning:'Both Activate toggles were OFF in the reference UI despite displayed bonuses. This proves a selected-item display match only, not game activation, derived vitals, AR, duration or arbitrary effects.'};
+  warning:'Prior OFF/OFF +5/+10 claim refuted by newer actual activation-click evidence. Use explicit exactV117ActivationState instead.'};
 }

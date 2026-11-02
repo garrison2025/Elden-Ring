@@ -10,7 +10,7 @@ import {V117_ARMOR_POISE_REFERENCE,V117_UCHIGATANA_DAMAGE_ROWS,
  exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {V117_EXACT_TALISMAN_COMBOS} from './v117-talisman-combos-direct.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
-import {exactV117RunePhysickSelectedAttributes} from './v117-rune-physick-selected-combo.mjs';
+import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {emptyBuildLoadout} from './build-loadout.mjs';
 const fail=s=>{throw Error('v1.17 evidence reconstruction: '+s)};
 const asPiece=(name,slot)=>{
@@ -89,14 +89,14 @@ export function reconstructV117RunePhysickSelection(){
  const loadout=emptyBuildLoadout();
  loadout.greatRune="Godrick's Great Rune";
  loadout.crystalTears[0]='Intelligence-knot Crystal Tear';
- const r=exactV117RunePhysickSelectedAttributes(Array(8).fill(10),loadout);
- if(r.status!=='EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH'||
-    r.final.join(',')!=='15,15,15,15,15,25,15,15'||
-    r.reference.activationControls.rune!==false||
-    r.reference.activationControls.physick!==false)
-  fail('Limited site UI selected Rune/Physick changed');
- return {status:'SELECTED_ONLY_V117_ATTRIBUTES_MATCH',statsMatched:8,
-  runeActuallyActivated:false,physickActuallyActivated:false,
+ const off=exactV117ActivationState(Array(8).fill(10),loadout);
+ const on=exactV117ActivationState(Array(8).fill(10),loadout,{runeActive:true,physickActive:true});
+ if(off.status!=='EXACT_V117_ACTIVATION_STATE_MATCH'||on.status!==off.status||
+    off.final.some(v=>v!==10)||on.final.join(',')!=='15,15,15,15,15,25,15,15'||
+    on.scene.hp!==522||off.scene.hp!==414)
+  fail('Latest live public actual activated Rune + Physick observations changed');
+ return {status:'ACTUAL_FOUR_REFERENCE_ACTIVATION_STATES_MATCH',statsMatched:8,
+  runeActuallyActivated:true,physickActuallyActivated:true,
   fullBuildEffectsVerified:false};
 }
 export function inspectV117DamageReferenceRows(){
