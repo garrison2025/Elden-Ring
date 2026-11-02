@@ -140,6 +140,6 @@ console.log('[FOUR ENGINES: ONE-SHOT FINITE ACCEPTANCE PASSED]',JSON.stringify({
  armor:'local exact optimization; source rank not certified',
  damage:'manual model; real named enemy DPS not certified',
  spell:'seven spell kinds; 62 narrow double-browser reference scenes including three charged projectile types',
- build:'only selected rune/tear scene and limited talisman cases; activation not certified',
+ build:'four real site Rune/Physick activated checkbox combinations + limited talisman cases; arbitrary stacking not certified',
  realGameClientGoldens:0,repeatAudit:'CLOSED_UNTIL_NEW_INDEPENDENT_EVIDENCE'
 }));
