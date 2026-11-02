@@ -1609,6 +1609,44 @@ try{
  assert.equal(await evaluate("document.getElementById('damage-attack-physical').value"),'376',
   'Invalid metadata does not silently discard a separately valid numeric AR handoff');
  console.log('[AR-DAMAGE CONTEXT BROWSER SMOKE] PASS: exact input context, editable return URL, invalidation, duplicate rejection.');
+
+ // Boss reference available in the Enemy step. Preview is separate from
+ // explicit application, and values are NOT actual enemy damage defenses.
+ await navigate('/damage-calculator/');
+ await waitFor("document.getElementById('damage-boss-bleed-select')?.options.length===3",
+  'All supported community NG solo Boss references are available');
+ assert.equal(await evaluate("document.getElementById('damage-enemy-settings').contains(document.getElementById('damage-boss-status-reference'))"),
+  true,'Boss references must be in Enemy step');
+ const beforeBoss=await evaluate("({ar:document.getElementById('damage-attack-physical').value,def:document.getElementById('damage-def-physical').value,neg:document.getElementById('damage-neg-physical').value,frames:document.querySelector('#damage-frame-entries [data-frame-field=frames]').value})");
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-bleed-select');x.value='godrick-stormveil-ng';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'318');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-next').textContent"),'416 / 706 / 1163');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-correction').textContent"),'3003');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200',
+  'Preview must not secretly apply Boss status values');
+ assert.ok((await evaluate("document.getElementById('damage-boss-bleed-source-link').href")).endsWith('/Godrick_the_Grafted'));
+ await evaluate("document.getElementById('damage-boss-bleed-apply').click()");
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'318');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-blood-correction').value"),'3003');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-type').value"),'blood');
+ assert.match(await evaluate("document.getElementById('damage-boss-bleed-message').textContent"),/Godrick.*Blood Loss base 318/);
+ assert.deepEqual(await evaluate("({ar:document.getElementById('damage-attack-physical').value,def:document.getElementById('damage-def-physical').value,neg:document.getElementById('damage-neg-physical').value,frames:document.querySelector('#damage-frame-entries [data-frame-field=frames]').value})"),beforeBoss,
+  'Boss bleed source cannot alter damage, negation or skill frames');
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-bleed-select');x.value='malenia-phase1-ng';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'421');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'318',
+  'Selecting another Boss does not apply its thresholds');
+ assert.match(await evaluate("document.getElementById('damage-boss-bleed-message').textContent"),/Boss selection changed/);
+ await evaluate("document.getElementById('damage-boss-bleed-apply').click()");
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'421');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-blood-correction').value"),'3003');
+ await evaluate("(()=>{const x=document.getElementById('damage-timeline-threshold');x.value='422';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.match(await evaluate("document.getElementById('damage-boss-bleed-message').textContent"),
+  /Boss source attribution cleared because status inputs changed/,
+  'Editing model inputs cannot retain stale source-applied credibility');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'421');
+ console.log('[BOSS STATUS UX BROWSER SMOKE] PASS: selection, source preview, apply, no forged damage and edited-source guard.');
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){

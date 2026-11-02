@@ -65,6 +65,32 @@
 <thead><tr><th>Damage channel</th><th>Enemy defense</th><th>Negation (%)</th></tr></thead>
 <tbody id="damage-enemy-fields"></tbody></table></div>
 <button type="button" id="damage-reset-enemy" class="btn alt">Reset to fictional example</button>
+<p class="note"><strong>Named Boss context:</strong> the following sources currently supply Blood Loss thresholds only. Choosing a Boss does <strong>not</strong> replace the fictional defense/negation inputs in the table above.</p>
+<div class="damage-boss-source-panel" id="damage-boss-status-reference">
+<h3>Boss Blood Loss reference · NG solo only</h3>
+<p class="note">Two named, community-reported encounter snapshots. The picker fills only the <strong>first Blood Loss threshold</strong> and its matching resistance correction ID. <strong>Weapon AR, enemy defense and damage negation remain manually entered</strong>, and the tool does not imply actual enemy damage accuracy. NG+, multiplayer and other boss encounters are unsupported by these snapshots.</p>
+<p class="damage-boss-reference-guide">Only community-cited <strong>Blood Loss thresholds</strong> can be imported. Defense, negation and other combat data stay manual. Current scope: first journey (NG), solo only.</p>
+<label class="field">Select a specific encounter (no automatic lookup)
+<select id="damage-boss-bleed-select">
+<option value="">Manual inputs — no boss selected</option>
+</select></label>
+<div id="damage-boss-bleed-preview" class="damage-boss-bleed-preview" hidden>
+<div class="eyebrow">Community-reported source · not game-client verified</div>
+<p id="damage-boss-bleed-preview-name" class="damage-boss-preview-name"></p>
+<dl class="damage-boss-preview-metrics">
+<div><dt>First Blood Loss threshold</dt><dd id="damage-boss-bleed-preview-first">—</dd></div>
+<div><dt>2nd / 3rd / 4th thresholds</dt><dd id="damage-boss-bleed-preview-next">—</dd></div>
+</dl>
+<p class="note">Resistance correction ID <strong id="damage-boss-bleed-preview-correction">—</strong> is <strong>inferred from the reported threshold sequence</strong>, not directly confirmed from this Boss's Regulation file.</p>
+<a id="damage-boss-bleed-source-link" href="https://eldenring.wiki.gg/wiki/Resistance_Correction" rel="noopener noreferrer" target="_blank">Read the exact community Boss source</a>
+</div>
+<div class="workbench-actions damage-boss-actions">
+<button type="button" class="btn alt" id="damage-boss-bleed-apply">Use these Blood Loss values</button>
+<a href="#damage-first-proc-timeline" class="btn alt">Open status timeline</a>
+</div>Use this boss's cited Blood Loss thresholds</button>
+<p id="damage-boss-bleed-message" class="note" role="status" aria-live="polite">Nothing applied. Choose an encounter to copy source-reported thresholds into the experimental timeline.</p>
+<p class="note">Boss tables: <a href="https://eldenring.wiki.gg/wiki/Godrick_the_Grafted" target="_blank" rel="noopener noreferrer">Godrick the Grafted</a> · <a href="https://eldenring.wiki.gg/wiki/Malenia" target="_blank" rel="noopener noreferrer">Malenia, Blade of Miquella</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction</a>.</p>
+</div>
 </section>
 <div class="damage-actions"><button id="damage-calculate" class="btn" type="button">Calculate damage</button>
 <button id="damage-copy" class="btn alt" type="button">Copy scenario link</button></div>
@@ -281,17 +307,7 @@
 <label class="field">Hypothetical post-negation taken-damage factor after proc <input id="damage-timeline-post-taken" type="number" min="0" max="5" step=".001" value="1"></label>
 <label class="field">Manually supplied extra proc damage on crossing hit <input id="damage-timeline-burst" type="number" min="0" max="1000000" step=".001" value="0"></label>
 </div>
-<div class="panel damage-boss-source-panel">
-<h3>Boss Blood Loss reference · NG solo only</h3>
-<p class="note">Two named, community-reported encounter snapshots. The picker fills only the <strong>first Blood Loss threshold</strong> and its matching resistance correction ID. <strong>Weapon AR, enemy defense and damage negation remain manually entered</strong>, and the tool does not imply actual enemy damage accuracy. NG+, multiplayer and other boss encounters are unsupported by these snapshots.</p>
-<label class="field">Select a specific encounter (no automatic lookup)
-<select id="damage-boss-bleed-select">
-<option value="">Manual inputs — no boss selected</option>
-</select></label>
-<button type="button" class="btn alt" id="damage-boss-bleed-apply">Use this boss's cited Blood Loss thresholds</button>
-<p id="damage-boss-bleed-message" class="note" role="status" aria-live="polite">Nothing applied. Choose an encounter to copy source-reported thresholds into the experimental timeline.</p>
-<p class="note">Boss tables: <a href="https://eldenring.wiki.gg/wiki/Godrick_the_Grafted" target="_blank" rel="noopener noreferrer">Godrick the Grafted</a> · <a href="https://eldenring.wiki.gg/wiki/Malenia" target="_blank" rel="noopener noreferrer">Malenia, Blade of Miquella</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction</a>.</p>
-</div>
+
 <label class="field">Optional Blood Loss resistance correction ID (only if verified for your specific enemy)
 <select id="damage-timeline-blood-correction"><option value="">Not known — first proc only</option></select></label>
 <p class="note">For Blood Loss only, a known correction ID allows a <strong>hypothetical</strong> second/third proc after the buildup meter resets. Each source-table correction REPLACES the previous bonus on the base threshold. Selecting a correction ID does not identify your enemy or validate its resistance. <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction source</a>.</p>
