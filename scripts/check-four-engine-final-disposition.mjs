@@ -10,6 +10,7 @@ import {exactPublicPebbleSpell} from '../public/src/tarnished-v117-scoped-refere
 import {calculateManualMoveSequence} from '../public/src/damage-moveset-sequence.mjs';
 import {V117_GREAT_SHARD_DIRECT} from '../public/src/v117-spell-scaling-engine.mjs';
 import {V117_CROSS_CATALYST_DIRECT} from '../public/src/v117-cross-catalyst-direct.mjs';
+import {V117_NEW_TWO_SORCERY_DIRECT} from '../public/src/v117-new-two-sorceries-direct.mjs';
 import {emptyBuildLoadout} from '../public/src/build-loadout.mjs';
 import {exactV117RunePhysickSelectedAttributes} from '../public/src/v117-rune-physick-selected-combo.mjs';
 const load=(path)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
@@ -58,7 +59,7 @@ for(const x of cases){
 const second=load('./v117-great-shard-double-browser-evidence.json');
 assert.equal(second.independentBrowserPasses,2);
 assert.equal(second.sourceRun,41371710168);
-assert.equal(final.modules.spell.actualSpellKindsCovered,5);
+assert.equal(final.modules.spell.actualSpellKindsCovered,7);
 for(const row of second.rows){
  assert.equal(row.sitePass1,row.sitePass2,'Different sorcery two browser reads differ');
  assert.equal(V117_GREAT_SHARD_DIRECT.find(x=>x.int===row.int)?.magic,row.sitePass1);
@@ -79,7 +80,7 @@ for(const [int,one,two] of more.chargedComet.rows){
  assert.equal(one,two,'Comet charged browser reads must agree');
  const key='Comet:charged:'+int;assert.ok(!keys.has(key));keys.add(key);
 }
-assert.equal(final.modules.spell.actualSpellKindsCovered,5);
+assert.equal(final.modules.spell.actualSpellKindsCovered,7);
 const crossKeys=new Set();
 for(const group of V117_CROSS_CATALYST_DIRECT){
  for(const item of group.rows){
@@ -92,7 +93,10 @@ for(const group of V117_CROSS_CATALYST_DIRECT){
 }
 assert.equal(keys.size,37,'Historical 37 browser reference scenes must remain intact');
 assert.equal(crossKeys.size,17,'New 17 two-Chromium cross-catalyst scenes must remain intact');
-assert.equal(keys.size+crossKeys.size,final.modules.spell.exactTotal);
+const newKeys=new Set(V117_NEW_TWO_SORCERY_DIRECT.flatMap(g=>
+ g.rows.flatMap(r=>['normal','charged'].map(kind=>[g.spell,g.staff,g.reinforcement,r.int,kind].join('|')))));
+assert.equal(newKeys.size,8,'Four normal and four charged NEW sorcery source rows required');
+assert.equal(keys.size+crossKeys.size+newKeys.size,final.modules.spell.exactTotal);
 for(const no of [
  {catalyst:'Academy Glintstone Staff',smithing:20,int:50},
  {catalyst:'Academy Glintstone Staff',smithing:20,int:40,enemyDefense:1},
@@ -126,10 +130,10 @@ assert.match(html,/id="four-engine-final-disposition"/);
 assert.match(html,/four-engine[^"]*NOT[^<]*CERTIFIED|full-engine parity[^<]*not certified/i);
 assert.match(html,/v117-verification-closure\.json/);
 console.log('[FOUR ENGINES: ONE-SHOT FINITE ACCEPTANCE PASSED]',JSON.stringify({
- fullEngineParityAccepted:0,limitedScopeEngines:4,spellDirectInputMatches:keys.size+crossKeys.size,
+ fullEngineParityAccepted:0,limitedScopeEngines:4,spellDirectInputMatches:keys.size+crossKeys.size+newKeys.size,
  armor:'local exact optimization; source rank not certified',
  damage:'manual model; real named enemy DPS not certified',
- spell:'five spell kinds; 54 narrow double-browser reference scenes including charged Comet projectile',
+ spell:'seven spell kinds; 62 narrow double-browser reference scenes including three charged projectile types',
  build:'only selected rune/tear scene and limited talisman cases; activation not certified',
  realGameClientGoldens:0,repeatAudit:'CLOSED_UNTIL_NEW_INDEPENDENT_EVIDENCE'
 }));
