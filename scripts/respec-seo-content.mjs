@@ -34,6 +34,8 @@ export function renderRespecSeoContent(){
  '<li><strong>Compare the stat deltas.</strong> The table helps you see what is gained and what you are giving up. Only complete allocations offer a handoff to the Build Planner.</li></ol>'+
  '<h3>Can you change starting class during a respec?</h3>'+
  '<p>No. This calculator keeps the selected origin unchanged; switching the class in its selector restarts the comparison from that class’s base stats.</p>'+
+ '<h3>Where do you respec in Elden Ring?</h3>'+
+ '<p>In the base-game rebirth mechanic, you unlock the option after defeating Rennala at the Raya Lucaria Grand Library and use a Larval Tear to confirm a rebirth. This browser tool does not check your inventory, progression, item count or in-game access. Source: <a href="https://eldenring.wiki.gg/wiki/Rebirth" target="_blank" rel="noopener noreferrer">Eldenpedia Rebirth reference</a>.</p>'+
  '<h3>Do you need more runes to move points between attributes?</h3>'+
  '<p>No character level is gained by reassigning an existing point budget. This site does not check whether your character has the necessary in-game rebirth item or whether you have unlocked the mechanic. For actual level-ups, use the <a href="../level-rune-calculator/">Elden Ring Rune &amp; Level Calculator</a>.</p>'+
  '<h3>Is this the same as a character builder?</h3>'+
