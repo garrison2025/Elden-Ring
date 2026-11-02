@@ -21,7 +21,7 @@ test('final report has 4 individual concrete evidence gates and explicitly disal
  assert.equal(x.modules.spell.actualSpellKindsCovered,7);
  assert.equal(x.modules.spell.exactTotal,62);
  assert.equal(x.unobservableData.nonzeroDefenseSpell.status,'NO_COMPARATOR_INPUT');
- assert.deepEqual(x.modules.build.referenceToggles,{greatRune:false,physick:false});
+ assert.deepEqual(x.modules.build.referenceToggles,{greatRune:'explicit ON/OFF',physick:'explicit ON/OFF'});
  assert.match(x.stopRepeatRule,/Do not re-run historic 487 weapon or 568 armor audits/);
  assert.ok(x.nextReopenPrerequisites.every(reason=>reason.length>=45));
 });

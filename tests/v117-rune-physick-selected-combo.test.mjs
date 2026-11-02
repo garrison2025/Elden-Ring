@@ -14,10 +14,11 @@ test('two independent real browser observations agree with separated item delta 
  assert.equal(source.runeActivationCheckbox,false);
  assert.equal(source.physickActivationCheckbox,false);
  const actual=exactV117RunePhysickSelectedAttributes(baseline,selected());
- assert.equal(actual.status,'EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH');
- assert.deepEqual(actual.final,source.observed);
+ assert.equal(actual.status,'HISTORICAL_OFF_TOGGLE_CAPTURE_SUPERSEDED');
+ assert.equal(actual.final,null);
  assert.equal(actual.reference.sourceRun,source.run);
  assert.deepEqual(actual.reference.activationControls,{rune:false,physick:false});
+ assert.match(actual.warning,/refuted|Prior OFF/);
 });
 test('other classes, base stats, equipment, talismans and additional tears are NOT certified',()=>{
  assert.equal(exactV117RunePhysickSelectedAttributes(baseline,selected(),{origin:'Astrologer'}).status,'NOT_OBSERVED');

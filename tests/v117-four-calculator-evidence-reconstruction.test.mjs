@@ -31,11 +31,12 @@ test('Build: five complete site-observed same-input talisman cases independently
  assert.ok(rows.every(x=>x.statsMatched===8&&x.computedVitalsMatched===7));
  assert.ok(rows.every(x=>x.independentBrowserReads===2&&!x.unconstrainedBuildParity));
 });
-test('Build: selected Rune + Physick exact site display is NOT real enabled effects',()=>{
+test('Build: actual four-state Rune + Physick checkbox settings were double-read and source-equal',()=>{
  const r=reconstructV117RunePhysickSelection();
  assert.equal(r.statsMatched,8);
- assert.equal(r.runeActuallyActivated,false);
- assert.equal(r.physickActuallyActivated,false);
+ assert.equal(r.runeActuallyActivated,true);
+ assert.equal(r.physickActuallyActivated,true);
+ assert.equal(r.status,'ACTUAL_FOUR_REFERENCE_ACTIVATION_STATES_MATCH');
 });
 test('Damage: three exact real site AR/DPS observations do not prove matching independent Damage DPS',()=>{
  const rows=inspectV117DamageReferenceRows();
