@@ -94,7 +94,7 @@
 <p class="note">Enter your weapon's <strong>effective Blood Loss buildup per actual landed hit</strong> (after any skill/affinity scaling), not an invented base weapon value. This independent first-proc estimate needs <strong>no animation frames</strong>. It assumes identical buildup on each landed hit, no decay, and the selected community NG solo Boss threshold. For multi-hit skills with different buildup per hit, use the detailed status estimator below instead.</p>
 <div class="damage-weapon-blood-source" aria-labelledby="damage-weapon-blood-source-title">
 <h5 id="damage-weapon-blood-source-title">Optional weapon reference · innate base Blood Loss</h5>
-<p class="note">The three values below are individually published community weapon-passive values, <strong>not verified effective per-hit buildup</strong>. A real hit may differ with affinity, Arcane, skills, and hit-specific status multipliers. The source list never changes the calculation automatically.</p>
+<p class="note">The eleven values below are individually published community weapon-passive values, <strong>not verified effective per-hit buildup</strong>. A real hit may differ with affinity, Arcane, skills, and hit-specific status multipliers. The source list never changes the calculation automatically.</p>
 <label class="field" for="damage-weapon-blood-source-select">Choose an attributed weapon base reference
 <select id="damage-weapon-blood-source-select">
 <option value="">Manual effective buildup · no source weapon selected</option>
@@ -124,6 +124,35 @@ I have confirmed that this listed base value equals the effective Blood Loss bui
 <button id="damage-boss-hit-send" type="button" class="btn alt" disabled>Replace detailed first-status estimator inputs</button>
 </div>
 <p id="damage-boss-hit-feedback" class="note" role="status" aria-live="polite" data-state="unverified">Select a source Boss above and enter actual per-hit buildup. No calculation has been made.</p>
+<div id="damage-boss-pattern" class="damage-boss-pattern" aria-labelledby="damage-boss-pattern-title">
+<h5 id="damage-boss-pattern-title">Different buildup on each hit · no frame input needed</h5>
+<p class="note">For a multi-hit attack, enter <strong>actual effective Blood Loss per landed hit</strong>, in chronological order. Repeat the entered pattern for up to 10 uses (at most 80 landed hits). This separate estimate checks only the <strong>first</strong> threshold with <strong>zero status decay</strong>. No damage, frame timing, enemy defense, FP availability, or second proc is inferred.</p>
+<div class="damage-boss-pattern-fields">
+<label class="field" for="damage-boss-pattern-input">Actual per-hit buildup sequence (2–8 values)
+<input id="damage-boss-pattern-input" type="text" maxlength="100" autocomplete="off" placeholder="e.g. 45,22.5,22.5,45"></label>
+<label class="field" for="damage-boss-pattern-uses">Repeat this attack (1–10 times)
+<input id="damage-boss-pattern-uses" type="number" min="1" max="10" step="1" value="10" inputmode="numeric"></label>
+</div>
+<div class="damage-boss-pattern-skill">
+<label class="damage-weapon-blood-confirm" for="damage-boss-pattern-skill-confirm">
+<input id="damage-boss-pattern-skill-confirm" type="checkbox">
+My actual attack is Repeating Thrust, and I have confirmed the integer effective base buildup <strong>before that skill's per-hit multipliers</strong>. This is not inferred from weapon name or the AR calculation.
+</label>
+<button type="button" class="btn alt" id="damage-boss-pattern-skill" disabled>Suggest 100% / 50% / 50% / 100% status sequence</button>
+<p class="note">Repeating Thrust uses a <a href="https://eldenring.wiki.gg/wiki/Repeating_Thrust" target="_blank" rel="noopener noreferrer">community-reported four-hit pattern</a>, not game-verified Regulation 1.17.3 measurements. Some community descriptions disagree on total buildup. Confirm the exact skill and effective base value yourself; no animation frames are invented.</p>
+</div>
+<button id="damage-boss-pattern-calculate" type="button" class="btn">Estimate first proc across multi-hit attacks</button>
+<div id="damage-boss-pattern-result" class="damage-boss-pattern-result" hidden>
+<div class="eyebrow">Manual per-hit scenario · theoretical no-decay first proc</div>
+<strong id="damage-boss-pattern-first">—</strong>
+<p id="damage-boss-pattern-detail" class="note"></p>
+<div class="table-wrap"><table class="datatable">
+<thead><tr><th>Attack #</th><th>Hit #</th><th>Buildup</th><th>Meter</th></tr></thead>
+<tbody id="damage-boss-pattern-rows"></tbody>
+</table></div>
+</div>
+<p id="damage-boss-pattern-feedback" class="note" role="status" aria-live="polite" data-state="unverified">Enter an actual per-hit sequence and select a Boss. Nothing is inferred from the weapon list.</p>
+</div>
 </section>
 <p class="note">Boss tables: <a href="https://eldenring.wiki.gg/wiki/Godrick_the_Grafted" target="_blank" rel="noopener noreferrer">Godrick the Grafted</a> · <a href="https://eldenring.wiki.gg/wiki/Malenia" target="_blank" rel="noopener noreferrer">Malenia, Blade of Miquella</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction</a>.</p>
 </div>
