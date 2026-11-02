@@ -173,3 +173,10 @@
 ## D. 更新规则
 
 以 `docs/BUILD_SPEC_V2.md` §10 为不可改写的数据源。如果再拿到 Ahrefs/Semrush/Google Search Console 数据，新增**独立列和采集日期**，不得覆盖旧的美国数据、把旧市场未知的量误写成美国量，也不能拿 Tarnished.dev 竞品流量当成本网站流量。SEO 进度必须区分 `有词归属`、`页面已发布可索引`、`Google 实际收录`、`自然搜索获得曝光/点击`。
+
+## E. 2026-11-02 增量：Soft Caps 原始证据与独立意图
+
+- 辅助词 **elden ring soft caps**：原始旧词数据 Volume **3,600** / KD **26**，**市场未注明**；另外 **elden ring stat caps** Volume **880** / KD **27**，也未注明市场。它们可以由一篇独立可信的 /soft-caps/ 解释型页面承接，绝不自动建 8 个同义词页面。
+- 公开的 Bandai Namco 2023 年属性专题分别讨论 Vigor 40/60、Endurance 50（耐力）与 60（负重）、武器补正和法术补正不同节点。新页为 12 种「属性×收益」场景提供静态表和真实属性点差计算，明确 **不等于 2026 版本真实伤害/派生曲线认证**。
+- **核心 26 词的缺口未因此减少**；其中特别是 3 个 /stat-calculator/ US 关键词仍需实际 HP/FP/Stamina/武器派生数值及独立样本后才能发布真正的核心工具。Respec 辅助词另由第八个可索引页承接。
+- 来源与验收记录：[Soft Caps release](GOOGLE_SEO_OFFICIAL_SOFT_CAPS_RELEASE_20261102.md)。历史词表原始列不得重新标成“当前美国 Google 流量”。
