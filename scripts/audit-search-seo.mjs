@@ -64,7 +64,7 @@ export async function auditSearchBuild(directory='dist'){
  const home=await load('index.html');
  const reviewed=home.match(/<div class="tool-cards">([\s\S]*?)<\/div>/);
  const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/);
- const cardLinks=part=>[...part.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*class="panel tool-card"/g)].map(x=>x[1]);
+ const cardLinks=part=>[...part.matchAll(/<a\b([^>]+)>/g)].filter(x=>/class="panel tool-card"/.test(x[1])).map(x=>x[1].match(/\bhref="([^"]+)"/)?.[1]);
  if(!reviewed||!research||!home.includes('id="research-title"')||
   !home.includes('not approved for Google indexing'))
   throw Error('[SEO AUDIT] Homepage has no explicit reviewed/research distinction');
