@@ -19,3 +19,17 @@
 #damage-v117-apply-ar-status,#damage-v117-apply-move-status{border-left:2px solid #ad9869;padding-left:.8rem}
 #damage-v117-apply-ar-status[data-state="error"],#damage-v117-apply-move-status[data-state="error"]{border-left-color:#ec9e90}
 @media(max-width:470px){.damage-source-apply .btn{width:100%}}
+
+/* Readable cross-tool progress rail and bounded, display-only provenance. */
+.damage-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.1rem 0 1.5rem}
+.damage-journey a{display:flex;align-items:center;gap:.5rem;min-width:0;padding:.75rem .85rem;border:1px solid #394956;border-radius:12px;background:#141f29;color:#d6dce2;text-decoration:none;font-size:.85rem;font-weight:600;transition:background .15s ease,border-color .15s ease}
+.damage-journey a span{color:#d8bb7d;font-variant-numeric:tabular-nums;font-size:.78rem}
+.damage-journey a:hover,.damage-journey a:focus-visible{background:#26302e;border-color:#bc9d61}
+.damage-ar-context{margin:1rem 0 0;padding:1.1rem;border:1px solid #66563d;border-radius:14px;background:linear-gradient(125deg,#24281f,#18232a)}
+.damage-ar-context[hidden]{display:none}
+.damage-ar-context .damage-context-summary{font-size:1.12rem;font-weight:700;overflow-wrap:anywhere;margin:.65rem 0}
+.damage-ar-context .note{line-height:1.6}
+.damage-ar-context .btn{display:inline-flex;white-space:normal;max-width:100%;line-height:1.4}
+@media(max-width:760px){.damage-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.damage-journey a{font-size:.8rem;padding:.65rem .55rem}.damage-ar-context{padding:.85rem}}
+@media(prefers-reduced-motion:reduce){.damage-journey a{transition:none}}
