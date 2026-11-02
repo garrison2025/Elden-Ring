@@ -1353,8 +1353,11 @@ try{
   /physical ×1.38/,'Physical correctly gets 1.15×1.2');
  assert.match(await evaluate("document.querySelector('#damage-special-breakdown').textContent"),
   /magic ×1.15/,'Magic only gets Golden Vow, not the body buff');
-
-
+ // Restore the original AR500 default scenario before the existing
+ // downstream negation checks; the preceding mixed-channel URL is AR250/250.
+ await navigate('/damage-calculator/');
+ await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
+  'Restore default source-model AR500 fixture after special-buff scenario');
  await evaluate("(()=>{const e=document.querySelector('#damage-neg-physical');e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-total')?.textContent==='336.198'",
   'Enemy physical negation applies after individual flat defense');
