@@ -34,3 +34,16 @@ This expands actual same-input catalyst/upgrade coverage, **not** effect stackin
 The original Chrome Actions [41279389097](https://github.com/garrison2025/Elden-Ring/actions/runs/41279389097) preserved the entire **Top 10** displayed table, not just the first three rows. The frozen verified-extract fixture `public/src/v117-armor-poise-top-ten-observed.mjs` exactly transcribes its 10 ranking/Poise/weight/armor identifiers.
 
 Ranks 1–8 all have Poise 70 with weights `33.7, 33.3, 33.7, 33.7, 33.7, 33.3, 33.3, 33.7`; ranks 9–10 have Poise 69. We independently recomputed **7 of 10** complete piece sums from existing individual double-browser direct-site armor records. Three rows cannot be reconstructed with this local catalog: #7 Ansbach's Manchettes, #9 Steel Gauntlets / Divine Bird Warrior Greaves, #10 Divine Bird Warrior Gauntlets. The public webpage now shows the **exact observed Top 5** explicitly separate from the **locally computed Top 5**. This does not certify the unpublished tie-break score or rank order for arbitrary conditions. The reference site Full Top10 display was captured in one browser run, so its **ranking** is source-observed once rather than independently twice validated.
+
+## Two NEW actual sorcery names, double live Chrome, independently published coefficients
+
+[Source run 41377415394](https://github.com/garrison2025/Elden-Ring/actions/runs/41377415394) captured both spell selection & +25 Astrologer staff & INT60/80 twice for Magic Glintblade and Night Comet, normal AND charged. Separate coefficient sources: [Magic Glintblade](https://eldenring.wiki.gg/wiki/Magic_Glintblade) 182/230%, [Night Comet](https://eldenring.wiki.gg/wiki/Night_Comet) 230/276%. No coefficient fitted to Tarnished.dev.
+
+| Spell | INT | Observed normal | Observed charged | Independent calculation |
+|---|---|---|---|---|
+| Magic Glintblade | 60 | 491 | 621 | Both match |
+| Magic Glintblade | 80 | 557 | 704 | Both match |
+| Night Comet | 60 | 621 | 745 | Both match |
+| Night Comet | 80 | 704 | 845 | Both match |
+
+**Now 62/62 exact scenes across seven DISTINCT spell names.** v1.17 site does not expose real enemy-defense controls or spell casting/timing and other buffs, so nonzero targets and arbitrary active effects remain UNVERIFIED.

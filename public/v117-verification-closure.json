@@ -110,11 +110,18 @@
     },
     "crossCatalystSpellScenes": {
       "newScenarios": 17,
-      "verifiedTotalScenarios": 54,
+      "verifiedTotalScenarios": 62,
       "doublyReadSourceRun": 41376397795,
       "sourcePasses": 2,
       "allIndependentNumericalMatches": true,
       "scope": "Four existing spell kinds with Academy Glintstone Staff at +20/+25; Comet charged primary projectile only"
+    },
+    "twoNewSorceryScenes": {
+      "newScenarios": 8,
+      "distinctSpellNames": 2,
+      "independentChromiumPasses": 2,
+      "workflowRun": 41377415394,
+      "exactMatch": true
     }
   },
   "notComparableWithoutMoreImplementation": [
@@ -218,9 +225,9 @@
           "4 separately observed Academy Glintstone Staff +25 Glintstone Pebble exact-input local matches",
           "2 separately observed Academy Glintstone Staff +20 Glintstone Pebble exact-input local matches",
           "3 newly independent double-browser Great Glintstone Shard +25 Astrologer's Staff scenes INT40/60/80 match separately sourced AtkParam 211 coefficient and pinned catalyst arithmetic exactly",
-          "Five distinct named sorceries now have 54 actual double-browser reference comparisons in total: 37 baseline plus 17 Academy staff +20/+25 cross-catalyst contexts; independent AtkParam coefficient model tested through CI"
+          "Seven distinct named sorceries now have 62 actual double-browser reference comparisons in total: 37 baseline plus 17 Academy staff +20/+25 cross-catalyst contexts; independent AtkParam coefficient model tested through CI"
         ],
-        "exactTotal": 54,
+        "exactTotal": 62,
         "exactByStaffAndUpgrade": [
           {
             "staff": "Astrologer's Staff",
@@ -238,7 +245,7 @@
             "scenes": 2
           }
         ],
-        "actualSpellKindsCovered": 5,
+        "actualSpellKindsCovered": 7,
         "zeroDefenseComparatorOnly": true,
         "notAccepted": [
           "Every other spell/incantation beyond five named single-projectile sorceries, including seals, status, school effects, multiple projectiles, splash, special attacks, mixed catalysts and all spell buffs",
@@ -301,6 +308,20 @@
             "Academy Glintstone Staff +20 Glintstone Arc",
             "Academy Glintstone Staff +20/+25 Comet (normal and charged primary projectile)"
           ]
+        },
+        "additionalTwoSpells": {
+          "names": [
+            "Magic Glintblade",
+            "Night Comet"
+          ],
+          "scenes": 8,
+          "independentBrowserPasses": 2,
+          "workflowRun": 41377415394,
+          "independentCoefficients": [
+            "https://eldenring.wiki.gg/wiki/Magic_Glintblade",
+            "https://eldenring.wiki.gg/wiki/Night_Comet"
+          ],
+          "status": "8_OF_8_IDENTICAL_CONTEXT_CALCULATIONS_MATCH"
         }
       },
       "build": {

@@ -12,6 +12,7 @@
  */
 import {defenseMultiplier} from './damage-reference-model.mjs';
 import {V117_CROSS_CATALYST_DIRECT} from './v117-cross-catalyst-direct.mjs';
+import {V117_NEW_TWO_SORCERY_DIRECT} from './v117-new-two-sorceries-direct.mjs';
 import {V117_PEBBLE_STAFF_ROWS,V117_PEBBLE_ACADEMY_STAFF_ROWS,V117_PEBBLE_ACADEMY_PLUS20_ROWS} from './tarnished-v117-scoped-reference-scenes.mjs';
 export const PEBBLE_BASE_MAGIC=152;
 /** Simple, uncharged, one-hit pure-magic spell coefficients from separate public
@@ -26,7 +27,9 @@ export const V117_SIMPLE_SORCERIES=Object.freeze({
  'Great Glintstone Shard':Object.freeze({magic:211,fp:12,intRequirement:16}),
  'Swift Glintstone Shard':Object.freeze({magic:114,fp:5,intRequirement:12}),
  'Glintstone Arc':Object.freeze({magic:148,fp:9,intRequirement:13}),
- 'Comet':Object.freeze({magic:292,chargedMagic:365,fp:24,intRequirement:52})
+ 'Comet':Object.freeze({magic:292,chargedMagic:365,fp:24,intRequirement:52}),
+ 'Magic Glintblade':Object.freeze({magic:182,chargedMagic:230,fp:12,intRequirement:14}),
+ 'Night Comet':Object.freeze({magic:230,chargedMagic:276,fp:21,intRequirement:38})
 });
 export const V117_GREAT_SHARD_DIRECT=Object.freeze([
  Object.freeze({int:40,magic:437,fp:12,intRequirement:16}),
@@ -101,8 +104,8 @@ export function calculatePinnedV117PebbleMagic(root,{
  const spellParam=Object.hasOwn(V117_SIMPLE_SORCERIES,spell)?V117_SIMPLE_SORCERIES[spell]:null;
  if(!spellParam)fail('Spell is not a supported uncharged single-hit pure-magic coefficient.');
  if(typeof charged!=='boolean')fail('Charged flag must be an explicit boolean.');
- if(charged&&(spell!=='Comet'||!Number.isFinite(spellParam.chargedMagic)))
-  fail('Charged damage is only source-backed for Comet in this calculator.');
+ if(charged&&!Number.isFinite(spellParam.chargedMagic))
+  fail('Charged damage has no independently sourced coefficient for this spell.');
  if(intelligence<spellParam.intRequirement)return {status:'UNSUPPORTED_SPELL_REQUIREMENTS',damage:null,
   warning:spell+' requires INT '+spellParam.intRequirement+'. No damage certified with unmet spell requirements.'};
  const selected=root.weapons.filter(x=>x.name===staff&&x.sorceryTool===true);
@@ -150,8 +153,13 @@ export function calculatePinnedV117PebbleMagic(root,{
   x.staff===staff&&x.reinforcement===reinforcement&&x.spell===spell);
  const liveCrossRow=cross?.rows.find(x=>x.int===intelligence);
  const crossMagic=liveCrossRow?(charged?liveCrossRow.chargedMagic:liveCrossRow.magic):null;
+ const newSpell=V117_NEW_TWO_SORCERY_DIRECT.find(x=>
+  x.spell===spell&&x.staff===staff&&x.reinforcement===reinforcement);
+ const fresh=newSpell?.rows.find(x=>x.int===intelligence);
+ const newObserved=charged?fresh?.chargedMagic:fresh?.magic;
  const supportedReference=strength===10&&defense===0&&negation===0?
-  typeof crossMagic==='number'?{int:intelligence,magic:crossMagic}:
+  typeof newObserved==='number'?{int:intelligence,magic:newObserved}:
+   typeof crossMagic==='number'?{int:intelligence,magic:crossMagic}:
    verifiedStaffScenes?.find(x=>x.int===intelligence)??null:null;
  const referenceCompared=supportedReference?{
   publicSiteMagic:supportedReference.magic,
@@ -168,7 +176,7 @@ export function calculatePinnedV117PebbleMagic(root,{
   sourceMathDamage:calculated,damage:total,
   appliedExactSiteBoundary:false,referenceCompared,
   provenance:'Pinned public v1.17 catalyst graph and independently attributed spell attack parameter; source downloaded on user action; not bundled.',
-  warning:'54 direct same-input v1.17 source result comparisons cover five spell kinds (Pebble 24, Great Shard 3, Swift Shard 3, Arc 3, Comet normal 2, Comet charged 2), strictly Wretch other stats 10, Astrologer +25 for non-Pebble scenes, and zero enemy defense/negation. Comet charged is the single projectile ONLY and does not model its additional AoE impact, splash, status, casting motions or repeated hits. Other catalysts, seals, buffs, named enemy defense, AoE and current 1.17.3 game-client parity are NOT certified.'
+  warning:'62 direct same-input Tarnished.dev v1.17 source scenes cover seven distinct single-projectile sorceries (including normal/charged Comet, Magic Glintblade and Night Comet), with specifically witnessed Wretch10 catalyst/upgrade/INT, zero enemy defense and no other buffs. Charged spells model ONLY the displayed projectile, not casting frames, extra explosions/AoE, travel delay or multi-hit. All other inputs, spells, effects and named enemy defenses remain unverified at reference site.'
  };
 }
 

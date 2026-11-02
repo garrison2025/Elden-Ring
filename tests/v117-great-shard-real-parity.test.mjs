@@ -12,10 +12,12 @@ test('distinct spell (not Pebble): real v1.17 Great Shard reference was read TWI
 });
 test('separately sourced single-hit coefficients and FP/INT requirements are exact and case-distinct',()=>{
  assert.deepEqual(Object.keys(V117_SIMPLE_SORCERIES).sort(),[
-  'Comet','Glintstone Arc','Glintstone Pebble','Great Glintstone Shard','Swift Glintstone Shard'].sort());
+  'Comet','Glintstone Arc','Glintstone Pebble','Great Glintstone Shard','Swift Glintstone Shard',
+  'Magic Glintblade','Night Comet'].sort());
  assert.deepEqual(Object.entries(V117_SIMPLE_SORCERIES).map(([n,x])=>[n,x.magic,x.fp,x.intRequirement]),[
   ['Glintstone Pebble',152,7,10],['Great Glintstone Shard',211,12,16],
-  ['Swift Glintstone Shard',114,5,12],['Glintstone Arc',148,9,13],['Comet',292,24,52]
+  ['Swift Glintstone Shard',114,5,12],['Glintstone Arc',148,9,13],['Comet',292,24,52],
+  ['Magic Glintblade',182,12,14],['Night Comet',230,21,38]
  ]);
 });
 test('sorcery calculator and browser expose spell choice and isolate true multi-spell source certification',()=>{
