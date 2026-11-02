@@ -174,11 +174,11 @@ worker?.addEventListener('message',event=>{
    excludedIds:parseExclude(),...locks
   });
   if(difference.reference){
-   compare.textContent='Same-input v1.17 public maximum Poise = '+
+   compare.textContent='Tarnished.dev v1.17 reference maximum Poise (DIFFERENT candidate pool) = '+
     difference.reference.maximumPoise+'; local = '+r.poise+'. '+difference.status+
     (difference.listedReferenceRank?' · local set appears in observed reference top rows at position '+difference.listedReferenceRank+'. ':' · The exact four-piece and tie-ranked order are not established as identical. ')+
     difference.warning;
-   compare.dataset.state=difference.status.includes('MISMATCH')?'error':'ready';
+   compare.dataset.state='unverified'; // Reference candidate-pool mismatch cannot be a genuine parity PASS or FAIL.
   }else{
    compare.textContent='Reference scenario not identical: the benchmark requires unmodified slots/exclusions, maximum load 48.176, reserved 0, normal roll, minimum Poise 0, and Poise-only objective.';
   }

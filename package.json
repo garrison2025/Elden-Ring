@@ -16,7 +16,8 @@
     "audit:weapon-parity": "node scripts/audit-weapon-parity.mjs",
     "verify:four-engines": "node scripts/check-four-engine-final-disposition.mjs",
     "verify:second-sorcery": "node scripts/check-v117-great-shard-independent.mjs",
-    "verify:five-sorceries": "node scripts/check-v117-five-sorceries-independent.mjs"
+    "verify:five-sorceries": "node scripts/check-v117-five-sorceries-independent.mjs",
+    "verify:four-calculator-matrix": "node scripts/check-four-calculators-v117-numeric-matrix.mjs"
   },
   "engines": {
     "node": ">=20"
