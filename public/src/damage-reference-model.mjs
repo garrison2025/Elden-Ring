@@ -52,7 +52,8 @@ export function defenseMultiplier(attack,defense){
 }
 export function calculateManualDamage({
  attack,physicalType='physical',enemy,motionValue=100,
- damageMultiplier=1,afterNegationMultiplier=1,attacksPerSecond=1
+ damageMultiplier=1,afterNegationMultiplier=1,attacksPerSecond=1,
+ scenarioPreDefenseFactor=1,scenarioPostNegationFactor=1
 }={}){
  if(!attack||typeof attack!=='object'||Array.isArray(attack)||
   !enemy||typeof enemy!=='object'||Array.isArray(enemy))
@@ -62,6 +63,11 @@ export function calculateManualDamage({
  const mv=number(motionValue,'Attack motion value',0,500);
  const buff=number(damageMultiplier,'User-entered pre-defense multiplier',0,5);
  const post=number(afterNegationMultiplier,'User-entered post-negation multiplier',0,5);
+ // Both additional factors are individually validated manual inputs. Their
+ // product with the base factors is an INTERNAL number, not a decimal input:
+ // do not truncate it to 3 places before applying the damage formula.
+ const scenarioPre=number(scenarioPreDefenseFactor,'Scenario pre-defense factor',0,5);
+ const scenarioPost=number(scenarioPostNegationFactor,'Scenario post-negation factor',0,5);
  const aps=number(attacksPerSecond,'Attacks per second',0.001,20);
  const out=[];
  for(const type of DAMAGE_TYPES){
@@ -73,9 +79,9 @@ export function calculateManualDamage({
   const def=number(target.defense,'Enemy '+defenseType+' defense',0,100000);
   const neg=negation(target.negation,'Enemy '+defenseType+' damage negation');
   // Separate per damage type: do not apply enemy defense once to the sum.
-  const effectiveAttack=v*mv/100*buff;
+  const effectiveAttack=v*mv/100*buff*scenarioPre;
   const throughDefense=effectiveAttack*defenseMultiplier(effectiveAttack,def);
-  const afterNegation=throughDefense*(1-neg/100)*post;
+  const afterNegation=throughDefense*(1-neg/100)*post*scenarioPost;
   out.push({type,defenseType,attackRating:v,effectiveAttack:round(effectiveAttack),
    enemyDefense:def,enemyNegation:neg,defenseMultiplier:round(
     defenseMultiplier(effectiveAttack,def)),
@@ -88,6 +94,7 @@ export function calculateManualDamage({
   perType:out,damagePerHit:round(total),
   attacksPerSecond:aps,estimatedDps:round(total*aps),
   physicalType,motionValue:mv,damageMultiplier:buff,afterNegationMultiplier:post,
+  scenarioPreDefenseFactor:scenarioPre,scenarioPostNegationFactor:scenarioPost,
   caveat:'Community defense-ratio approximation from user-entered AR/MV/enemy values. '+
    'Not Tarnished.dev v1.17 same-input numerical parity or an enemy database. '+
    'Pre-defense and post-negation user multipliers are explicitly separate stages, NOT automatically recognized game buffs. No PvP multipliers, attack-specific motion values, status procs, weakspots, '+

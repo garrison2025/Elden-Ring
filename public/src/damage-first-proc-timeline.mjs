@@ -63,8 +63,10 @@ export function calculateFirstProcHitTimeline({
    const wasTriggered=firstProcHit!==null;
    const damage=calculateManualDamage({attack,enemy,physicalType,
     motionValue:values[i],
-    damageMultiplier:baseAttack*(wasTriggered?afterAttack:1),
-    afterNegationMultiplier:baseTaken*(wasTriggered?afterTaken:1),
+    damageMultiplier:baseAttack,
+    afterNegationMultiplier:baseTaken,
+    scenarioPreDefenseFactor:wasTriggered?afterAttack:1,
+    scenarioPostNegationFactor:wasTriggered?afterTaken:1,
     attacksPerSecond:1});
    let triggered=false;
    const buildupBefore=meter;
