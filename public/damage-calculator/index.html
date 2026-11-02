@@ -92,6 +92,26 @@
 <section class="damage-boss-hit-quick" aria-labelledby="damage-boss-hit-title">
 <h4 id="damage-boss-hit-title">Quick estimate · hits until first Blood Loss</h4>
 <p class="note">Enter your weapon's <strong>effective Blood Loss buildup per actual landed hit</strong> (after any skill/affinity scaling), not an invented base weapon value. This independent first-proc estimate needs <strong>no animation frames</strong>. It assumes identical buildup on each landed hit, no decay, and the selected community NG solo Boss threshold. For multi-hit skills with different buildup per hit, use the detailed status estimator below instead.</p>
+<div class="damage-weapon-blood-source" aria-labelledby="damage-weapon-blood-source-title">
+<h5 id="damage-weapon-blood-source-title">Optional weapon reference · innate base Blood Loss</h5>
+<p class="note">The three values below are individually published community weapon-passive values, <strong>not verified effective per-hit buildup</strong>. A real hit may differ with affinity, Arcane, skills, and hit-specific status multipliers. The source list never changes the calculation automatically.</p>
+<label class="field" for="damage-weapon-blood-source-select">Choose an attributed weapon base reference
+<select id="damage-weapon-blood-source-select">
+<option value="">Manual effective buildup · no source weapon selected</option>
+</select></label>
+<div id="damage-weapon-blood-source-preview" class="damage-weapon-blood-preview" hidden>
+<div class="eyebrow">Community weapon-passive source · not game-client certified</div>
+<p><strong id="damage-weapon-blood-source-name"></strong>: published innate base Blood Loss <strong id="damage-weapon-blood-source-value">—</strong></p>
+<a id="damage-weapon-blood-source-link" target="_blank" rel="noopener noreferrer" href="https://eldenring.wiki.gg/wiki/Blood">Read original individual weapon page</a>
+<p class="note">This is not automatically your hit's effective buildup, and does not inherit validated AR, affinity, upgrades, or enemy stats from another tool.</p>
+<label class="damage-weapon-blood-confirm">
+<input type="checkbox" id="damage-weapon-blood-source-confirm">
+I have confirmed that this listed base value equals the effective Blood Loss buildup of my <strong>actual landed hit</strong> in this specific build and attack. I am not assuming this from AR, affinity or weapon name alone.
+</label>
+<button type="button" class="btn alt" id="damage-weapon-blood-source-copy" disabled>Copy my confirmed value into per-hit input</button>
+</div>
+<p class="note" id="damage-weapon-blood-source-status" role="status" aria-live="polite">Choose a weapon to inspect its community base reference. No effective buildup will be prefilled.</p>
+</div>
 <div class="damage-boss-hit-form">
 <label class="field" for="damage-boss-hit-buildup">Actual effective buildup per hit
 <input id="damage-boss-hit-buildup" type="number" min="0.001" max="10000" step="0.001" inputmode="decimal" placeholder="Enter a real value (e.g. 80)" autocomplete="off"></label>
