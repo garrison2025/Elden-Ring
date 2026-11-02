@@ -3,6 +3,8 @@ import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpe
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
+import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
+ from './damage-sourced-status-presets.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
 const $=id=>document.getElementById(id);
@@ -371,6 +373,11 @@ $('damage-v117-scene').addEventListener('change',selectedV117);
 selectedV117();
 
 const frames=$('damage-frame-entries');
+for(const [id,additions] of Object.entries(BLOOD_RESISTANCE_CORRECTIONS)){
+ const option=make('option',$('damage-timeline-blood-correction'));
+ option.value=id;
+ option.textContent=id+' · +'+additions.join('/+');
+}
 let moveSerial=0;
 const invalidateFrames=()=>{
  for(const id of ['damage-frame-total','damage-frame-dps','damage-frame-count'])
@@ -405,6 +412,35 @@ const addFrame=()=>{
  invalidateFrames();
 };
 $('damage-frame-add').addEventListener('click',addFrame);
+$('damage-frame-preset').addEventListener('click',()=>{
+ const message=$('damage-preset-message');
+ try{
+  const raw=$('damage-preset-base-status').value.trim();
+  if(!/^\d+$/.test(raw))throw Error('Enter a real integer base buildup, not a blank or guessed weapon value.');
+  const p=buildRepeatingThrustMove({
+   weaponGroup:$('damage-preset-weapon').value,
+   baseStatusBuildup:Number(raw)
+  });
+  frames.replaceChildren();
+  addFrame();
+  const first=frames.firstElementChild;
+  const assign=(field,value)=>{first.querySelector('[data-frame-field="'+field+'"]').value=String(value);};
+  assign('label',p.label);assign('hits',p.hits);assign('mv',p.hitMotionValues[0]);
+  assign('hitMvs',p.hitMotionValues.join(', '));
+  assign('hitBuildups',p.hitBuildups.join(', '));
+  assign('frames',''); // never fabricate animation or recovery duration
+  $('damage-physical-type').value=p.physicalType;
+  invalidateFrames();
+  invalidateTimeline();
+  message.dataset.state='ready';
+  message.textContent='Applied '+p.label+': MV '+p.hitMotionValues.join('/')+
+   '%; per-hit buildup '+p.hitBuildups.join('/')+
+   '. Enter measured animation/recovery frames before calculating DPS. '+p.sourceStatus;
+ }catch(error){
+  message.dataset.state='error';
+  message.textContent='Preset not applied: '+String(error.message).slice(0,250);
+ }
+});
 frames.addEventListener('input',invalidateFrames);
 for(const parent of [attackRow,tbody])parent.addEventListener('input',invalidateFrames);
 for(const id of ['damage-physical-type','damage-buff','damage-post-buff','damage-frame-fps']){
@@ -481,7 +517,7 @@ addFrame();
 // as a nearby, player-confirmed event for status-triggered equipment buffs.
 const timelineSection=$('damage-first-proc-timeline');
 const invalidateTimeline=()=>{
- for(const id of ['damage-timeline-total','damage-timeline-dps','damage-timeline-first'])
+ for(const id of ['damage-timeline-total','damage-timeline-dps','damage-timeline-first','damage-timeline-procs'])
   $(id).textContent='—';
  $('damage-timeline-rows').replaceChildren();
  $('damage-timeline-status').dataset.state='unverified';
@@ -521,18 +557,20 @@ $('damage-timeline-calculate').addEventListener('click',()=>{
    immune:$('damage-timeline-immune').checked,
    afterProcAttackMultiplier:numberField('damage-timeline-post-attack'),
    afterProcTakenMultiplier:numberField('damage-timeline-post-taken'),
-   procBurstDamage:numberField('damage-timeline-burst')
+   procBurstDamage:numberField('damage-timeline-burst'),
+   bloodResistanceCorrectionId:$('damage-timeline-blood-correction').value||null
   });
   $('damage-timeline-total').textContent=fmt(r.damagePerSequence);
   $('damage-timeline-dps').textContent=fmt(r.estimatedDps);
   $('damage-timeline-first').textContent=r.firstProcHit===null?'Not reached':String(r.firstProcHit);
+  $('damage-timeline-procs').textContent=String(r.procCount);
   const output=$('damage-timeline-rows');output.replaceChildren();
   for(const hit of r.rows){
    const tr=make('tr',output);
    for(const value of [hit.label+' #'+hit.hitInMove,
     fmt(hit.motionValue),fmt(hit.buildup),
     hit.buildupAfter===null?'Not modeled':fmt(hit.buildupAfter),
-    hit.phase.replaceAll('_',' ').toLowerCase(),
+    fmt(hit.thresholdAtHit),hit.phase.replaceAll('_',' ').toLowerCase(),
     fmt(hit.appliedAttackMultiplier),fmt(hit.appliedTakenMultiplier),
     fmt(hit.damagePerHit),hit.procBurstDamage?fmt(hit.procBurstDamage):'—',
     fmt(hit.totalWithBurst)])
