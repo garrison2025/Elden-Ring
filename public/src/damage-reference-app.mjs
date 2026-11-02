@@ -533,6 +533,7 @@ $('damage-timeline-calculate').addEventListener('click',()=>{
     fmt(hit.motionValue),fmt(hit.buildup),
     hit.buildupAfter===null?'Not modeled':fmt(hit.buildupAfter),
     hit.phase.replaceAll('_',' ').toLowerCase(),
+    fmt(hit.appliedAttackMultiplier),fmt(hit.appliedTakenMultiplier),
     fmt(hit.damagePerHit),hit.procBurstDamage?fmt(hit.procBurstDamage):'—',
     fmt(hit.totalWithBurst)])
     make('td',tr).textContent=value;
