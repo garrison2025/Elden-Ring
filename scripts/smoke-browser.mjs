@@ -166,6 +166,36 @@ try{
  await send('Page.enable');await send('Runtime.enable');
  // New scoped Stat Calculator is tested as an actual browser workflow:
  // cite the v1.17 Wretch site values, reject unsupported below-10 values.
+ // Real opt-in source, separate 2-card Weapon Compare journey (not a fake
+ // snapshot or copied single-weapon calculator). Both same exact source
+ // variant, different legal upgrades, and the same five offensive stats.
+ await navigate('/weapon-compare/');
+ assert.equal(await evaluate("document.querySelectorAll('#wc-cards .wc-card').length"),2);
+ assert.equal(await evaluate("document.querySelector('#wc-compare').disabled"),true,
+  'Before an explicit click, no source data has been loaded');
+ assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,nofollow',
+  'Weapon Compare remains unindexed until separate publication approval');
+ await evaluate("document.querySelector('#wc-load-source').click()");
+ await waitFor("document.querySelector('#wc-source-status')?.textContent.includes('Loaded 3,296')",
+  'Explicit user-clicked pinned v1.17 weapon parameters are locally loaded');
+ await evaluate("(()=>{const c=document.querySelectorAll('#wc-cards .wc-card');for(const card of c){const el=card.querySelector('input');el.value='Uchigatana';el.dispatchEvent(new Event('change',{bubbles:true}))}})()");
+ await waitFor("[...document.querySelectorAll('#wc-cards .wc-card select')].every(x=>!x.disabled&&x.options.length===26)",
+  'Both Standard Uchigatana controls show genuine source-defined 0..25 upgrades');
+ await evaluate("(()=>{const x=document.querySelectorAll('#wc-cards .wc-card select');x[0].value='0';x[1].value='25';document.querySelector('#wc-compare').click()})()");
+ await waitFor("document.querySelector('#wc-output')?.hidden===false",
+  'Separate two-loadout comparison reaches source AR result');
+ const wcResult=await evaluate("(()=>{const a=document.querySelectorAll('#wc-body tr');return {names:a[0].textContent,totals:[...a[1].querySelectorAll('td')].map(e=>e.textContent),delta:[...a[2].querySelectorAll('td')].map(e=>e.textContent)}})()");
+ assert.deepEqual(wcResult.totals,['172','491'],
+  'Standard Uchigatana +0/+25 at shared STR40/DEX40 real v1.17 source AR');
+ assert.deepEqual(wcResult.delta,['0','+319']);
+ assert.match(await evaluate("document.querySelector('#wc-result-scope').textContent"),
+  /not game-client certified|does NOT establish higher actual hit damage/i);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth+2"),true,
+  'Weapon Compare mobile layout must constrain wide comparison tables to scrolling region');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[WEAPON COMPARE] User-clicked real v1.17 source, 172/491 AR, separate upgrades, noindex and 375px PASS.');
+
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
   'Source-captured VIG 40 base HP on separate Stat Calculator');
