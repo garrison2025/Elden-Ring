@@ -82,6 +82,18 @@ const main=async()=>{
   'Shared Smithing Stone basket not in deployed HTML');
  assert(build.includes('id="build-equipment-open"'),
   'Build candidate-to-equipment handoff missing from Build Planner');
+ const classHtml=await read('class-optimizer/index.html');
+ assert(!classHtml.includes('BUILD_VERIFIED_STARTING_CLASS_TABLE')&&
+  classHtml.includes('id="base-class-stats"')&&
+  (classHtml.match(/data-class-target="/g)||[]).length===10&&
+  classHtml.includes('id="include-dlc" style=')&&
+  !classHtml.includes('id="include-dlc" checked'),
+  'Published source-based starting class matrix missing or DLC comparison on by default');
+ assert(!equipment.includes('BUILD_VERIFIED_EQUIP_LOAD_TABLE')&&
+  equipment.includes('id="equip-load-safe-weights"')&&
+  (equipment.match(/data-equip-max="/g)||[]).length===5&&
+  equipment.includes('<td>20.9</td><td>48.9</td><td>49.0</td>'),
+  'Published source-calculated light/medium equip load chart missing or boundary wrong');
  const runeChart=await read('level-rune-calculator/index.html');
  assert(!runeChart.includes('BUILD_VERIFIED_RUNE_COST_CHART')&&
   (runeChart.match(/<tr><th scope="row">Level /g)||[]).length===25&&
