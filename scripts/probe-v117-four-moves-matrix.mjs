@@ -162,16 +162,16 @@ async function damage(){
     tables,fields:[...document.querySelectorAll('input')].filter(x=>/Defense$/.test(x.id)).map(x=>({id:x.id,value:x.value})),
     selections:[...document.querySelectorAll('.p-dropdown-label')].map(x=>x.innerText.trim()).filter(x=>x.includes('R1')||x.includes('R2')).slice(0,8)};
   });
-  const expected=Number(values.fields.find(x=>x.id==='Slash Defense')?.value);
-  if(expected!==defense)throw Error('Slash Defense effective input was not actually set '+JSON.stringify(values.fields));
+  const expected=Number(values.fields.find(x=>x.id==='Physical Defense')?.value);
+  if(expected!==defense)throw Error('Physical Defense effective input was not actually set '+JSON.stringify(values.fields));
   if(!values.tail.includes('Uchigatana')||!values.tail.includes('Standard'))throw Error('Uchigatana result row absent');
-  rows.push({slashDefense:defense,show,source:values});
+  rows.push({physicalDefense:defense,show,source:values});
  };
  await readResult(100);
- const changed=await keyboard('Slash Defense',150);
- if(!changed.ok)throw Error('Cannot set Slash Defense to 150 '+JSON.stringify(changed));
+ const changed=await keyboard('Physical Defense',150);
+ if(!changed.ok)throw Error('Cannot set Physical Defense to 150 '+JSON.stringify(changed));
  await readResult(150);
- return{scenario:'2 reference enemy defense values x 4 exact independently selected 1H R1/R2 moves; STR15/DEX20 Wretch +25 Standard Uchigatana',
+ return{scenario:'2 physical enemy defense values x 4 independently selected 1H R1/R2 moves; STR15/DEX20 Wretch +25 Standard Uchigatana',
   version:initial.version,stats:changes,weapon:weapon.ok,moves:moves.map(x=>({name:x.name,ok:x.ok})),
   afterSelection:before.controlLabels.filter(x=>actions.includes(x)),rows,
   status:rows.length===2?'EIGHT_REAL_SITE_ATTACK_VALUES_CAPTURED':'NOT_OBSERVABLE'};
