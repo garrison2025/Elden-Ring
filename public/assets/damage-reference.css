@@ -97,3 +97,30 @@
 .damage-boss-route-feedback[hidden]{display:none}
 .damage-boss-route-feedback{margin:1rem 0;padding:.9rem 1rem;border:1px solid #7b6a46;border-left:4px solid #d9b874;border-radius:10px;background:#27281f;line-height:1.65;overflow-wrap:anywhere}
 @media(max-width:470px){.damage-boss-route-feedback{padding:.75rem}}
+
+
+/* Two explicit manual enemy profiles; source status is NOT a boss-defense preset. */
+.damage-target-compare{margin:1.25rem 0;min-width:0}
+.damage-target-compare p{line-height:1.65;max-width:1100px}
+.damage-target-compare h3{font-size:1.05rem;margin:.35rem 0;color:#e7cf96}
+.damage-target-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:.9rem 0}
+.damage-target-compare-summary{border:1px solid #506050;background:#1b2c2c;border-radius:13px;padding:.95rem;min-width:0}
+.damage-target-compare-summary .btn{margin:.6rem 0;white-space:normal;min-height:45px;line-height:1.45}
+.damage-target-compare-input-wrap,.damage-target-output-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:1rem 0;border:1px solid #48594f;border-radius:12px}
+.damage-target-input-table{width:100%;min-width:620px}
+.damage-target-input-table td,.damage-target-input-table th{padding:.55rem .7rem;min-width:0}
+.damage-target-input-table input{display:block;width:100%;min-width:110px;max-width:220px;box-sizing:border-box}
+.damage-target-compare-input-wrap .datatable th:first-child{position:sticky;left:0;background:#1e2c2a;z-index:1}
+.damage-target-result-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.damage-target-result-cards>div{padding:1rem;border:1px solid #59695b;border-radius:12px;background:#1e2e2c;min-width:0}
+.damage-target-result-cards span{display:block;font-size:.79rem;color:#bfd0c4;line-height:1.35}
+.damage-target-result-cards strong{display:block;font-size:clamp(1.3rem,2.3vw,2.1rem);margin-top:.4rem;color:#f0d392;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.damage-target-result-table{width:100%;min-width:725px}
+.damage-target-result-table td,.damage-target-result-table th{padding:.55rem .7rem;font-variant-numeric:tabular-nums}
+.damage-target-result-table th:first-child{position:sticky;left:0;background:#1d2c2a;z-index:1}
+#damage-target-results[hidden]{display:none!important}
+#damage-target-feedback[data-state="error"]{color:#ffc0ad}
+.damage-target-compare a{color:#e6cc91}
+@media(max-width:760px){.damage-target-compare-grid{grid-template-columns:1fr}.damage-target-result-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.damage-target-result-cards{grid-template-columns:1fr 1fr}.damage-target-result-cards>div{padding:.7rem}.damage-target-compare-summary .btn,.damage-target-compare .damage-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.damage-target-compare *{animation:none!important;transition:none!important}}

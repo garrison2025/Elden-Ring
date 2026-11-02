@@ -1500,6 +1500,51 @@ try{
  await navigate('/damage-calculator/');
  await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
   'Restore default source-model AR500 fixture after special-buff scenario');
+
+ // User-supplied Target A vs B: all eight defense+negation pairs must be
+ // entered explicitly, even though only physical AR is nonzero in the demo.
+ assert.equal(await evaluate("document.querySelector('#damage-target-results').hidden"),true);
+ assert.equal(await evaluate("[...document.querySelectorAll('#damage-target-b-fields input')].every(x=>x.value==='')"),true,
+  'Target B does NOT auto-inherit fictional enemy stats or a named boss source');
+ await evaluate("document.querySelector('#damage-target-run').click()");
+ assert.equal(await evaluate("document.querySelector('#damage-target-results').hidden"),true);
+ assert.match(await evaluate("document.querySelector('#damage-target-feedback').textContent"),
+  /Comparison unavailable:.*Target B/i);
+ await evaluate("document.querySelector('#damage-target-copy').click()");
+ const copiedTargets=await evaluate("(()=>{const xs=[...document.querySelectorAll('#damage-target-b-fields input')];return {count:xs.length,def:document.querySelector('#damage-b-def-physical').value,neg:document.querySelector('#damage-b-neg-physical').value}})()");
+ assert.deepEqual(copiedTargets,{count:16,def:'100',neg:'0'},
+  'Only a user click explicitly copies A defense numbers into B');
+ await evaluate("(()=>{const x=document.querySelector('#damage-b-neg-physical');x.value='20';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#damage-target-run').click()})()");
+ await waitFor("document.querySelector('#damage-target-results').hidden===false",
+  'Two explicit target profiles render in real Chromium');
+ const targets=await evaluate("({a:document.querySelector('#damage-target-a-hit').textContent,b:document.querySelector('#damage-target-b-hit').textContent,delta:document.querySelector('#damage-target-hit-delta').textContent,dpsDelta:document.querySelector('#damage-target-dps-delta').textContent,rows:document.querySelectorAll('#damage-target-result-rows tr').length,proof:document.querySelector('#damage-target-caveat').textContent})");
+ assert.equal(targets.a,'420.248');assert.equal(targets.b,'336.198');
+ assert.equal(targets.delta,'-84.05');assert.equal(targets.dpsDelta,'-84.05');
+ assert.equal(targets.rows,5);
+ assert.match(targets.proof,/not observed Elden Ring enemy damage/);
+ await evaluate("(()=>{const x=document.querySelector('#damage-neg-physical');x.value='10';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#damage-target-results').hidden"),true,
+  'Changing Target A immediately invalidates the prior A vs B comparison');
+ assert.equal(await evaluate("document.querySelector('#damage-b-neg-physical').value"),'20',
+  'Target B stays user-controlled when A changes');
+ await evaluate("document.querySelector('#damage-target-run').click()");
+ await waitFor("document.querySelector('#damage-target-results').hidden===false",
+  'Target A vs B recalculates under the new A values');
+ await evaluate("(()=>{const x=document.querySelector('#damage-b-def-magic');x.value='';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#damage-target-results').hidden"),true,
+  'Incomplete B input immediately hides stale comparison');
+ await evaluate("document.querySelector('#damage-target-run').click()");
+ assert.match(await evaluate("document.querySelector('#damage-target-feedback').textContent"),
+  /Comparison unavailable/);
+ assert.equal(await evaluate("document.querySelector('#damage-target-results').hidden"),true);
+ const targetMobile=await evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth})");
+ assert.ok(targetMobile.scroll<=targetMobile.width+5,
+  'Two-target defense table must scroll internally at mobile width: '+JSON.stringify(targetMobile));
+ console.log('[TWO TARGET DAMAGE BROWSER] A 420.248 vs B 336.198, exact five-channel delta, no synthetic B defaults, stale and invalid handling PASS.');
+ await navigate('/damage-calculator/');
+ await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
+  'Reset the source-model default after independent A/B comparison');
+
  await evaluate("(()=>{const e=document.querySelector('#damage-neg-physical');e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-total')?.textContent==='336.198'",
   'Enemy physical negation applies after individual flat defense');

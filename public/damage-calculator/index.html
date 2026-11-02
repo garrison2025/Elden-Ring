@@ -176,6 +176,49 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 </section>
 </aside>
 </div>
+<section class="panel damage-target-compare" id="damage-two-target-compare" aria-labelledby="damage-two-target-title">
+<div class="eyebrow">Target comparison / manual evidence boundary</div>
+<h2 id="damage-two-target-title">Same weapon, two enemy defense profiles</h2>
+<p>How much does the same attack change against <strong>Target A</strong> versus <strong>Target B</strong>? Target A uses the defense and negation values already entered above. Enter Target B's values independently, or copy A and edit only the differences. Each of the eight physical/elemental defense channels must be supplied explicitly; no unknown value becomes a fictional boss stat.</p>
+<p class="note"><strong>Same inputs on both targets:</strong> your five weapon AR channels, physical attack style, motion value, pre-defense and post-negation multipliers, and manually declared attacks/second. <strong>This comparison excludes</strong> status procs, special talisman/armor adjustments, multi-hit frame timings, actual enemy gameplay data, NG+/co-op modifiers and independent current game-client evidence. The named Boss Blood Loss selector above supplies neither enemy defense nor negation.</p>
+<div class="damage-target-compare-grid">
+<div class="damage-target-compare-summary">
+<h3>Target A · current Enemy step</h3>
+<p>Use the eight defense and negation entries in <a href="#damage-enemy-settings">Enemy defenses &amp; negation</a> above. No new source data is inferred. Edits to Target A or your attack settings invalidate the existing comparison.</p>
+<button id="damage-target-copy" class="btn alt" type="button">Copy Target A defenses into B</button>
+</div>
+<div>
+<h3>Target B · explicit comparison inputs</h3>
+<p>Enter all values below. You can paste a known enemy profile manually; no name-based lookup or sample numbers are automatically filled.</p>
+</div>
+</div>
+<div class="table-wrap damage-target-compare-input-wrap" tabindex="0" role="region" aria-label="Scrollable Target B defense and negation form">
+<table class="datatable damage-target-input-table">
+<thead><tr><th scope="col">Target B channel</th><th scope="col">Defense (0–100000)</th><th scope="col">Negation (-100% to 100%)</th></tr></thead>
+<tbody id="damage-target-b-fields"></tbody>
+</table>
+</div>
+<div class="damage-actions">
+<button id="damage-target-run" class="btn" type="button">Compare damage against A and B</button>
+</div>
+<p id="damage-target-feedback" class="note" role="status" aria-live="polite">No two-target comparison yet. Enter all Target B values, or copy Target A and edit the differences.</p>
+<div id="damage-target-results" hidden>
+<div class="damage-target-result-cards">
+<div><span>Target A · modeled damage per hit</span><strong id="damage-target-a-hit">—</strong></div>
+<div><span>Target B · modeled damage per hit</span><strong id="damage-target-b-hit">—</strong></div>
+<div><span>B minus A · damage per hit</span><strong id="damage-target-hit-delta">—</strong></div>
+<div><span>B minus A · modeled DPS</span><strong id="damage-target-dps-delta">—</strong></div>
+</div>
+<p id="damage-target-shared-basis" class="note"></p>
+<div class="table-wrap damage-target-output-wrap" tabindex="0" role="region" aria-label="Five-channel damage comparison result table">
+<table class="datatable damage-target-result-table">
+<thead><tr><th scope="col">Attack channel</th><th scope="col">Attack AR</th><th scope="col">Target A after negation</th><th scope="col">Target B after negation</th><th scope="col">B minus A</th></tr></thead>
+<tbody id="damage-target-result-rows"></tbody>
+</table>
+</div>
+<p id="damage-target-caveat" class="note"></p>
+</div>
+</section>
 <section class="panel" id="damage-situational-effects" aria-labelledby="damage-special-title">
 <div class="eyebrow">Special mechanics / Source-attributed conditions</div>
 <h2 id="damage-special-title">Situational talisman &amp; armor effects</h2>

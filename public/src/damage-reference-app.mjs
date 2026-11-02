@@ -18,6 +18,7 @@ import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood,suggestSourcedWe
  from './damage-sourced-weapon-blood.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
+import {compareManualDamageTargets} from './damage-two-target-compare.mjs';
 const $=id=>document.getElementById(id);
 const labels={physical:'Physical',strike:'Strike',slash:'Slash',pierce:'Thrust',magic:'Magic',fire:'Fire',lightning:'Lightning',holy:'Holy'};
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:3});
@@ -81,6 +82,80 @@ const config=()=>({
  afterNegationMultiplier:$('damage-post-buff').value,
  attacksPerSecond:$('damage-aps').value
 });
+// Explicit two-target comparison. Unlike the named-boss BLOOD-only picker,
+// there is intentionally no defense/negation preset, auto-fill or boss identity.
+const secondEnemyBody=$('damage-target-b-fields');
+for(const key of ENEMY_TYPES){
+ const tr=make('tr',secondEnemyBody);
+ const heading=make('th',tr);heading.scope='row';heading.textContent=labels[key];
+ const defense=make('td',tr),negation=make('td',tr);
+ const d=numeric(defense,'damage-b-def-'+key,'',0,100000);
+ const n=numeric(negation,'damage-b-neg-'+key,'',-100,100);
+ d.setAttribute('aria-label','Target B '+labels[key]+' defense');
+ n.setAttribute('aria-label','Target B '+labels[key]+' damage negation percent');
+}
+const secondEnemy=()=>Object.fromEntries(ENEMY_TYPES.map(key=>[
+ key,{defense:$('damage-b-def-'+key).value,negation:$('damage-b-neg-'+key).value}
+]));
+const invalidateTargetComparison=()=>{
+ $('damage-target-results').hidden=true;
+ $('damage-target-result-rows').replaceChildren();
+ for(const id of ['damage-target-a-hit','damage-target-b-hit',
+  'damage-target-hit-delta','damage-target-dps-delta'])$(id).textContent='—';
+ $('damage-target-feedback').dataset.state='unverified';
+ $('damage-target-feedback').textContent='Inputs changed. Compare again to see the current two-target damage estimate.';
+};
+const compareDelta=value=>(value>0?'+':'')+fmt(value);
+function showTargetComparison(){
+ invalidateTargetComparison();
+ try{
+  const result=compareManualDamageTargets(config(),secondEnemy());
+  $('damage-target-a-hit').textContent=fmt(result.targetA.damagePerHit);
+  $('damage-target-b-hit').textContent=fmt(result.targetB.damagePerHit);
+  $('damage-target-hit-delta').textContent=compareDelta(result.deltaBMinusA);
+  $('damage-target-dps-delta').textContent=compareDelta(result.dpsDeltaBMinusA);
+  $('damage-target-shared-basis').textContent='Same weapon AR across both targets · '+
+   'MV '+result.shared.motionValue+'% · physical hit '+result.shared.physicalType+
+   ' · pre-defense ×'+result.shared.damageMultiplier+
+   ' · post-negation ×'+result.shared.afterNegationMultiplier+
+   ' · manually entered attacks/s '+result.shared.attacksPerSecond+'.';
+  const table=$('damage-target-result-rows');
+  for(const part of result.perType){
+   const tr=make('tr',table);
+   const parts=[labels[part.type]+
+      (part.type==='physical'?' ('+labels[part.defenseType]+')':''),
+    fmt(part.attackRating),fmt(part.targetA.afterNegation),
+    fmt(part.targetB.afterNegation),compareDelta(part.deltaBMinusA)];
+   for(const [i,value] of parts.entries()){
+    const cell=make(i===0?'th':'td',tr);
+    if(i===0)cell.scope='row';
+    cell.textContent=value;
+   }
+  }
+  $('damage-target-caveat').textContent=result.note;
+  $('damage-target-results').hidden=false;
+  $('damage-target-feedback').dataset.state='ready';
+  $('damage-target-feedback').textContent='Calculated two explicitly entered target profiles in this browser. '+
+   'No actual boss or current-game damage values were asserted.';
+ }catch(error){
+  $('damage-target-feedback').dataset.state='error';
+  $('damage-target-feedback').textContent='Comparison unavailable: '+error.message+
+   ' Supply complete valid Target B fields (no guessed defaults).';
+ }
+}
+$('damage-target-copy').addEventListener('click',()=>{
+ for(const key of ENEMY_TYPES){
+  $('damage-b-def-'+key).value=$('damage-def-'+key).value;
+  $('damage-b-neg-'+key).value=$('damage-neg-'+key).value;
+ }
+ invalidateTargetComparison();
+ $('damage-target-feedback').textContent=
+  'Copied Target A numbers into Target B as editable MANUAL inputs. No second target was identified or verified. Edit B and click Compare.';
+});
+secondEnemyBody.addEventListener('input',invalidateTargetComparison);
+secondEnemyBody.addEventListener('change',invalidateTargetComparison);
+$('damage-target-run').addEventListener('click',showTargetComparison);
+
 const specialGroup=$('damage-special-talisman-options');
 const specialTalCheckboxes=new Map();
 for(const item of SPECIAL_TALISMAN_EFFECTS){
@@ -176,6 +251,7 @@ function renderSpecial(base){
  }
 }
 function render(){
+ invalidateTargetComparison();
  $('damage-results').replaceChildren();
  try{
   const r=calculateManualDamage(config());
