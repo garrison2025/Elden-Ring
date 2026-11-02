@@ -14,6 +14,12 @@
  */
 const EXCLUSIVE_FAMILIES=Object.freeze([
  Object.freeze({
+  names:Object.freeze(['Winged Sword Insignia','Rotten Winged Sword Insignia']),
+  family:'Successive-attack insignia variants',
+  evidence:'independent-documentation-only',
+  note:'Winged and Rotten Winged Sword Insignias are mutually exclusive; Millicent’s Prosthesis CAN be worn alongside either. Source: https://eldenring.wiki.gg/wiki/Winged_Sword_Insignia . No exact public v1.17 click-order golden.'
+ }),
+ Object.freeze({
   names:Object.freeze(["Radagon's Scarseal","Radagon's Soreseal"]),
   family:'Radagon seal variants',
   evidence:'direct-site-both-orders-plus-independent-documentation',
