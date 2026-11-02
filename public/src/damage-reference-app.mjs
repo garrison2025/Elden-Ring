@@ -1,3 +1,4 @@
+import {estimateFirstStatusProc,STATUS_FAMILIES} from './damage-status-buildup.mjs';
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
@@ -271,6 +272,42 @@ $('damage-copy').addEventListener('click',async()=>{
 });
 restoreFromUrl();
 render();
+
+const statusSection=$('damage-status-buildup');
+function renderFirstStatus(){
+ const message=$('damage-status-feedback'),rows=$('damage-status-rows');
+ rows.replaceChildren();
+ $('damage-status-proc-hits').textContent='—';
+ $('damage-status-resistance').textContent='—';
+ try{
+  const scenario=estimateFirstStatusProc({
+   status:$('damage-status-type').value,
+   perHit:$('damage-status-per-hit').value,
+   targetThreshold:$('damage-status-threshold').value,
+   startingBuildup:$('damage-status-starting').value,
+   maxHits:Number($('damage-status-max-hits').value),
+   immune:$('damage-status-immune').checked,
+   hitSequence:$('damage-status-sequence').value
+  });
+  $('damage-status-resistance').textContent=scenario.family.resistedBy;
+  $('damage-status-proc-hits').textContent=scenario.immune?'Immune':
+   scenario.firstProcHit===null?'Not within scenario':String(scenario.firstProcHit)+' landed hits';
+  message.dataset.state='ready';
+  message.textContent=scenario.status+'. '+scenario.caveat;
+  for(const hit of scenario.rows){
+   const tr=make('tr',rows);
+   for(const value of [String(hit.hit),fmt(hit.landedBuildup),
+    fmt(hit.totalBeforeProc)+(hit.triggered?' · first proc':'')])
+    make('td',tr).textContent=value;
+  }
+ }catch(error){
+  message.dataset.state='error';
+  message.textContent='Status preview rejected: '+error.message;
+ }
+}
+statusSection.addEventListener('input',renderFirstStatus);
+statusSection.addEventListener('change',renderFirstStatus);
+renderFirstStatus();
 
 const selectedV117=()=>{
  const values=$('damage-v117-scene').value.split(',').map(Number);

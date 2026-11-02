@@ -1323,6 +1323,18 @@ try{
  await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
   'Physical AR 500 and defense 100 computes source-model damage');
  assert.equal(await evaluate("document.querySelectorAll('#damage-enemy-fields tr').length"),8);
+ // Status calculator never modifies the verified underlying AR/defense formula.
+ await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='3 landed hits'",
+  'First-proc arithmetic: 200 resistance, 80 effective buildup each, first on third hit');
+ assert.equal(await evaluate("document.querySelector('#damage-status-resistance').textContent"),'Robustness');
+ await evaluate("(()=>{const c=document.querySelector('#damage-status-immune');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='Immune'",
+  'Explicit status immunity blocks proc claim');
+ await evaluate("(()=>{const c=document.querySelector('#damage-status-immune');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));const s=document.querySelector('#damage-status-sequence');s.value='40,70,90';s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='3 landed hits'",
+  'Variable per-hit buildup respects hit sequence and first threshold');
+ assert.equal(await evaluate("document.querySelector('#damage-total').textContent"),'420.248',
+  'Status proc preview does not silently add proc damage to the independent damage formula');
  // Special combat effects are source-attributed and condition-gated. Existing
  // basic damage value must stay unchanged through the independent preview.
  await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
