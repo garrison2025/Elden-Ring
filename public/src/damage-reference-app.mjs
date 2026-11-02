@@ -684,10 +684,12 @@ renderBossSelectionPreview();
 // buffs or named Boss defenses are inferred. The per-hit buildup comes from
 // the player and is never automatically borrowed from weapon base AR.
 let currentBossHitQuick=null;
+let currentBossHitInput=null;
 const bossHitOutput=$('damage-boss-hit-result');
 const bossHitFeedback=$('damage-boss-hit-feedback');
 function resetBossHitQuick(message='Inputs changed. Run the no-decay estimate again.'){
  currentBossHitQuick=null;
+ currentBossHitInput=null;
  bossHitOutput.hidden=true;
  $('damage-boss-hit-count').textContent='—';
  $('damage-boss-hit-context').textContent='';
@@ -706,6 +708,7 @@ $('damage-boss-hit-calculate').addEventListener('click',()=>{
    effectiveBuildup:$('damage-boss-hit-buildup').value.trim()
   });
   currentBossHitQuick=result;
+  currentBossHitInput=$('damage-boss-hit-buildup').value.trim();
   const within=result.firstProcWithin100Hits!==null;
   $('damage-boss-hit-count').textContent=within?
    String(result.firstProcWithin100Hits):'Over 100';
@@ -732,7 +735,7 @@ $('damage-boss-hit-calculate').addEventListener('click',()=>{
 });
 $('damage-boss-hit-send').addEventListener('click',()=>{
  if(!currentBossHitQuick||currentBossHitQuick.bossId!==bossReferenceSelect.value||
-  $('damage-boss-hit-buildup').value.trim()!==String(currentBossHitQuick.effectiveBuildup)){
+  $('damage-boss-hit-buildup').value.trim()!==currentBossHitInput){
   resetBossHitQuick('The Boss or effective buildup changed; recalculate before sending.');
   return;
  }
