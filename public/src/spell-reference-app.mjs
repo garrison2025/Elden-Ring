@@ -120,9 +120,9 @@ $('spell-load-math').addEventListener('click',async()=>{
 });
 $('spell-recalculate').addEventListener('click',showComputed);
 const ensureChargeChoice=()=>{
- const isComet=$('spell-math-spell').value==='Comet';
- $('spell-math-charged').disabled=!isComet;
- if(!isComet)$('spell-math-charged').checked=false;
+ const chargeSupported=['Comet','Magic Glintblade','Night Comet'].includes($('spell-math-spell').value);
+ $('spell-math-charged').disabled=!chargeSupported;
+ if(!chargeSupported)$('spell-math-charged').checked=false;
 };
 $('spell-math-spell').addEventListener('change',()=>{ensureChargeChoice();showComputed();});
 ensureChargeChoice();

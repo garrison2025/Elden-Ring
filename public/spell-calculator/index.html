@@ -12,7 +12,7 @@
 <main class="container">
 <section class="hero"><div class="eyebrow">v1.17 spell arithmetic · source-backed computation</div>
 <h1>Spell calculator &amp; independently observed reference</h1>
-<p>Compare 18 exact sorcery scenarios, plus 6 second-catalyst scenarios, observed twice on <a href="https://www.tarnished.dev/spell-calculator" target="_blank" rel="noopener noreferrer">Tarnished.dev v1.17</a>. The upper table is a strict measured-results lookup. The separate calculator below independently computes damage for five named basic single-hit spell types and both ordinary/charged Comet projectile damage with your chosen parameters, using an integer-truncated catalyst scaling value and final rounding.</p>
+<p>Compare 18 exact sorcery scenarios, plus 6 second-catalyst scenarios, observed twice on <a href="https://www.tarnished.dev/spell-calculator" target="_blank" rel="noopener noreferrer">Tarnished.dev v1.17</a>. The upper table is a strict measured-results lookup. The separate calculator below independently computes damage for seven named single-hit spell types and ordinary/charged Comet, Magic Glintblade and Night Comet damage with your chosen parameters, using an integer-truncated catalyst scaling value and final rounding.</p>
 <span class="pill">Local · No paid API · Research / noindex</span></section>
 <div class="damage-layout">
 <section class="panel"><h2>Exact verified reference context</h2>
@@ -52,8 +52,10 @@
 <option value="Swift Glintstone Shard">Swift Glintstone Shard · 114% (3 exact source checks)</option>
 <option value="Glintstone Arc">Glintstone Arc · 148% (3 exact source checks)</option>
 <option value="Comet">Comet · 292% normal / 365% charged projectile (2+2 checks)</option>
+<option value="Magic Glintblade">Magic Glintblade · 182% normal / 230% charged (2+2 checks)</option>
+<option value="Night Comet">Night Comet · 230% normal / 276% charged (2+2 checks)</option>
 </select></label>
-<label class="field" for="spell-math-charged"><input type="checkbox" id="spell-math-charged"> Charged Comet projectile (+365% scaling instead of 292%, Comet only; not additional AoE splash)</label>
+<label class="field" for="spell-math-charged"><input type="checkbox" id="spell-math-charged"> Charged attack (Comet 365%, Magic Glintblade 230%, Night Comet 276%; Comet excludes extra AoE splash)</label>
 <label class="field" for="spell-math-staff">Sorcery casting tool (exact public source name)
 <select id="spell-math-staff" disabled><option value="Astrologer's Staff">Astrologer's Staff (load source first)</option></select></label>
 <label class="field" for="spell-math-upgrade">Catalyst reinforcement (+0 to +25, normal)
@@ -71,7 +73,7 @@
 <div class="metric"><div class="metric-label">Independent damage after catalyst truncation &amp; final rounding</div>
 <strong id="spell-math-raw">—</strong></div></div>
 <p id="spell-math-status" class="note" role="status" aria-live="polite">User action required to load the independent community v1.17 regulation source. No result inferred until loaded.</p>
-<p class="note">37 exact zero-defense Wretch10 same-input public v1.17 scenes have two real Chromium reads, covering five named sorceries (including charged Comet projectile); the independent model uses a separate published coefficient for each attack and a common pinned catalyst scaling formula, with no per-INT patches. Any other catalyst, upgrade, INT or target condition is explicitly labeled <strong>unverified at Tarnished.dev</strong>. A total of <strong>37</strong> same-input public v1.17 reference cases have two independent Chromium reads: 24 Pebble, 3 Great Shard, 3 Swift Shard, 3 Arc, 2 Comet and 2 Charged Comet projectile cases. All use zero enemy defenses/negation with no buffs; only Comet's primary charged projectile is counted, never additional AoE splash. Other catalysts, hybrid/holy/fire spells and all incantations are not certified.</p>
+<p class="note">62 exact zero-defense Wretch10 same-input public v1.17 scenes have two real Chromium reads, covering seven named sorceries (including charged Comet projectile); the independent model uses a separate published coefficient for each attack and a common pinned catalyst scaling formula, with no per-INT patches. Any other catalyst, upgrade, INT or target condition is explicitly labeled <strong>unverified at Tarnished.dev</strong>. A total of <strong>62</strong> same-input public v1.17 reference cases have two independent Chromium reads: 24 Pebble, 3 Great Shard, 3 Swift Shard, 3 Arc, 2 Comet and 2 Charged Comet projectile cases. All use zero enemy defenses/negation with no buffs; only Comet's primary charged projectile is counted, never additional AoE splash. Other catalysts, hybrid/holy/fire spells and all incantations are not certified.</p>
 </section>
 <nav class="related-tools" aria-label="Related tools"><a href="../damage-calculator/">Damage preview</a>
 <a href="../weapon-ar-calculator/">Weapon AR</a><a href="../build-planner/">Build Planner</a></nav>

@@ -26,7 +26,9 @@ export const V117_SIMPLE_SORCERIES=Object.freeze({
  'Great Glintstone Shard':Object.freeze({magic:211,fp:12,intRequirement:16}),
  'Swift Glintstone Shard':Object.freeze({magic:114,fp:5,intRequirement:12}),
  'Glintstone Arc':Object.freeze({magic:148,fp:9,intRequirement:13}),
- 'Comet':Object.freeze({magic:292,chargedMagic:365,fp:24,intRequirement:52})
+ 'Comet':Object.freeze({magic:292,chargedMagic:365,fp:24,intRequirement:52}),
+ 'Magic Glintblade':Object.freeze({magic:182,chargedMagic:230,fp:12,intRequirement:14}),
+ 'Night Comet':Object.freeze({magic:230,chargedMagic:276,fp:21,intRequirement:38})
 });
 export const V117_GREAT_SHARD_DIRECT=Object.freeze([
  Object.freeze({int:40,magic:437,fp:12,intRequirement:16}),
@@ -51,6 +53,18 @@ export const V117_OTHER_SIMPLE_SORCERY_DIRECT=Object.freeze({
  ]),
  'Comet:charged':Object.freeze([
   Object.freeze({int:60,magic:986}),Object.freeze({int:80,magic:1117})
+ ]),
+ 'Magic Glintblade':Object.freeze([
+  Object.freeze({int:60,magic:491}),Object.freeze({int:80,magic:557})
+ ]),
+ 'Magic Glintblade:charged':Object.freeze([
+  Object.freeze({int:60,magic:621}),Object.freeze({int:80,magic:704})
+ ]),
+ 'Night Comet':Object.freeze([
+  Object.freeze({int:60,magic:621}),Object.freeze({int:80,magic:704})
+ ]),
+ 'Night Comet:charged':Object.freeze([
+  Object.freeze({int:60,magic:745}),Object.freeze({int:80,magic:845})
  ])
 });
 
@@ -101,8 +115,8 @@ export function calculatePinnedV117PebbleMagic(root,{
  const spellParam=Object.hasOwn(V117_SIMPLE_SORCERIES,spell)?V117_SIMPLE_SORCERIES[spell]:null;
  if(!spellParam)fail('Spell is not a supported uncharged single-hit pure-magic coefficient.');
  if(typeof charged!=='boolean')fail('Charged flag must be an explicit boolean.');
- if(charged&&(spell!=='Comet'||!Number.isFinite(spellParam.chargedMagic)))
-  fail('Charged damage is only source-backed for Comet in this calculator.');
+ if(charged&&!Number.isFinite(spellParam.chargedMagic))
+  fail('Charged damage is not source-backed for this spell in this calculator.');
  if(intelligence<spellParam.intRequirement)return {status:'UNSUPPORTED_SPELL_REQUIREMENTS',damage:null,
   warning:spell+' requires INT '+spellParam.intRequirement+'. No damage certified with unmet spell requirements.'};
  const selected=root.weapons.filter(x=>x.name===staff&&x.sorceryTool===true);

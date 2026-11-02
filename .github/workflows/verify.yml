@@ -29,3 +29,5 @@ jobs:
           path: .audit/four-calculators-v117-numeric-matrix.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Independently calculate 8 fresh two-sorcery real-site rows
+        run: node scripts/check-v117-two-new-sorceries-independent.mjs
