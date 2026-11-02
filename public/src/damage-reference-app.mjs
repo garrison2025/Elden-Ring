@@ -52,7 +52,8 @@ for(const item of SPECIAL_TALISMAN_EFFECTS){
 const specialParams=()=>{
  const c=config(),attackKind=$('damage-special-kind').value;
  return{talismans:[...specialTalCheckboxes].filter(([,x])=>x.checked).map(([id])=>id),
-  chestArmor:$('damage-special-chest').value,attackKind,
+  chestArmor:$('damage-special-chest').value,
+  auraBuff:$('damage-special-aura').value,bodyBuff:$('damage-special-body').value,attackKind,
   pvp:$('damage-special-pvp').value==='pvp',
   twoHanded:$('damage-special-twohand').checked,
   pairedStance:$('damage-special-paired').checked,
@@ -75,6 +76,12 @@ function renderSpecial(base){
   if(preview.damagePerHit!==null){
    $('damage-special-hit').textContent=fmt(preview.damagePerHit);
    $('damage-special-dps').textContent=fmt(preview.estimatedDps);
+  }
+  if(effects.hasChannelSpecificBuff){
+   const cells=make('p',details);
+   cells.textContent='Channel-specific factors: '+
+    ['physical','magic','fire','lightning','holy']
+     .map(k=>k+' ×'+effects.channelMultipliers[k]).join(' · ');
   }
   status.dataset.state=preview.damagePerHit===null?'error':'ready';
   status.textContent=(effects.active.length?effects.active.length+' active':'No active bonus')+
@@ -176,6 +183,9 @@ function restoreFromUrl(){
    parts.every(x=>specialTalCheckboxes.has(x)))
    for(const id of parts)specialTalCheckboxes.get(id).checked=true;
  }
+ const aura=params.get('saura'),body=params.get('sbody');
+ if(['','vow-incantation','vow-skill'].includes(aura))$('damage-special-aura').value=aura;
+ if(['','flame-grant','exalted-flesh'].includes(body))$('damage-special-body').value=body;
  const chest=params.get('sarmor');
  if(chest===null||['','raptor','gravebird'].includes(chest))$('damage-special-chest').value=chest??'';
  const skind=params.get('sattack');
@@ -199,7 +209,7 @@ $('damage-reset-enemy').addEventListener('click',()=>{
 $('damage-calculate').addEventListener('click',render);
 specialGroup.addEventListener('change',render);
 for(const id of ['damage-special-kind','damage-special-pvp','damage-special-spell',
- 'damage-special-chest','damage-special-twohand','damage-special-paired',
+ 'damage-special-aura','damage-special-body','damage-special-chest','damage-special-twohand','damage-special-paired',
  'damage-special-fullhp','damage-special-charged'])
  $(id).addEventListener('change',render);
 for(const parent of [attackRow,tbody]){
@@ -227,6 +237,8 @@ $('damage-copy').addEventListener('click',async()=>{
   const sp=specialParams();
   if(sp.talismans.length)url.searchParams.set('special',sp.talismans.join(','));
   if(sp.chestArmor)url.searchParams.set('sarmor',sp.chestArmor);
+  if(sp.auraBuff)url.searchParams.set('saura',sp.auraBuff);
+  if(sp.bodyBuff)url.searchParams.set('sbody',sp.bodyBuff);
   if(sp.attackKind!=='normal')url.searchParams.set('sattack',sp.attackKind);
   if(sp.pvp)url.searchParams.set('spvp','pvp');
   if(sp.twoHanded)url.searchParams.set('stwo','1');

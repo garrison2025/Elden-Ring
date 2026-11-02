@@ -1341,6 +1341,19 @@ try{
   'The two Alexander shard variants cannot be combined');
  assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'—',
   'An invalid equipment combination cannot publish a numeric adjusted hit');
+ // Buffs are a separate Aura/Body system. Physical and Magic attack parts
+ // must not get an incorrect universal FGMS 20% bonus.
+ await navigate('/damage-calculator/?physical=250&magic=250&saura=vow-incantation&sbody=flame-grant');
+ await waitFor("document.querySelector('#damage-special-hit')?.textContent==='442.75'",
+  'Real browser: Golden Vow aura stacks with Physical/Fire body buff only for eligible channels');
+ assert.equal(await evaluate("document.querySelector('#damage-total').textContent"),'350',
+  'Buff preview must not mutate the base five-channel defense model');
+ assert.equal(await evaluate("document.querySelector('#damage-special-factor').textContent"),'×1.15');
+ assert.match(await evaluate("document.querySelector('#damage-special-breakdown').textContent"),
+  /physical ×1.38/,'Physical correctly gets 1.15×1.2');
+ assert.match(await evaluate("document.querySelector('#damage-special-breakdown').textContent"),
+  /magic ×1.15/,'Magic only gets Golden Vow, not the body buff');
+
 
  await evaluate("(()=>{const e=document.querySelector('#damage-neg-physical');e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-total')?.textContent==='336.198'",
