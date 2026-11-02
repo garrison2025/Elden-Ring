@@ -1720,6 +1720,41 @@ try{
   'Existing second source AR scene can be imported without a new data audit');
  console.log('[DAMAGE SOURCE QUICK START BROWSER SMOKE] PASS: observed AR, scoped move, unknown frames and cross-scene rejection.');
 
+ // Bounded, opt-in numeric experiment: use the four existing twice-observed
+ // source hits, not the current mutable manual character/enemy inputs.
+ const auditBefore=await evaluate("({hidden:document.getElementById('damage-rounding-results').hidden,weaponAR:document.getElementById('damage-attack-physical').value,mv:document.getElementById('damage-mv').value})");
+ assert.equal(auditBefore.hidden,true,'Audit never runs automatically on page open');
+ await evaluate("document.getElementById('damage-rounding-run').click()");
+ await waitFor("document.querySelectorAll('#damage-rounding-rows tr').length===4",
+  'All four stored actual site action observations are recalculated in browser');
+ const audit100=await evaluate("({count:document.querySelector('#damage-rounding-source-count').textContent,continuous:document.querySelector('#damage-rounding-continuous-count').textContent,staged:document.querySelector('#damage-rounding-staged-count').textContent,rows:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>[...x.children].map(y=>y.textContent)),note:document.querySelector('#damage-rounding-status').textContent,oldAR:document.querySelector('#damage-attack-physical').value,oldMV:document.querySelector('#damage-mv').value})");
+ assert.equal(audit100.count,'4');
+ assert.equal(audit100.continuous,'3/4');
+ assert.equal(audit100.staged,'4/4');
+ assert.deepEqual(audit100.rows.map(x=>x[4]),['294','298','389','526']);
+ assert.deepEqual(audit100.rows.map(x=>x[5]),['294','297','389','526']);
+ assert.deepEqual(audit100.rows.map(x=>x[6]),['294','298','389','526']);
+ assert.equal(audit100.oldAR,auditBefore.weaponAR);
+ assert.equal(audit100.oldMV,auditBefore.mv);
+ assert.match(audit100.note,/No new live observation occurred/);
+ await evaluate("(()=>{const s=document.getElementById('damage-rounding-display-defense');s.value='150';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#damage-rounding-results').hidden"),true,
+  'Switching reference UI readout must remove stale 100-interpretation numeric reports');
+ await evaluate("document.getElementById('damage-rounding-run').click()");
+ await waitFor("document.querySelectorAll('#damage-rounding-rows tr').length===4",
+  'Explicit 150 scenario regenerates all four local sensitivity rows');
+ const audit150=await evaluate("({staged:document.getElementById('damage-rounding-staged-count').textContent,actual:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[6].textContent),source:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[4].textContent),message:document.querySelector('#damage-rounding-status').textContent,withheld:document.querySelector('#damage-rounding-note').textContent})");
+ assert.equal(audit150.staged,'0/4');
+ assert.deepEqual(audit150.actual,['263','267','349','479']);
+ assert.deepEqual(audit150.source,['294','298','389','526']);
+ assert.match(audit150.message,/READOUT MAPPING UNRESOLVED/);
+ assert.match(audit150.withheld,/NOT a proven game-client algorithm failure/);
+ const audit375=await evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth})");
+ assert.ok(audit375.scroll<=audit375.width+5,
+  '375px four-move audit table scrolls horizontally within panel: '+JSON.stringify(audit375));
+ console.log('[DAMAGE FOUR ACTION ROUNDING AUDIT] 100 -> continuous 3/4, staged 4/4; reference UI 150 -> unresolved staged 0/4, no form mutation, 375px PASS.');
+
+
 
  // Integrated AR -> Damage -> AR context roundtrip on real Chromium.
  // URL metadata is USER-EDITABLE DISPLAY CONTEXT, never source certification.
