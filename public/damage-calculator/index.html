@@ -89,6 +89,22 @@
 <a href="#damage-first-proc-timeline" class="btn alt">Open status timeline</a>
 </div>
 <p id="damage-boss-bleed-message" class="note" role="status" aria-live="polite">Nothing applied. Choose an encounter to copy source-reported thresholds into the experimental timeline.</p>
+<section class="damage-boss-hit-quick" aria-labelledby="damage-boss-hit-title">
+<h4 id="damage-boss-hit-title">Quick estimate · hits until first Blood Loss</h4>
+<p class="note">Enter your weapon's <strong>effective Blood Loss buildup per actual landed hit</strong> (after any skill/affinity scaling), not an invented base weapon value. This independent first-proc estimate needs <strong>no animation frames</strong>. It assumes identical buildup on each landed hit, no decay, and the selected community NG solo Boss threshold. For multi-hit skills with different buildup per hit, use the detailed status estimator below instead.</p>
+<div class="damage-boss-hit-form">
+<label class="field" for="damage-boss-hit-buildup">Actual effective buildup per hit
+<input id="damage-boss-hit-buildup" type="number" min="0.001" max="10000" step="0.001" inputmode="decimal" placeholder="Enter a real value (e.g. 80)" autocomplete="off"></label>
+<button class="btn" id="damage-boss-hit-calculate" type="button">Estimate first Blood Loss hits</button>
+</div>
+<div class="damage-boss-hit-result" id="damage-boss-hit-result" hidden>
+<div class="eyebrow">Theoretical · no decay · first proc only</div>
+<p><strong id="damage-boss-hit-count" class="damage-boss-hit-count">—</strong> <span id="damage-boss-hit-context"></span></p>
+<p class="note" id="damage-boss-hit-limits"></p>
+<button id="damage-boss-hit-send" type="button" class="btn alt" disabled>Replace detailed first-status estimator inputs</button>
+</div>
+<p id="damage-boss-hit-feedback" class="note" role="status" aria-live="polite" data-state="unverified">Select a source Boss above and enter actual per-hit buildup. No calculation has been made.</p>
+</section>
 <p class="note">Boss tables: <a href="https://eldenring.wiki.gg/wiki/Godrick_the_Grafted" target="_blank" rel="noopener noreferrer">Godrick the Grafted</a> · <a href="https://eldenring.wiki.gg/wiki/Malenia" target="_blank" rel="noopener noreferrer">Malenia, Blade of Miquella</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction</a>.</p>
 </div>
 </section>

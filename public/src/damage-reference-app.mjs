@@ -10,6 +10,7 @@ import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
  from './damage-sourced-status-presets.mjs';
 import {BOSS_BLEED_REFERENCES,resolveBossBleedReference}
  from './damage-boss-bleed-references.mjs';
+import {estimateBossFirstBloodHits} from './damage-boss-first-hit-quick.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
 const $=id=>document.getElementById(id);
@@ -666,6 +667,7 @@ const renderBossSelectionPreview=()=>{
  }
 };
 bossReferenceSelect.addEventListener('change',()=>{
+ resetBossHitQuick('Boss changed. Enter or confirm effective buildup, then recalculate the first Blood Loss hit estimate.');
  forgetBossAttribution('Boss selection changed. No new status values applied. Any previously copied thresholds remain as manual inputs until you click Apply.');
  renderBossSelectionPreview();
 });
@@ -677,6 +679,83 @@ for(const inputId of ['damage-timeline-type','damage-timeline-threshold',
  });
 }
 renderBossSelectionPreview();
+
+// Read-only first-proc preview: no animation frames, hypothetical post-proc
+// buffs or named Boss defenses are inferred. The per-hit buildup comes from
+// the player and is never automatically borrowed from weapon base AR.
+let currentBossHitQuick=null;
+let currentBossHitInput=null;
+const bossHitOutput=$('damage-boss-hit-result');
+const bossHitFeedback=$('damage-boss-hit-feedback');
+function resetBossHitQuick(message='Inputs changed. Run the no-decay estimate again.'){
+ currentBossHitQuick=null;
+ currentBossHitInput=null;
+ bossHitOutput.hidden=true;
+ $('damage-boss-hit-count').textContent='—';
+ $('damage-boss-hit-context').textContent='';
+ $('damage-boss-hit-limits').textContent='';
+ $('damage-boss-hit-send').disabled=true;
+ bossHitFeedback.dataset.state='unverified';
+ bossHitFeedback.textContent=message;
+}
+$('damage-boss-hit-buildup').addEventListener('input',()=>resetBossHitQuick());
+$('damage-boss-hit-buildup').addEventListener('change',()=>resetBossHitQuick());
+$('damage-boss-hit-calculate').addEventListener('click',()=>{
+ resetBossHitQuick();
+ try{
+  const result=estimateBossFirstBloodHits({
+   bossId:bossReferenceSelect.value,
+   effectiveBuildup:$('damage-boss-hit-buildup').value.trim()
+  });
+  currentBossHitQuick=result;
+  currentBossHitInput=$('damage-boss-hit-buildup').value.trim();
+  const within=result.firstProcWithin100Hits!==null;
+  $('damage-boss-hit-count').textContent=within?
+   String(result.firstProcWithin100Hits):'Over 100';
+  $('damage-boss-hit-context').textContent=within?
+   'landed hits to cross the first threshold in this no-decay model':
+   'landed hits; no first proc during the 100-hit simulation';
+  $('damage-boss-hit-limits').textContent=
+   result.bossName+' · '+result.phase+' · NG solo community threshold '+result.threshold+
+   ' · entered effective buildup '+result.effectiveBuildup+' per landed hit.'+
+   ' Theoretical no-decay minimum: '+result.theoreticalNoDecayHits+
+   ' hits. Real combat can take more hits from status decay; multi-hit skills'+
+   ' require actual per-hit buildup values. Not in-game verified.';
+  bossHitOutput.hidden=false;
+  $('damage-boss-hit-send').disabled=false;
+  bossHitFeedback.dataset.state='ready';
+  bossHitFeedback.textContent='Calculated from an existing attributed community Boss threshold and YOUR'+
+   ' effective per-hit buildup; no animation frames, status procs after the'+
+   ' first, damage burst or enemy damage defenses were inferred.';
+ }catch(error){
+  bossHitFeedback.dataset.state='error';
+  bossHitFeedback.textContent='First Blood Loss estimate not available: '+
+   String(error.message).slice(0,240);
+ }
+});
+$('damage-boss-hit-send').addEventListener('click',()=>{
+ if(!currentBossHitQuick||currentBossHitQuick.bossId!==bossReferenceSelect.value||
+  $('damage-boss-hit-buildup').value.trim()!==currentBossHitInput){
+  resetBossHitQuick('The Boss or effective buildup changed; recalculate before sending.');
+  return;
+ }
+ const q=currentBossHitQuick;
+ // Only the separately labelled simple FIRST-proc estimator is updated.
+ // Keep multi-hit timeline, enemy defense/negation, AR and frames unchanged.
+ $('damage-status-type').value='blood';
+ $('damage-status-per-hit').value=String(q.effectiveBuildup);
+ $('damage-status-threshold').value=String(q.threshold);
+ $('damage-status-starting').value='0';
+ $('damage-status-max-hits').value='100';
+ $('damage-status-sequence').value='';
+ $('damage-status-immune').checked=false;
+ renderFirstStatus();
+ $('damage-status-buildup').scrollIntoView({behavior:'auto',block:'start'});
+ bossHitFeedback.dataset.state='ready';
+ bossHitFeedback.textContent='Sent this Boss threshold and your effective buildup to the'+
+  ' detailed first-status estimator (100-hit horizon; no decay).'+
+  ' The separate multi-hit damage timeline, AR, enemy defenses and frames remain unchanged.';
+});
 $('damage-boss-bleed-apply').addEventListener('click',()=>{
  const msg=$('damage-boss-bleed-message');
  try{
