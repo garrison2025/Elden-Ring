@@ -7,8 +7,8 @@
 export const SEO_PAGE_INTENT=Object.freeze({
  '':Object.freeze({name:'Elden Ring Calculators – Build, Rune & Equip Load Tools',kind:'homepage',
   description:'Free Elden Ring calculators for character builds, rune and level costs, starting classes and equip-load tiers. Browser-only tools with clear source limitations.'}),
- 'build-planner':Object.freeze({name:'Elden Ring Build Planner & Stats Calculator',kind:'tool',
-  description:'Allocate eight Elden Ring stats, compare class starting points, budget levels and share a build. Equipment reference limitations are disclosed.'}),
+ 'build-planner':Object.freeze({name:'Elden Ring Build Calculator & Character Planner',kind:'tool',
+  description:'Free Elden Ring build calculator for all eight attributes, character level, rune budget and build comparisons. Try real class-based sample stats for levels 50 and 150.'}),
  'class-optimizer':Object.freeze({name:'Elden Ring Starting Class Optimizer',kind:'tool',
   description:'Compare Elden Ring starting classes by the minimum levels needed for your chosen eight-attribute target, with optional extra-content origins.'}),
  'level-rune-calculator':Object.freeze({name:'Elden Ring Level Calculator – Runes Per Level',kind:'tool',
