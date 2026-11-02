@@ -64,3 +64,17 @@
 .damage-boss-hit-result .btn{white-space:normal;line-height:1.45}
 #damage-boss-hit-feedback[data-state=error]{color:#ffb1a1}
 @media(max-width:680px){.damage-boss-hit-form{grid-template-columns:minmax(0,1fr)}.damage-boss-hit-form .btn,.damage-boss-hit-result .btn{width:100%}}
+
+/* Opt-in, individually sourced innate blood reference; never auto-fill hit data. */
+.damage-weapon-blood-source{margin:.95rem 0;padding:1rem;border:1px solid #526170;border-radius:12px;background:#17222c}
+.damage-weapon-blood-source h5{margin:0 0 .5rem;color:#d9c08c;font-size:1rem;line-height:1.35}
+.damage-weapon-blood-source>.note{line-height:1.6}
+.damage-weapon-blood-preview{margin:.8rem 0;padding:.85rem;border:1px solid #5c5747;background:#202927;border-radius:10px}
+.damage-weapon-blood-preview[hidden]{display:none}
+.damage-weapon-blood-preview p{line-height:1.55;margin:.45rem 0}
+#damage-weapon-blood-source-value{color:#ecc78e;font-variant-numeric:tabular-nums;font-size:1.3rem}
+.damage-weapon-blood-preview a{color:#e4c182;overflow-wrap:anywhere}
+.damage-weapon-blood-confirm{display:flex;align-items:start;gap:.65rem;line-height:1.6;font-size:.89rem;margin:.9rem 0;cursor:pointer}
+.damage-weapon-blood-confirm input{margin-top:.25rem;flex:0 0 auto;width:18px;height:18px;accent-color:#c6a36b}
+.damage-weapon-blood-source .btn{white-space:normal;max-width:100%;line-height:1.45}
+@media(max-width:520px){.damage-weapon-blood-source{padding:.75rem}.damage-weapon-blood-source .btn{width:100%}}
