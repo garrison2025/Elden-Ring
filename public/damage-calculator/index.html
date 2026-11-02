@@ -84,6 +84,14 @@
 <p class="note">The reference also lists poise 5. Results for another weapon, enhancement, character, buff, enemy or moveset are <strong>not observed</strong> in this reference panel; the manual calculator above remains separately labelled as an estimate.</p>
 <a href="../spell-calculator/">View the three independently observed spell reference scenarios ↗</a>
 </section>
+<section class="panel" id="damage-v117-real-four-moves">
+<h2>Four actual v1.17 weapon actions · independently reconstructed</h2>
+<p class="note">Real twice-read v1.17 source: Wretch STR 15 / DEX 20, Standard Uchigatana +25, one handed, Default target, no buffs, NG. Unlike source-only DPS above, these four <strong>single hit</strong> values are independently recomputed using public Katana motion values and explicit integer attack-stage rounding.</p>
+<div class="table-wrap"><table class="datatable"><thead><tr><th>Real selected action</th><th>Motion %</th><th>Site hit</th><th>Independent hit</th><th>Verdict</th></tr></thead>
+<tbody id="damage-v117-four-move-real-rows"></tbody></table></div>
+<p id="damage-v117-four-move-status" class="note" role="status" aria-live="polite">Verifying exact public v1.17 move inputs…</p>
+<p class="note">The site's displayed Physical Defense field was separately changed from 100 to 150 in two browser sessions, but the four displayed hit values did not change. This behavior is recorded rather than being passed as a correct target-defense model. Site DPS Single / Paired values 464 / 547 still lack independently matched source animation timing and are not certified.</p>
+</section>
 <section class="panel" id="damage-frame-sequence" aria-labelledby="damage-frame-heading">
 <h2 id="damage-frame-heading">Independent animation-frame damage &amp; sequence DPS</h2>
 <p class="note">Give every attack its actual motion value, hit count, and total animation/recovery frame count. The engine computes each hit after your entered enemy defense/negation, sums the move sequence, then divides by elapsed frames. <strong>Unknown frames cannot be guessed from AR.</strong> Inputs above supply the five AR components, enemy and damage multiplier.</p>

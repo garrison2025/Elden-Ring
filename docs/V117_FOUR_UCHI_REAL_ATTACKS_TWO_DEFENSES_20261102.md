@@ -1,0 +1,18 @@
+# Four REAL reference moves v1.17 double-browser numeric comparison (2026-11-02)
+
+Source: [Actual two independent Chromium actions](https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818) and [earlier single R1 study](https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251).
+
+Input: Tarnished.dev v1.17 **public UI**; Wretch all base attributes 10 except STR 15, DEX 20; Standard Uchigatana +25; NG Default enemy; one handed; no active buffs; four **actually selected** input moves; AR 376.
+
+| Selected source move | Independently documented Katana MV% | Real source hit | Independent hit after intermediate round | Direct source match |
+|---|---:|---:|---:|---|
+| 1-Handed R1 1 | 100 | 294 | 294 | MATCH |
+| 1-Handed R1 2 | 101 | 298 | 298 | MATCH |
+| 1-Handed R2 1 | 125 | 389 | 389 | MATCH |
+| 1-Handed Charged R2 1 | 160 | 526 | 526 | MATCH |
+
+Independent MV table: https://github.com/dimitrijejankov/er-stats/blob/main/MotionValues.md (the independent table says App 1.16.1; live v1.17 source output is separately double observed). The four exact source outputs are **independent numerical calculations**, not a stored value used as a lookup function. In the 101% case, independent unrounded attack is 379.76 and final unrounded-stage result rounds to 297; preliminary rounding to 380 then applying the defense ratio yields actual displayed 298. This is a successful finite-scene reconstruction, **not** a general proof of the source's private rounding implementation.
+
+**Important source issue:** changing public **Physical Defense** field from 100 to 150 with real keyboard input did not change ANY of the four site displayed hits (the same was repeated in BOTH Chrome sessions). This does **not** establish correct nondefault-defense behavior, and our calculator cannot honestly mark it passing. It may indicate unresolved site input/reactivity or different underlying target defense semantics.
+
+Reference also outputs DPS Single 464 and DPS Paired 547, which were **not** reconstructed because exact animation and attack-cycle frames used for those site numbers remain unobserved. The site calls its Damage Calculator work in progress. No unsupported universal DPS certification.
