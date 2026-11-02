@@ -25,7 +25,7 @@ export function getRespecExamples(){
   if(!cls)throw Error('Missing reviewed base-game origin '+x.origin);
   const outcome=compareRespec(cls,x.before,x.after);
   if(buildLevel(cls,x.before)!==(x.id==='wretch-switch'?11:50)||
-     (x.id==='samurai-over'?!outcome.withinBudget:!outcome.valid))
+     (x.id==='samurai-over'?outcome.withinBudget:!outcome.valid))
    throw Error('Respec worked example no longer matches base source math: '+x.id);
   return Object.freeze({...x,before:Object.freeze([...x.before]),after:Object.freeze([...x.after]),
    currentLevel:outcome.currentLevel,plannedLevel:outcome.plannedLevel,
