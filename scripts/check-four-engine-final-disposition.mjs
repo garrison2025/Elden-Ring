@@ -57,7 +57,7 @@ for(const x of cases){
 const second=load('./v117-great-shard-double-browser-evidence.json');
 assert.equal(second.independentBrowserPasses,2);
 assert.equal(second.sourceRun,41371710168);
-assert.equal(final.modules.spell.actualSpellKindsCovered,2);
+assert.equal(final.modules.spell.actualSpellKindsCovered,5);
 for(const row of second.rows){
  assert.equal(row.sitePass1,row.sitePass2,'Different sorcery two browser reads differ');
  assert.equal(V117_GREAT_SHARD_DIRECT.find(x=>x.int===row.int)?.magic,row.sitePass1);
