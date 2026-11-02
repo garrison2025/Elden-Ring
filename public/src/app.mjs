@@ -8,6 +8,7 @@ import {makeBuildToReferenceArUrl} from './build-to-reference-ar.mjs';
 import {makeEquipCandidatesUrl} from './equipment-loadout.mjs';
 import {planShortlistWielding} from './build-shortlist-feasibility.mjs';
 import {compareBuildSnapshots,normalizeBuildComparisonSnapshot} from './build-compare.mjs';
+import {getBuildExampleById} from './build-seo-examples.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 const $=s=>document.querySelector(s);const page=document.body.dataset.page;const fmt=commas;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -416,6 +417,39 @@ function initBuild(){
     refreshWeaponChoices();render();
   });
   grid.addEventListener('input',render);
+  // The three crawlable examples load the same validated public class/stat
+  // vectors as the static HTML. No navigation/query-parameter URL, fabricated
+  // status/AR value, automatic save or extra-content unlock is involved.
+  const sampleBox=$('#build-quick-examples');
+  if(sampleBox)sampleBox.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-build-example]');
+    if(!button||!sampleBox.contains(button))return;
+    const sample=getBuildExampleById(button.dataset.buildExample);
+    if(!sample)return;
+    try{
+      const cls=CLASSES.find(c=>c.name===sample.origin&&!c.dlc);
+      if(!cls)throw Error('This original starting class is not available.');
+      const safe=validateStats([...sample.stats],cls);
+      if(buildLevel(cls,safe)!==sample.level)throw Error('Example level check failed.');
+      current=cls;
+      classOptions(sel,extra.checked);
+      sel.value=cls.name;
+      statInputs(grid,safe);
+      // Clear the optional selected weapon so the sample does not imply that
+      // any specific equipment/AR is equipped or weapon requirements are met.
+      selectedWeaponId=null;requestedWeapon=null;
+      search.value='';
+      refreshWeaponChoices();
+      render();
+      $('#build-example-feedback').textContent='Loaded '+sample.origin+
+       ' level '+sample.level+' as editable attributes. Optional selected weapon cleared.'+
+       ' This is an illustrative stat allocation, not a combat build recommendation.'+
+       ' Locally saved builds and pinned A/B comparisons are unchanged.';
+      $('#build-level').scrollIntoView({behavior:'auto',block:'nearest'});
+    }catch(error){
+      $('#build-example-feedback').textContent='Example could not be loaded: '+error.message;
+    }
+  });
   $('#reset-build').addEventListener('click',()=>{statInputs(grid,current.stats);render()});
   search.addEventListener('input',()=>{refreshWeaponChoices();render()});
   weaponSelect.addEventListener('change',()=>{selectedWeaponId=weaponSelect.value||null;requestedWeapon=null;sharedProblem=null;render()});
