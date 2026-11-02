@@ -137,7 +137,16 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/'];
+ const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/','/soft-caps/'];
+ const softCaps=await read('soft-caps/index.html');
+ assert(!softCaps.includes('OFFICIAL_SOFT_CAP_REFERENCE_TABLE')&&
+  softCaps.includes('id="soft-cap-table"')&&
+  (softCaps.match(/<tr><th scope="row">/g)||[]).length===12&&
+  softCaps.includes('id="soft-cap-next"')&&
+  softCaps.includes('Bandai Namco')&&
+  softCaps.includes('not independent Regulation 1.17.3 validation'),
+  'Published soft cap guide must contain exactly twelve attributed source breakpoints and clear current patch limitations');
+
  const respec=await read('respec-planner/index.html');
  assert(!respec.includes('VERIFIED_RESPEC_EXAMPLES')&&
   respec.includes('id="respec-examples"')&&respec.includes('id="respec-guide"')&&
@@ -148,8 +157,8 @@ const main=async()=>{
   'Respec publication requires original source-computed examples and safe DLC opt-in');
 
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
-  'Unexpected indexed routes: seven reviewed wave-three pages are approved');
- assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-eight-routes':
+  'Unexpected indexed routes: nine individually approved published pages are required');
+ assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-nine-routes':
   research?'research-noindex':'explicit-review-fixture'),'Build release mode is not grounded');
  const headers=await read('_headers');
  const seoWithheld=[

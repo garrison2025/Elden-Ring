@@ -1939,7 +1939,7 @@ try{
  // Core reviewed tools remain the first four actionable homepage cards,
  // with non-indexed research available but explicitly distinguished.
  await navigate('/');
- assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),5);
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),6);
  assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),6);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
  assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
@@ -1954,7 +1954,7 @@ try{
  assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
  await navigate('/class-optimizer/');
  assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Build Lab');
- console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: five approved indexable calculators and six clearly labelled research previews, readable H1 and trust title, 375px no overflow.');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: six reviewed cards including a publisher-sourced soft cap guide, six separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 
  // Published Respec task differs from build planning: keep exact current
@@ -1993,6 +1993,33 @@ try{
  assert.equal(respecMobile.examples,3);
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[SEO RESPEC BROWSER SMOKE] PASS three original stat change examples, same-level correctness, extra-content opt-in and 375px responsive layout.');
+
+
+ // A distinct soft-cap guide maps the original soft-caps keyword intent to
+ // sourced, visible HTML, not speculative output or eleven duplicate pages.
+ await navigate('/soft-caps/');
+ await waitFor("document.querySelectorAll('#soft-cap-table tbody tr').length===12",
+  'All publisher-derived stat/effect references are crawlable static HTML');
+ assert.equal(await evaluate("document.querySelectorAll('#soft-cap-table tbody tr').length"),12);
+ assert.equal(await evaluate("document.querySelectorAll('#soft-cap-table tbody tr')[0].textContent.includes('40 / 60')"),true);
+ assert.equal(await evaluate("document.getElementById('soft-cap-current').value"),'30');
+ assert.match(await evaluate("document.getElementById('soft-cap-result').textContent"),/10 points until 40/);
+ await evaluate("(()=>{document.getElementById('soft-cap-current').value='61';document.getElementById('soft-cap-calculate').click()})()");
+ assert.match(await evaluate("document.getElementById('soft-cap-result').textContent"),/all listed reference breakpoints reached/);
+ await evaluate("(()=>{document.getElementById('soft-cap-effect').value='endurance-load';document.getElementById('soft-cap-current').value='45';document.getElementById('soft-cap-calculate').click()})()");
+ assert.match(await evaluate("document.getElementById('soft-cap-result').textContent"),/15 points until 60/);
+ await evaluate("(()=>{document.getElementById('soft-cap-effect').value='arcane-spell';document.getElementById('soft-cap-current').value='30';document.getElementById('soft-cap-calculate').click()})()");
+ assert.match(await evaluate("document.getElementById('soft-cap-result').textContent"),/15 points until 45/);
+ await evaluate("(()=>{document.getElementById('soft-cap-current').value='100';document.getElementById('soft-cap-calculate').click()})()");
+ assert.match(await evaluate("document.getElementById('soft-cap-result').textContent"),/between 1 and 99/);
+ assert.equal(await evaluate("location.search"),'','Soft cap calculator cannot generate indexable query variants');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const softMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,rows:document.querySelectorAll('#soft-cap-table tbody tr').length,tableScroll:document.querySelector('.soft-caps-table-scroll').scrollWidth>document.querySelector('.soft-caps-table-scroll').clientWidth})");
+ assert.ok(softMobile.scroll<=softMobile.width+5,'Soft cap page must not overflow at 375px: '+JSON.stringify(softMobile));
+ assert.equal(softMobile.rows,12);
+ assert.equal(softMobile.tableScroll,true);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[SEO SOFT CAPS BROWSER SMOKE] PASS: twelve distinct publisher-attributed effects, conditional breakpoint math, fail-closed invalid input and 375px table containment.');
 
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');

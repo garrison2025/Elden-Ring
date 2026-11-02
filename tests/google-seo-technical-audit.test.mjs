@@ -18,14 +18,14 @@ async function fixture(approved){
  assert.equal(result.status,0,result.stdout+'\n'+result.stderr);
  return dir;
 }
-test('production audit validates eight distinct titles, actual canonicals and homepage section hierarchy',async()=>{
+test('production audit validates nine distinct titles, actual canonicals and homepage section hierarchy',async()=>{
  const root=await fixture(true);
  try{
   const r=await auditSearchBuild(join(root,'dist'));
-  assert.equal(r.releaseMode,'reviewed-eight-routes');
-  assert.equal(r.reviewedPages.length,8);
-  assert.equal(new Set(r.reviewedPages.map(x=>x.title)).size,8);
-  assert.deepEqual(r.sections,{reviewedCards:5,researchCards:6});
+  assert.equal(r.releaseMode,'reviewed-nine-routes');
+  assert.equal(r.reviewedPages.length,9);
+  assert.equal(new Set(r.reviewedPages.map(x=>x.title)).size,9);
+  assert.deepEqual(r.sections,{reviewedCards:6,researchCards:6});
   assert.ok(r.internalLinks>70);
   assert.ok(r.verifiedFragments>=3);
   assert.equal(r.missing.length,0);
@@ -54,8 +54,8 @@ test('research and Cloudflare preview builds have no leaked public canonical or 
  try{
   const r=await auditSearchBuild(join(root,'dist'));
   assert.equal(r.releaseMode,'preview-noindex');
-  assert.equal(r.reviewedPages.length,8);
+  assert.equal(r.reviewedPages.length,9);
   assert.ok(r.reviewedPages.every(x=>x.robots.startsWith('noindex')));
-  assert.deepEqual(r.sections,{reviewedCards:5,researchCards:6});
+  assert.deepEqual(r.sections,{reviewedCards:6,researchCards:6});
  }finally{await rm(root,{force:true,recursive:true})}
 });

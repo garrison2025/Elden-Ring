@@ -484,3 +484,21 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 #respec-example-feedback{border-left:3px solid #b89a63;padding:.5rem .75rem;background:#243139}
 @media(max-width:1100px){.respec-seo-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.respec-seo-example{padding:.7rem}.respec-seo-grid{gap:.55rem}}
+
+/* Source-attributed soft caps knowledge base with strict, accessible point-gap UI. */
+.soft-caps-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border-radius:12px}
+.soft-caps-table-scroll:focus-visible{outline:2px solid #e6c285;outline-offset:3px}
+.soft-caps-table .datatable{width:100%;min-width:770px}
+.soft-caps-table td,.soft-caps-table th{vertical-align:top;line-height:1.48}
+.soft-caps-table td:nth-child(3){white-space:nowrap;color:#efd29e;font-variant-numeric:tabular-nums}
+.soft-caps-table td:last-child{min-width:270px;font-size:.86rem}
+.soft-caps-interactive .soft-caps-form{display:flex;align-items:end;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
+.soft-caps-interactive .soft-caps-form .field{min-width:170px;flex:1}
+.soft-caps-interactive .soft-caps-form button{min-height:44px}
+.soft-caps-interactive .results{margin:.5rem 0 1rem}
+.soft-caps-interactive .results h3{margin:.2rem 0 .5rem;color:#ecd097;font-size:1.1rem}
+.soft-caps-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.soft-caps-notes article{border:1px solid #425960;border-radius:10px;background:#1b272e;padding:.9rem}
+.soft-caps-notes h3{margin:0 0 .55rem;color:#efd19b;font-size:1rem}
+.soft-caps-notes p{margin:0;line-height:1.7}
+@media(max-width:760px){.soft-caps-notes{grid-template-columns:1fr}.soft-caps-interactive .soft-caps-form{flex-direction:column;align-items:stretch}.soft-caps-interactive .soft-caps-form .field{width:100%;min-width:0;flex:auto}.soft-caps-table td:last-child{min-width:220px}}

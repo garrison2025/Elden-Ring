@@ -17,6 +17,8 @@ export const SEO_PAGE_INTENT=Object.freeze({
   description:'Calculate light, medium and heavy roll tiers using your equipped weight and in-game max load. View strict 30% and 70% limits and a safe-weight example table.'}),
  'about':Object.freeze({name:'About Elden Ring Build Lab',kind:'editorial',
   description:'How the independent Build Lab calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
+ 'soft-caps':Object.freeze({name:'Elden Ring Soft Caps – Every Stat and Effect',kind:'editorial',
+  description:'Elden Ring soft caps for all eight attributes. Compare HP, FP, stamina, equip load, weapon and spell scaling separately, with official 2023 source limitations.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
   description:'Reallocate eight character stats without gaining levels. Check before and after point budgets, starting class limits, and three reproducible respec examples.'}),
  'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',

@@ -43,7 +43,7 @@ test('respec on-page content is static, three full eight-stat cases, meaningful 
  assert.ok(page.includes('id="respec-allow-extra"'));
  assert.ok(!page.includes('id="respec-allow-extra" checked'));
  assert.equal(SEO_PAGE_INTENT['respec-planner'].kind,'tool');
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,8);
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,9);
  assert.ok(build.includes('injectRespecSeoContent(await readFile(respecFile'));
  assert.throws(()=>injectRespecSeoContent(page.replace(RESPEC_CONTENT_MARKER,'')));
  assert.throws(()=>injectRespecSeoContent(page+RESPEC_CONTENT_MARKER));
