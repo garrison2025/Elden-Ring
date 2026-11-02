@@ -164,6 +164,32 @@ async function selectWeapon(name){
 try{
  await connect();
  await send('Page.enable');await send('Runtime.enable');
+ // New scoped Stat Calculator is tested as an actual browser workflow:
+ // cite the v1.17 Wretch site values, reject unsupported below-10 values.
+ await navigate('/stat-calculator/');
+ await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
+  'Source-captured VIG 40 base HP on separate Stat Calculator');
+ assert.equal(await evaluate("document.getElementById('change-hp').textContent"),'+1036',
+  'Wretch 10 to 40 HP exact difference');
+ assert.match(await evaluate("document.getElementById('stat-confidence').textContent"),
+  /Direct Wretch single-axis snapshots/);
+ await evaluate("(()=>{const a=document.querySelector('#stat-after input[data-index=\"0\"]');a.value='60';a.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await waitFor("document.getElementById('after-hp')?.textContent==='1900'",
+  'Exact captured 60 Vigor HP (not fitted from soft caps)');
+ await evaluate("(()=>{const a=document.querySelector('#stat-after input[data-index=\"1\"]');a.value='50';a.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await waitFor("document.getElementById('stat-confidence')?.textContent.includes('not independently verified')",
+  'Mixed stat build is never misclassified as directly measured');
+ await evaluate("(()=>{const a=document.querySelector('#stat-after input[data-index=\"0\"]');a.value='9';a.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.match(await evaluate("document.getElementById('stat-feedback').textContent"),/10–99/,
+  'Refuse unsupported below-10 source range without guessing');
+ assert.equal(await evaluate("document.getElementById('after-hp').textContent"),'—');
+ assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow',
+  'Preview stat page cannot silently index before source and legal review');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth+2"),true,
+  'Stat Calculator must not cause horizontal overflow at 375px');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[REAL V117 STAT PAGE] HP 40/60, mixed-scope, unsupported 9, noindex and mobile viewport PASS.');
  await navigate('/build-planner/');
  // Newly verified base-vitals readouts: same input as REAL Tarnished v1.17
  // four-scenario browser record; no gear, buffs or rune effects applied.
