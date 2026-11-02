@@ -329,27 +329,33 @@
         "accepted": [
           "10 original starting classes / 360 naked-vitals baseline scenes",
           "14 isolated talisman scenes and five explicit combined talisman scenes",
-          "One actual Wretch10 simultaneously selected Godrick's Great Rune + Intelligence-knot Crystal Tear, final attributes 15/15/15/15/15/25/15/15 in two browsers"
+          "Four independent live reference Rune/Physick switch-state scenarios (OFF/OFF; OFF/ON; ON/OFF; ON/ON), twice observed with eight attributes + HP/FP/Stamina/Equip Load/Physical Defense/Magic Defense, run 41376804251"
         ],
         "referenceToggles": {
           "greatRune": false,
           "physick": false
         },
         "notAccepted": [
-          "Actual activated Great Rune/Physick effects, durations and Rune Arc semantics: reference checkboxes remained OFF despite attribute changes",
+          "Rune Arc lifetime/duration, other Runes and Tears, arbitrary buff/gear stacking; four reference-site selected activation combinations are now verified",
           "Arbitrary multi-item stacks including conditional armor, buffs and equipment interaction order",
           "General derived HP, FP, defenses, negation, weapon AR and damage for those arbitrary combinations"
         ],
         "blockers": [
           "Versioned active-effect and stacking-order rules validated in real client or independently auditable same-input display",
-          "Cross-category numerical benchmarks including activation, equipment and dependent outputs, not merely selected-item eight-stat changes"
+          "Cross-category numerical benchmarks including untested activation contexts, equipment and dependent outputs, not merely selected-item eight-stat changes"
         ],
         "evidence": [
           "docs/V117_RUNE_PHYSICK_SELECTED_COMBO_20261102.md",
           "tests/v117-rune-physick-selected-combo.test.mjs",
-          "tests/v117-independent-build-composition.test.mjs"
+          "tests/v117-independent-build-composition.test.mjs",
+          "public/src/v117-build-activation-reference.mjs",
+          "tests/v117-four-unresolved-real-evidence.test.mjs"
         ],
-        "release": "EXACT_SCENES_ONLY__ACTIVATION_UNCERTIFIED"
+        "release": "EXACT_SCENES_ONLY__ACTIVATION_UNCERTIFIED",
+        "actualSwitchReferenceRun": 41376804251,
+        "actualSwitchReferencePasses": 2,
+        "verifiedSwitchStateCount": 4,
+        "historicalSelectedOnlyReferenceStatus": "SUPERSEDED_CONTRADICTED_BY_OFF_OFF_ACTIVATION_PROOF"
       }
     },
     "unobservableData": {
@@ -366,8 +372,9 @@
         "reason": "Public v1.17 Spell UI assumes zero enemy defences and resistances"
       },
       "buildRunePhysickActivation": {
-        "status": "OFF_CHECKBOX_IN_REAL_UI",
-        "reason": "Displayed bonuses with unchecked activation toggles cannot establish active effects"
+        "status": "FOUR_TRUE_SWITCH_STATES_OBSERVED_TWICE",
+        "reason": "Two fresh Chromium passes explicitly clicked BOTH Rune and Physick controls, four true 8-stat/vital scenes. Older OFF/OFF selected-only bonuses are inconsistent and excluded from numerical acceptance.",
+        "sourceRun": 41376804251
       }
     },
     "currentGameProof": {

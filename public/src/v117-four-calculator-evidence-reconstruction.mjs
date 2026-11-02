@@ -11,6 +11,7 @@ import {V117_ARMOR_POISE_REFERENCE,V117_UCHIGATANA_DAMAGE_ROWS,
 import {V117_EXACT_TALISMAN_COMBOS} from './v117-talisman-combos-direct.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
 import {exactV117RunePhysickSelectedAttributes} from './v117-rune-physick-selected-combo.mjs';
+import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {emptyBuildLoadout} from './build-loadout.mjs';
 const fail=s=>{throw Error('v1.17 evidence reconstruction: '+s)};
 const asPiece=(name,slot)=>{
@@ -89,14 +90,17 @@ export function reconstructV117RunePhysickSelection(){
  const loadout=emptyBuildLoadout();
  loadout.greatRune="Godrick's Great Rune";
  loadout.crystalTears[0]='Intelligence-knot Crystal Tear';
- const r=exactV117RunePhysickSelectedAttributes(Array(8).fill(10),loadout);
- if(r.status!=='EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH'||
-    r.final.join(',')!=='15,15,15,15,15,25,15,15'||
-    r.reference.activationControls.rune!==false||
-    r.reference.activationControls.physick!==false)
-  fail('Limited site UI selected Rune/Physick changed');
- return {status:'SELECTED_ONLY_V117_ATTRIBUTES_MATCH',statsMatched:8,
-  runeActuallyActivated:false,physickActuallyActivated:false,
+ const legacy=exactV117RunePhysickSelectedAttributes(Array(8).fill(10),loadout);
+ if(legacy.status!=='SUPERSEDED_BY_ACTUAL_SWITCH_STATE_PROOF'||legacy.final!==null)
+  fail('Older contradictory selected-only scene not quarantined');
+ const states=[false,true].flatMap(runeActive=>[false,true].map(physickActive=>
+  exactV117ActivationState(Array(8).fill(10),loadout,{runeActive,physickActive})));
+ if(states.length!==4||states.some(x=>x.status!=='EXACT_V117_ACTIVATION_STATE_MATCH'))
+  fail('Four actual switch states missing from source');
+ return {status:'FOUR_ACTUAL_SWITCH_STATES_MATCH_V117',statsMatched:32,
+  runeActuallyActivated:true,physickActuallyActivated:true,
+  fourObservedStateCount:states.length,
+  exactSourceSiteActivationProof:true,
   fullBuildEffectsVerified:false};
 }
 export function inspectV117DamageReferenceRows(){

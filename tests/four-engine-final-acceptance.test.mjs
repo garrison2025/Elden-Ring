@@ -21,7 +21,8 @@ test('final report has 4 individual concrete evidence gates and explicitly disal
  assert.equal(x.modules.spell.actualSpellKindsCovered,7);
  assert.equal(x.modules.spell.exactTotal,62);
  assert.equal(x.unobservableData.nonzeroDefenseSpell.status,'NO_COMPARATOR_INPUT');
- assert.deepEqual(x.modules.build.referenceToggles,{greatRune:false,physick:false});
+ assert.equal(x.unobservableData.buildRunePhysickActivation.status,'FOUR_TRUE_SWITCH_STATES_OBSERVED_TWICE');
+ assert.deepEqual(x.modules.build.referenceToggles,{greatRune:false,physick:false}); // historical artifact, superseded by true activation proof
  assert.match(x.stopRepeatRule,/Do not re-run historic 487 weapon or 568 armor audits/);
  assert.ok(x.nextReopenPrerequisites.every(reason=>reason.length>=45));
 });

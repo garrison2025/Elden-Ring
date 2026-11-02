@@ -13,6 +13,7 @@ import {V117_CROSS_CATALYST_DIRECT} from '../public/src/v117-cross-catalyst-dire
 import {V117_NEW_TWO_SORCERY_DIRECT} from '../public/src/v117-new-two-sorceries-direct.mjs';
 import {emptyBuildLoadout} from '../public/src/build-loadout.mjs';
 import {exactV117RunePhysickSelectedAttributes} from '../public/src/v117-rune-physick-selected-combo.mjs';
+import {exactV117ActivationState} from '../public/src/v117-build-activation-reference.mjs';
 const load=(path)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const m=load('../public/v117-verification-closure.json');
 const final=m.finalFourEngineDecision;
@@ -36,7 +37,7 @@ for(const [key,x] of Object.entries(final.modules)){
 assert.equal(final.unobservableData.weaponRequirements.unobservable,27);
 assert.equal(final.unobservableData.legacyArmor.unobservable,19);
 assert.equal(final.unobservableData.nonzeroDefenseSpell.status,'NO_COMPARATOR_INPUT');
-assert.equal(final.unobservableData.buildRunePhysickActivation.status,'OFF_CHECKBOX_IN_REAL_UI');
+assert.equal(final.unobservableData.buildRunePhysickActivation.status,'FOUR_TRUE_SWITCH_STATES_OBSERVED_TWICE');
 assert.deepEqual(final.modules.spell.exactByStaffAndUpgrade.map(x=>x.scenes),[18,4,2]);
 const original=load('./tarnished-v117-spell-18-consensus-goldens.json').rows;
 const academy25=load('./tarnished-v117-academy-staff-goldens.json').rows;
@@ -110,8 +111,13 @@ assert.equal(rune.physickActivationCheckbox,false);
 assert.deepEqual(rune.observed,[15,15,15,15,15,25,15,15]);
 const loadout=emptyBuildLoadout();loadout.greatRune="Godrick's Great Rune";loadout.crystalTears[0]='Intelligence-knot Crystal Tear';
 const observed=exactV117RunePhysickSelectedAttributes(Array(8).fill(10),loadout);
-assert.equal(observed.status,'EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH');
-assert.deepEqual(observed.final,rune.observed);
+assert.equal(observed.status,'SUPERSEDED_BY_ACTUAL_SWITCH_STATE_PROOF');
+assert.equal(observed.final,null);
+const actualStates=[false,true].flatMap(runeActive=>[false,true].map(physickActive=>
+ exactV117ActivationState(Array(8).fill(10),loadout,{runeActive,physickActive})));
+assert.deepEqual(actualStates.map(x=>x.status),Array(4).fill('EXACT_V117_ACTIVATION_STATE_MATCH'));
+assert.deepEqual(actualStates[0].final,Array(8).fill(10));
+assert.deepEqual(actualStates[3].final,[15,15,15,15,15,25,15,15]);
 loadout.crystalTears[1]='Unmeasured tear';
 assert.equal(exactV117RunePhysickSelectedAttributes(Array(8).fill(10),loadout).status,'NOT_OBSERVED');
 const enemy=Object.fromEntries(['physical','strike','slash','pierce','magic','fire','lightning','holy']

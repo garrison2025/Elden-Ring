@@ -14,8 +14,9 @@ test('two independent real browser observations agree with separated item delta 
  assert.equal(source.runeActivationCheckbox,false);
  assert.equal(source.physickActivationCheckbox,false);
  const actual=exactV117RunePhysickSelectedAttributes(baseline,selected());
- assert.equal(actual.status,'EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH');
- assert.deepEqual(actual.final,source.observed);
+ assert.equal(actual.status,'SUPERSEDED_BY_ACTUAL_SWITCH_STATE_PROOF');
+ assert.equal(actual.final,null);
+ assert.deepEqual(actual.historicalComputation,source.observed);
  assert.equal(actual.reference.sourceRun,source.run);
  assert.deepEqual(actual.reference.activationControls,{rune:false,physick:false});
 });
@@ -36,5 +37,5 @@ test('historical selected-only record is retained as historical, but Build UI us
  assert.match(ui,/build-v117-active-rune-physick/);
  assert.match(ui,/exactV117ActivationState/);
  assert.doesNotMatch(ui,/id:'build-v117-rune-physick-selected-combo'/);
- assert.match(V117_RUNE_PHYSICK_SELECTED_SCENE.scope,/NOT actual in-game activation/);
+ assert.match(V117_RUNE_PHYSICK_SELECTED_SCENE.scope,/CONTRADICTED/);
 });
