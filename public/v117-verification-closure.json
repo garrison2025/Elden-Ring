@@ -178,7 +178,8 @@
         "accepted": [
           "Local exact four-slot top-5 optimizer for 13 selectable weighted metrics and declared constraints; independent brute-force test oracle",
           "One reference Poise-only Wretch medium-load maximum of 70 observed in a specific constrained scene",
-          "549 source-identified original armor weight/Poise pairs and 515 accepted stat-neutral 12-field items retained without rerun"
+          "549 source-identified original armor weight/Poise pairs and 515 accepted stat-neutral 12-field items retained without rerun",
+          "Actual public v1.17 Poise-only Top10 rank table twice observed; source order explicitly retained, tie-breaking/candidate pool NOT independently reproduced (run 41376492510)"
         ],
         "notAccepted": [
           "Tarnished.dev top-five exact order and tie-breaking",
@@ -200,12 +201,14 @@
         "accepted": [
           "User-entered attack channels, per-hit motion values, target defense/negation and per-move timing; deterministic mathematical DPS from entered frames",
           "Three observed +25 Standard Uchigatana source AR values 376,388,392; these are AR, not real enemy damage",
-          "Browser and unit tests cover per-hit values, frame validation and per-hit defense application"
+          "Browser and unit tests cover per-hit values, frame validation and per-hit defense application",
+          "Four real one-handed Uchigatana +25 named action source results: R1 1=294, R1 2=298, R2 1=389, Charged R2 1=526; independently recomputed from four separately sourced Katana motion values and fixed site default 100 defense in two independent Chromium sessions (run 41379244818)"
         ],
         "notAccepted": [
           "Automated per-weapon animation and recovery frames",
           "Versioned enemy defense/negation, NG+ and PvP scaling",
-          "Tarnished.dev moveset DPS numeric equivalence; real in-game damage"
+          "Tarnished.dev moveset DPS numeric equivalence; real in-game damage",
+          "Real reference Physical Defense field changed 100 to 150, but same four displayed hit values persisted; target sensitivity and display propagation are not certified"
         ],
         "blockers": [
           "Verifiable versioned enemy per-type defense/negation, NG+ and PvP parameters",
@@ -214,7 +217,10 @@
         "evidence": [
           "docs/FOUR_ENGINE_REAL_SITE_ACCEPTANCE_20261102.md",
           "tests/damage-moveset-sequence.test.mjs",
-          "tests/damage-per-hit-ui.test.mjs"
+          "tests/damage-per-hit-ui.test.mjs",
+          "public/src/v117-four-uchi-real-moves.mjs",
+          "tests/v117-four-uchi-real-moves.test.mjs",
+          "docs/V117_FOUR_UCHI_REAL_ATTACKS_TWO_DEFENSES_20261102.md"
         ],
         "release": "MANUAL_MODEL_ONLY__NO_CLAIM_OF_GAME_PARITY"
       },
@@ -225,7 +231,7 @@
           "4 separately observed Academy Glintstone Staff +25 Glintstone Pebble exact-input local matches",
           "2 separately observed Academy Glintstone Staff +20 Glintstone Pebble exact-input local matches",
           "3 newly independent double-browser Great Glintstone Shard +25 Astrologer's Staff scenes INT40/60/80 match separately sourced AtkParam 211 coefficient and pinned catalyst arithmetic exactly",
-          "Seven distinct named sorceries now have 62 actual double-browser reference comparisons in total: 37 baseline plus 17 Academy staff +20/+25 cross-catalyst contexts; independent AtkParam coefficient model tested through CI"
+          "Seven named sorceries have 62 directly compared real v1.17 double-Chromium scenes: original 37, 17 cross-catalyst scenes, and 8 new Night Comet/Magic Glintblade normal/charged scenes at INT60/80; independently computed from source attack coefficients and correction graphs"
         ],
         "exactTotal": 62,
         "exactByStaffAndUpgrade": [
@@ -248,7 +254,7 @@
         "actualSpellKindsCovered": 7,
         "zeroDefenseComparatorOnly": true,
         "notAccepted": [
-          "Every other spell/incantation beyond five named single-projectile sorceries, including seals, status, school effects, multiple projectiles, splash, special attacks, mixed catalysts and all spell buffs",
+          "Every other spell/incantation beyond seven named simple sorceries, including seals, status, school effects, multiple projectiles, splash, special attacks, mixed catalysts and all spell buffs",
           "Spell/equipment buffs, alternative catalyst correction modes",
           "Damage against nonzero enemy defense/negation: public v1.17 reference page has no such input controls"
         ],
