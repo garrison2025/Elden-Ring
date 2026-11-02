@@ -1,6 +1,7 @@
 import {estimateFirstStatusProc,STATUS_FAMILIES} from './damage-status-buildup.mjs';
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
+import {makeObservedUchigatanaArQuickStart,makeObservedUchigatanaActionQuickStart} from './damage-reviewed-quickstart.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
 import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
@@ -371,7 +372,32 @@ const selectedV117=()=>{
  note.dataset.state='ready';
  note.textContent=x.status+' · exact site source: '+x.source+'. '+x.caveat;
 };
-$('damage-v117-scene').addEventListener('change',selectedV117);
+$('damage-v117-scene').addEventListener('change',()=>{
+ selectedV117();
+ $('damage-v117-apply-ar-status').dataset.state='unverified';
+ $('damage-v117-apply-ar-status').textContent='Reference selection changed. Existing manual AR values were not modified.';
+ $('damage-v117-apply-move-status').dataset.state='unverified';
+ $('damage-v117-apply-move-status').textContent='Source action selection must match STR 15 / DEX 20. Previous manual moves remain unchanged.';
+});
+$('damage-v117-apply-ar').addEventListener('click',()=>{
+ const status=$('damage-v117-apply-ar-status');
+ try{
+  const [str,dex]=$('damage-v117-scene').value.split(',').map(Number);
+  const selected=makeObservedUchigatanaArQuickStart({str,dex});
+  for(const key of DAMAGE_TYPES)
+   $('damage-attack-'+key).value=String(selected.attack[key]);
+  render();
+  invalidateFrames();invalidateTimeline();
+  status.dataset.state='ready';
+  status.textContent='Applied reference-only Uchigatana AR '+selected.attack.physical+
+   ' (other four AR channels set to zero) for exact STR '+str+' / DEX '+dex+
+   '. Enemy defenses, buffs, motion, timing and status were NOT changed. '+
+   'Observed source DPS '+selected.sourceDpsSingle+'/'+selected.sourceDpsPaired+
+   ' is NOT this manual calculator’s DPS. No game-client 1.17.3 parity is claimed.';
+ }catch(error){
+  status.dataset.state='error';status.textContent='Reference AR not applied: '+error.message;
+ }
+});
 selectedV117();
 
 const frames=$('damage-frame-entries');
@@ -441,6 +467,31 @@ $('damage-frame-preset').addEventListener('click',()=>{
  }catch(error){
   message.dataset.state='error';
   message.textContent='Preset not applied: '+String(error.message).slice(0,250);
+ }
+});
+$('damage-v117-apply-move').addEventListener('click',()=>{
+ const status=$('damage-v117-apply-move-status');
+ try{
+  const [str,dex]=$('damage-v117-scene').value.split(',').map(Number);
+  const m=makeObservedUchigatanaActionQuickStart({
+   str,dex,actionIndex:Number($('damage-v117-move-choice').value)
+  });
+  frames.replaceChildren();addFrame();
+  const group=frames.firstElementChild;
+  const set=(name,value)=>{group.querySelector('[data-frame-field="'+name+'"]').value=String(value);};
+  set('label',m.label);set('mv',m.motionValue);set('hits',m.hits);
+  set('hitMvs',m.hitMotionValues.join(','));
+  set('hitBuildups','');set('frames','');
+  invalidateFrames();invalidateTimeline();
+  status.dataset.state='ready';
+  status.textContent='Copied source action '+m.label+' · '+m.motionValue+
+   '% motion. Reference hit '+m.sourceHitDamage+
+   ' belongs ONLY to the exact two-session Wretch STR15/DEX20 Standard Uchigatana +25 scene.'+
+   ' Weapon AR, enemy defense, buffs and attack type were NOT changed. '+
+   'Frame count and status buildup remain blank; they must be supplied before sequence/proc calculations. '+
+   'Do not treat estimated damage or DPS from a different scene as the observed reference result.';
+ }catch(error){
+  status.dataset.state='error';status.textContent='Move not applied: '+String(error.message).slice(0,240);
  }
 });
 frames.addEventListener('input',invalidateFrames);
