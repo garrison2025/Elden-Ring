@@ -1,4 +1,6 @@
 import {estimateFirstStatusProc,STATUS_FAMILIES} from './damage-status-buildup.mjs';
+import {parseDamageHandoffContext,makeReturnToArUrl,appendDamageHandoffContext}
+ from './damage-ar-handoff.mjs';
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {makeObservedUchigatanaArQuickStart,makeObservedUchigatanaActionQuickStart} from './damage-reviewed-quickstart.mjs';
@@ -21,6 +23,34 @@ const numeric=(parent,id,value,min,max,step='0.001')=>{
  inp.inputMode='decimal';
  return inp;
 };
+// Shared URL values can be changed by anyone: this is a context label, never
+// an authenticated proof of a dataset or source-verified combat result.
+let linkedArContext=null;
+let linkedAttackSnapshot=null;
+const contextCard=$('damage-ar-context');
+function forgetLinkedArContext(){
+ linkedArContext=null;linkedAttackSnapshot=null;
+ contextCard.hidden=true;
+}
+function visibleLinkedArContext(){
+ const context=parseDamageHandoffContext(location.search);
+ if(!context){forgetLinkedArContext();return;}
+ const inputs=Object.fromEntries(DAMAGE_TYPES.map(key=>[
+  key,$('damage-attack-'+key).value]));
+ const query=new URLSearchParams(location.search);
+ if(DAMAGE_TYPES.some(key=>inputs[key]!==query.get(key))){
+  forgetLinkedArContext();return;
+ }
+ linkedArContext=context;linkedAttackSnapshot={...inputs};
+ $('damage-ar-context-summary').textContent=context.weapon+' · '+context.variant+
+  ' · +'+context.upgrade+' · '+(context.grip==='2h'?'Two-handed':'One-handed');
+ $('damage-ar-context-stats').textContent=['STR','DEX','INT','FAI','ARC']
+  .map((key,i)=>key+' '+context.stats[i]).join(' · ');
+ $('damage-ar-context-return').href=makeReturnToArUrl(location.href,context);
+ contextCard.hidden=false;
+}
+const linkedArStillSame=()=>linkedArContext&&linkedAttackSnapshot&&
+ DAMAGE_TYPES.every(key=>$('damage-attack-'+key).value===linkedAttackSnapshot[key]);
 const attackRow=$('damage-attack-fields');
 for(const key of DAMAGE_TYPES){
  const label=make('label',attackRow);label.className='field';label.textContent=labels[key]+' AR';
@@ -268,6 +298,12 @@ for(const parent of [attackRow,tbody]){
  parent.addEventListener('input',render);
  parent.addEventListener('change',render);
 }
+attackRow.addEventListener('input',()=>{
+ if(!linkedArStillSame())forgetLinkedArContext();
+});
+attackRow.addEventListener('change',()=>{
+ if(!linkedArStillSame())forgetLinkedArContext();
+});
 for(const id of ['damage-physical-type','damage-mv','damage-buff','damage-post-buff','damage-aps']){
  $(id).addEventListener('change',render);
  $(id).addEventListener('input',render);
@@ -313,11 +349,14 @@ $('damage-copy').addEventListener('click',async()=>{
   if(sp.arIncludesMillicentDexBonus)url.searchParams.set('smildex','1');
   if(url.toString().length>1800)throw Error('Scenario URL exceeds the safe length cap.');
   calculateSituationalEquipmentEffects(sp);
-  await navigator.clipboard.writeText(url.toString());
+  const shareUrl=linkedArStillSame()?
+   appendDamageHandoffContext(url.toString(),linkedArContext):url.toString();
+  await navigator.clipboard.writeText(shareUrl);
   feedback('Scenario URL copied. It contains the chosen values in the URL query; opening the link reveals those values to the hosting provider.');
  }catch(e){feedback('Copy unavailable: '+e.message,true)}
 });
 restoreFromUrl();
+visibleLinkedArContext();
 render();
 
 const statusSection=$('damage-status-buildup');
@@ -386,6 +425,7 @@ $('damage-v117-apply-ar').addEventListener('click',()=>{
   const selected=makeObservedUchigatanaArQuickStart({str,dex});
   for(const key of DAMAGE_TYPES)
    $('damage-attack-'+key).value=String(selected.attack[key]);
+  forgetLinkedArContext();
   render();
   invalidateFrames();invalidateTimeline();
   status.dataset.state='ready';

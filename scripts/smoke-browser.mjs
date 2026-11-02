@@ -1578,6 +1578,37 @@ try{
   'Existing second source AR scene can be imported without a new data audit');
  console.log('[DAMAGE SOURCE QUICK START BROWSER SMOKE] PASS: observed AR, scoped move, unknown frames and cross-scene rejection.');
 
+
+ // Integrated AR -> Damage -> AR context roundtrip on real Chromium.
+ // URL metadata is USER-EDITABLE DISPLAY CONTEXT, never source certification.
+ const withContext='/damage-calculator/?physical=376&magic=0&fire=0&lightning=0&holy=0'+
+  '&ar_source=pinned-community-v117&ar_weapon=Uchigatana&ar_variant=Uchigatana%20Standard'+
+  '&ar_upgrade=25&ar_grip=2h&ar_stats=15%2C20%2C10%2C10%2C10';
+ await navigate(withContext);
+ assert.equal(await evaluate("document.getElementById('damage-ar-context').hidden"),false);
+ assert.match(await evaluate("document.getElementById('damage-ar-context-summary').textContent"),
+  /Uchigatana.*Standard.*\+25.*Two-handed/);
+ assert.match(await evaluate("document.getElementById('damage-ar-context-stats').textContent"),
+  /STR 15.*DEX 20.*ARC 10/);
+ assert.deepEqual(await evaluate("['physical','magic','fire','lightning','holy'].map(k=>document.getElementById('damage-attack-'+k).value)"),
+  ['376','0','0','0','0'],'Context handoff never resurrects fictional physical or elemental AR');
+ const contextReturn=await evaluate("document.getElementById('damage-ar-context-return').href");
+ const returned=new URL(contextReturn);
+ assert.equal(returned.pathname,'/weapon-ar-calculator/');
+ assert.equal(returned.searchParams.get('weapon'),'Uchigatana');
+ assert.equal(returned.searchParams.get('variant'),'Uchigatana Standard');
+ assert.equal(returned.searchParams.get('upgrade'),'25');
+ assert.equal(returned.searchParams.get('grip'),'2h');
+ assert.equal(returned.searchParams.get('player'),'15,20,10,10,10');
+ await evaluate("(()=>{const x=document.getElementById('damage-attack-physical');x.value='400';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-ar-context').hidden"),true,
+  'Any AR change invalidates the old linked weapon context');
+ await navigate(withContext+'&ar_stats=99%2C99%2C99%2C99%2C99');
+ assert.equal(await evaluate("document.getElementById('damage-ar-context').hidden"),true,
+  'Duplicate/ambiguous source query cannot display trusted looking context');
+ assert.equal(await evaluate("document.getElementById('damage-attack-physical').value"),'376',
+  'Invalid metadata does not silently discard a separately valid numeric AR handoff');
+ console.log('[AR-DAMAGE CONTEXT BROWSER SMOKE] PASS: exact input context, editable return URL, invalidation, duplicate rejection.');
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
