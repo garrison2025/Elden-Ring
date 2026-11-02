@@ -11,6 +11,8 @@ import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
 import {BOSS_BLEED_REFERENCES,resolveBossBleedReference}
  from './damage-boss-bleed-references.mjs';
 import {estimateBossFirstBloodHits} from './damage-boss-first-hit-quick.mjs';
+import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood,suggestSourcedWeaponBaseBlood}
+ from './damage-sourced-weapon-blood.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
 const $=id=>document.getElementById(id);
@@ -679,6 +681,73 @@ for(const inputId of ['damage-timeline-type','damage-timeline-threshold',
  });
 }
 renderBossSelectionPreview();
+
+// The curated source is *base weapon passive*, not effective landed-hit
+// buildup. Absolutely no silent default or automatic status calculation.
+const bloodWeaponSelect=$('damage-weapon-blood-source-select');
+const bloodWeaponPreview=$('damage-weapon-blood-source-preview');
+const bloodWeaponConfirmation=$('damage-weapon-blood-source-confirm');
+const bloodWeaponCopy=$('damage-weapon-blood-source-copy');
+const bloodWeaponStatus=$('damage-weapon-blood-source-status');
+for(const weapon of SOURCED_WEAPON_BASE_BLOOD){
+ const option=make('option',bloodWeaponSelect);
+ option.value=weapon.id;
+ option.textContent=weapon.name+' · cited innate base '+weapon.baseBloodBuildup;
+}
+function renderSourcedBaseWeapon(){
+ bloodWeaponConfirmation.checked=false;
+ bloodWeaponCopy.disabled=true;
+ const id=bloodWeaponSelect.value;
+ if(!id){
+  bloodWeaponPreview.hidden=true;
+  bloodWeaponStatus.textContent='No source weapon selected. Enter an actual effective per-hit buildup manually.';
+  return;
+ }
+ try{
+  const ref=resolveSourcedWeaponBaseBlood(id);
+  $('damage-weapon-blood-source-name').textContent=ref.name;
+  $('damage-weapon-blood-source-value').textContent=String(ref.baseBloodBuildup);
+  $('damage-weapon-blood-source-link').href=ref.source;
+  bloodWeaponPreview.hidden=false;
+  bloodWeaponStatus.textContent=ref.name+' has an individually cited community innate base value. '+
+   'It has NOT been copied. Your weapon affinity, enhancement, Arcane and move-specific effects are unknown.';
+ }catch(error){
+  bloodWeaponPreview.hidden=true;
+  bloodWeaponStatus.textContent='Invalid weapon source choice: '+error.message;
+ }
+}
+bloodWeaponSelect.addEventListener('change',renderSourcedBaseWeapon);
+bloodWeaponConfirmation.addEventListener('change',()=>{
+ bloodWeaponCopy.disabled=!bloodWeaponConfirmation.checked||!bloodWeaponSelect.value||
+  bloodWeaponPreview.hidden;
+});
+bloodWeaponCopy.addEventListener('click',()=>{
+ try{
+  if(!bloodWeaponConfirmation.checked||bloodWeaponCopy.disabled)
+   throw Error('Explicit confirmation of effective buildup is required.');
+  const ref=resolveSourcedWeaponBaseBlood(bloodWeaponSelect.value);
+  const field=$('damage-boss-hit-buildup');
+  field.value=String(ref.baseBloodBuildup);
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  bloodWeaponConfirmation.checked=false;
+  bloodWeaponCopy.disabled=true;
+  bloodWeaponStatus.textContent='Copied '+ref.baseBloodBuildup+' as YOUR confirmed effective'+
+   ' hit buildup from '+ref.name+' community base reference. No Boss estimate'+
+   ' was run automatically. This is not proof of patch-, affinity- or move-specific accuracy.';
+ }catch(error){
+  bloodWeaponStatus.textContent='Base weapon reference not copied: '+String(error.message);
+ }
+});
+// A returned AR link is untrusted metadata. It may suggest the matching
+// source row but cannot fill effective buildup or enable the copy button.
+const suggestedBloodRef=suggestSourcedWeaponBaseBlood(linkedArContext?.weapon);
+if(suggestedBloodRef){
+ bloodWeaponSelect.value=suggestedBloodRef;
+ renderSourcedBaseWeapon();
+ bloodWeaponStatus.textContent='Weapon name suggested from an editable AR link.'+
+  ' Check the original community source and actual weapon/move buildup.'+
+  ' No base status is imported or considered verified from the link.';
+}else renderSourcedBaseWeapon();
 
 // Read-only first-proc preview: no animation frames, hypothetical post-proc
 // buffs or named Boss defenses are inferred. The per-hit buildup comes from
