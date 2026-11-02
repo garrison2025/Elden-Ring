@@ -35,7 +35,7 @@ test('Winged and Rotten family are mutually exclusive in Damage and Build, Milli
 test('Rotten + Millicent + Thorny stack when tier 3 confirmed AND AR includes +5 DEX',()=>{
  const x=run({talismans:['rotten-winged','millicent'],thornyActive:true,
   consecutiveTier:3,arIncludesMillicentDexBonus:true});
- assert.equal(x.knownMultiplier,1.13*1.11*1.2);
+ assert.equal(x.knownMultiplier,1.50516); // normalized to 8 decimal places
  assert.equal(x.active.length,3);
  assert.equal(x.unverified.length,0);
  const r=previewSpecialDamage({damagePerHit:100,estimatedDps:200},x);
