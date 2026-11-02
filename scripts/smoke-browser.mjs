@@ -1849,7 +1849,7 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline dt').length"),24);
  assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
  assert.equal(await evaluate("document.querySelectorAll('a[href*=\"build-quick-examples\"]').length"),1);
- assert.equal(await evaluate("document.getElementById('build-quick-examples').textContent.includes('combat build recommendation')"),true);
+ assert.match(await evaluate("document.getElementById('build-quick-examples').textContent"),/not promised best weapons or PvP\/meta builds/);
  await evaluate("document.querySelector('button[data-build-example=\"wretch-11\"]').click()");
  assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
  assert.equal(await evaluate("document.getElementById('build-level').textContent"),'11');
