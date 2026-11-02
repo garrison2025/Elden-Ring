@@ -70,7 +70,7 @@ test('21 user-source Build Planner keywords remain mapped to one existing URL an
  assert.match(source,/<title>Elden Ring Build Calculator &amp; Planner \| Build Lab<\/title>/);
  assert.match(source,/<h1>Elden Ring Build Calculator &amp; Character Planner<\/h1>/);
  assert.match(SEO_PAGE_INTENT['build-planner'].name,/Elden Ring Build Calculator/);
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,7,'No extra thin index routes');
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,8,'Only individually reviewed Respec route is added');
  assert.match(source,/href="#build-quick-examples"/);
  assert.match(source,/href="#build-ab-title"/);
  assert.match(source,/href="#build-planner-workflow"/);

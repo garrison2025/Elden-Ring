@@ -6,9 +6,9 @@ import {CLASSES,buildLevel,runeRange,runeCostForLevel,farmingRunsNeeded,loadTier
 
 const origin='https://elden-test.example.org';
 const approved=['','build-planner','class-optimizer','equip-load-calculator',
- 'level-rune-calculator','about','privacy'];
+ 'level-rune-calculator','about','privacy','respec-planner'];
 const read=slug=>readFileSync(new URL('../public/'+(slug?slug+'/':'')+'index.html',import.meta.url),'utf8');
-test('exact seven reviewed page intents are original, canonical and without review/ratings inflation',()=>{
+test('exact eight reviewed page intents are original, canonical and without review/ratings inflation',()=>{
  assert.deepEqual(Object.keys(SEO_PAGE_INTENT).sort(),approved.slice().sort());
  for(const slug of approved){
   const html=injectReviewedSeo(read(slug),slug,origin);

@@ -17,6 +17,8 @@ export const SEO_PAGE_INTENT=Object.freeze({
   description:'Calculate light, medium and heavy roll tiers using your equipped weight and in-game max load. View strict 30% and 70% limits and a safe-weight example table.'}),
  'about':Object.freeze({name:'About Elden Ring Build Lab',kind:'editorial',
   description:'How the independent Build Lab calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
+ 'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
+  description:'Reallocate eight character stats without gaining levels. Check before and after point budgets, starting class limits, and three reproducible respec examples.'}),
  'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
   description:'How browser-only Build Lab tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
 });

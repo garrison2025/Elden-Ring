@@ -137,15 +137,24 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/'];
+ const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/'];
+ const respec=await read('respec-planner/index.html');
+ assert(!respec.includes('VERIFIED_RESPEC_EXAMPLES')&&
+  respec.includes('id="respec-examples"')&&respec.includes('id="respec-guide"')&&
+  (respec.match(/data-respec-example="/g)||[]).length===3&&
+  (respec.match(/<th scope="row">(VIG|MND|END|STR|DEX|INT|FAI|ARC)<\/th>/g)||[]).length===24&&
+  respec.includes('id="respec-allow-extra"')&&
+  !respec.includes('id="respec-allow-extra" checked'),
+  'Respec publication requires original source-computed examples and safe DLC opt-in');
+
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
   'Unexpected indexed routes: seven reviewed wave-three pages are approved');
- assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-wave3':
+ assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-eight-routes':
   research?'research-noindex':'explicit-review-fixture'),'Build release mode is not grounded');
  const headers=await read('_headers');
  const seoWithheld=[
   'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
-  'weapon-database','validation-status','respec-planner',
+  'weapon-database','validation-status',
   'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'
  ];
  for(const slug of seoWithheld){
