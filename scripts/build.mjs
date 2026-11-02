@@ -2,6 +2,7 @@ import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
+import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
@@ -46,6 +47,11 @@ const permanentlyWithheld=Object.freeze([
 const strictResearch=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status'
 ]);
+// Publish real, crawlable milestone data for the existing rune-intent page.
+// Readable without client-side JS, generated directly from the same formula
+// the interactive calculator uses; no additional routes or duplicated URLs.
+const runeFile=path.join(dist,'level-rune-calculator','index.html');
+await writeFile(runeFile,injectRuneMilestoneChart(await readFile(runeFile,'utf8')),'utf8');
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
