@@ -64,6 +64,21 @@ for(const row of second.rows){
  const key='Great Glintstone Shard:Astrologer25:'+row.int;
  assert.ok(!keys.has(key));keys.add(key);
 }
+const more=load('./v117-three-other-sorceries-double-browser-evidence.json');
+assert.equal(more.run,41373017465);
+assert.equal(more.chargedComet.run,41373171565);
+assert.equal(more.chargedCometPending,false);
+for(const group of more.entries){
+ for(const [int,one,two] of group.rows){
+  assert.equal(one,two,group.spell+' site two reads must agree');
+  const key=group.spell+':normal:'+int;assert.ok(!keys.has(key));keys.add(key);
+ }
+}
+for(const [int,one,two] of more.chargedComet.rows){
+ assert.equal(one,two,'Comet charged browser reads must agree');
+ const key='Comet:charged:'+int;assert.ok(!keys.has(key));keys.add(key);
+}
+assert.equal(final.modules.spell.actualSpellKindsCovered,5);
 assert.equal(keys.size,final.modules.spell.exactTotal);
 for(const no of [
  {catalyst:'Academy Glintstone Staff',smithing:20,int:50},
@@ -101,7 +116,7 @@ console.log('[FOUR ENGINES: ONE-SHOT FINITE ACCEPTANCE PASSED]',JSON.stringify({
  fullEngineParityAccepted:0,limitedScopeEngines:4,spellDirectInputMatches:keys.size,
  armor:'local exact optimization; source rank not certified',
  damage:'manual model; real named enemy DPS not certified',
- spell:'two spell kinds; 27 narrow double-browser reference scenes; five independently sourced simple coefficients',
+ spell:'five spell kinds; 37 narrow double-browser reference scenes including charged Comet projectile',
  build:'only selected rune/tear scene and limited talisman cases; activation not certified',
  realGameClientGoldens:0,repeatAudit:'CLOSED_UNTIL_NEW_INDEPENDENT_EVIDENCE'
 }));
