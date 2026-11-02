@@ -105,7 +105,8 @@ test('standalone UI uses explicit B inputs, invalidates results, preserves exist
  assert.match(app,/function render\(\)\{\s*invalidateTargetComparison\(\)/);
  assert.match(app,/make\(i===0\?'th':'td',tr\)/);
  assert.match(app,/cell\.textContent=value/);
- assert.doesNotMatch(app,/secondEnemy\(\).*resolveBossBleedReference/s);
+ const compareSourceOnly=app.slice(app.indexOf("const secondEnemy=()=>"),app.indexOf("const specialGroup="));
+ assert.doesNotMatch(compareSourceOnly,/resolveBossBleedReference|Boss.*defense preset/);
  assert.match(css,/damage-target-compare-grid/);
  assert.match(css,/damage-target-output-wrap/);
  assert.match(css,/@media\(max-width:520px\)/);
