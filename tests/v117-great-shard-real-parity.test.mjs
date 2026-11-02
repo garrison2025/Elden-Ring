@@ -22,7 +22,7 @@ test('sorcery calculator and browser expose spell choice and isolate true multi-
  const model=readFileSync(new URL('../public/src/v117-spell-scaling-engine.mjs',import.meta.url),'utf8');
  const ui=readFileSync(new URL('../public/src/spell-reference-app.mjs',import.meta.url),'utf8');
  const html=readFileSync(new URL('../public/spell-calculator/index.html',import.meta.url),'utf8');
- assert.match(model,/spellParam\.magic\/100/);
+ assert.match(model,/spellAttackCoefficient\/100/);
  assert.match(model,/spellParam\.intRequirement/);
  assert.match(ui,/spell:\$\('spell-math-spell'\)\.value/);
  assert.match(html,/id="spell-math-spell"/);
