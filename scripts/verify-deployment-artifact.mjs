@@ -109,10 +109,10 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/'];
+ const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/'];
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
-  'Unexpected indexed routes: only four first-wave pages are approved');
- assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-wave2':
+  'Unexpected indexed routes: seven reviewed wave-three pages are approved');
+ assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-wave3':
   research?'research-noindex':'explicit-review-fixture'),'Build release mode is not grounded');
  const headers=await read('_headers');
  const seoWithheld=[
@@ -132,7 +132,8 @@ const main=async()=>{
  }
  if(!research){
   const indexable=['index.html','build-planner/index.html','class-optimizer/index.html',
-   'level-rune-calculator/index.html','equip-load-calculator/index.html'];
+   'level-rune-calculator/index.html','equip-load-calculator/index.html',
+   'about/index.html','privacy/index.html'];
   const sitemap=await read('sitemap.xml');
   const domain=prod?'https://elden-ring-5i9.pages.dev':process.env.SITE_URL.trim().replace(/\/$/,'');
   const published=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort();
@@ -143,7 +144,7 @@ const main=async()=>{
    assert(html.includes('<meta name="robots" content="index,follow">'),
     'Missing index meta on approved page '+p);
   }
-  for(const slug of ['about','privacy','updates']){
+  for(const slug of ['updates']){
    const html=await read(slug+'/index.html');
    assert(html.includes('<meta name="robots" content="noindex,follow">')&&
     !html.includes('<link rel="canonical"'),

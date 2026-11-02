@@ -1,0 +1,87 @@
+/**
+ * Original, truthful SEO metadata for a narrow reviewed public route set.
+ * This is not a Search rich-results entitlement and must never fabricate
+ * ratings, reviews, price comparisons, authors or in-game accuracy claims.
+ * All pages/queries outside approved index routes remain unchanged.
+ */
+export const SEO_PAGE_INTENT=Object.freeze({
+ '':Object.freeze({name:'Elden Ring Build Lab',kind:'homepage',
+  description:'Free, unofficial Elden Ring tools for character builds, level and rune budgets, starting classes and equip load. Browser-only calculations with clear limits.'}),
+ 'build-planner':Object.freeze({name:'Elden Ring Build Planner & Stats Calculator',kind:'tool',
+  description:'Allocate eight Elden Ring stats, compare class starting points, budget levels and share a build. Equipment reference limitations are disclosed.'}),
+ 'class-optimizer':Object.freeze({name:'Elden Ring Starting Class Optimizer',kind:'tool',
+  description:'Compare Elden Ring starting classes by the minimum levels needed for your chosen eight-attribute target, with optional extra-content origins.'}),
+ 'level-rune-calculator':Object.freeze({name:'Elden Ring Rune & Level Calculator',kind:'tool',
+  description:'Calculate Elden Ring level-up rune costs, your total rune budget, reachable level and farming runs from values you enter.'}),
+ 'equip-load-calculator':Object.freeze({name:'Elden Ring Equip Load Calculator',kind:'tool',
+  description:'Calculate equip-load percentage and light, medium, heavy or overloaded weight tiers using your current equipped weight and maximum load.'}),
+ 'about':Object.freeze({name:'About Elden Ring Build Lab',kind:'editorial',
+  description:'How the independent Build Lab calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
+ 'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
+  description:'How browser-only Build Lab tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
+});
+const xmlEscape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const safeJson=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+export function injectReviewedSeo(html,route,origin){
+ if(typeof html!=='string'||!Object.hasOwn(SEO_PAGE_INTENT,route)||
+  typeof origin!=='string'||!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin))
+  throw new RangeError('SEO enrichment requires reviewed route and HTTPS origin.');
+ const meta=SEO_PAGE_INTENT[route];
+ const pathname=route?'/'+route+'/':'/';
+ const canonical=origin+pathname;
+ const titleMatch=html.match(/<title>([\s\S]*?)<\/title>/i);
+ const h1Match=html.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i);
+ if(!titleMatch||!h1Match)throw new Error('Index route needs a visible H1 and title: '+pathname);
+ const description=html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i)?.[1];
+ if(!description||description.length<65||description.length>260)
+  throw new Error('Index route needs descriptive search snippet: '+pathname);
+ if(!html.includes('lang="en"'))throw new Error('Index route requires English language metadata: '+pathname);
+ const graph=[
+  {
+   '@type':'WebSite','@id':origin+'/#website',
+   url:origin+'/',name:'Elden Ring Build Lab',
+   inLanguage:'en-US',
+   description:'Independent free Elden Ring character-planning and calculation tools.'
+  },
+  {
+   '@type':'WebPage','@id':canonical+'#webpage',
+   url:canonical,name:meta.name,
+   description:meta.description,inLanguage:'en-US',
+   isPartOf:{'@id':origin+'/#website'},
+   ...(route?{breadcrumb:{'@id':canonical+'#breadcrumbs'}}:{})
+  }
+ ];
+ if(route)graph.push({
+  '@type':'BreadcrumbList','@id':canonical+'#breadcrumbs',
+  itemListElement:[
+   {'@type':'ListItem',position:1,name:'Build Lab',item:origin+'/'},
+   {'@type':'ListItem',position:2,name:meta.name,item:canonical}
+  ]
+ });
+ if(meta.kind==='tool')graph.push({
+  '@type':'WebApplication','@id':canonical+'#tool',
+  name:meta.name,url:canonical,
+  description:meta.description,
+  applicationCategory:'GameApplication',
+  operatingSystem:'Any modern web browser',
+  browserRequirements:'JavaScript enabled',
+  isAccessibleForFree:true,
+  offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},
+  mainEntityOfPage:{'@id':canonical+'#webpage'}
+ });
+ const jsonLd='<script type="application/ld+json">'+
+  safeJson({'@context':'https://schema.org','@graph':graph})+'</script>';
+ // Canonical and robots are build-owned elsewhere, before this injection.
+ const cards=[
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="Elden Ring Build Lab">',
+  '<meta property="og:title" content="'+xmlEscape(meta.name)+'">',
+  '<meta property="og:description" content="'+xmlEscape(meta.description)+'">',
+  '<meta property="og:url" content="'+xmlEscape(canonical)+'">',
+  '<meta name="twitter:card" content="summary">'
+ ].join('');
+ // We intentionally omit image tags; there is no owned OG image asset.
+ if(/<script\s+type=["']application\/ld\+json["']/i.test(html))
+  throw new Error('Unexpected existing JSON-LD; review duplicate schema before injecting: '+pathname);
+ return html.replace('</head>',cards+jsonLd+'</head>');
+}

@@ -11,9 +11,10 @@ const WITHHELD=[
  'armor-optimizer','weapon-upgrade-calculator'
 ];
 const INDEXABLE=[
- '/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/'
+ '/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/',
+ '/about/','/privacy/'
 ];
-const PUBLIC_BUT_WITHHELD=['about','privacy','updates'];
+const PUBLIC_BUT_WITHHELD=['updates'];
 const strict=new Set([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','validation-status'
 ]);
@@ -93,7 +94,7 @@ test('default research deployment noindexes ALL routes at HTML and Cloudflare he
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
 
-test('Cloudflare production main auto-publishes exactly the four audited first-wave routes without dashboard flags',async()=>{
+test('Cloudflare production main auto-publishes exactly seven audited wave-three routes without dashboard flags',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
@@ -103,7 +104,7 @@ test('Cloudflare production main auto-publishes exactly the four audited first-w
    INDEXABLE.map(p=>origin+p).sort());
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
-  assert.equal(info.releaseMode,'cloudflare-main-reviewed-wave2');
+  assert.equal(info.releaseMode,'cloudflare-main-reviewed-wave3');
   assert.deepEqual(info.indexedRoutes,INDEXABLE.slice().sort());
   assert.ok((await readFile(join(dist,'index.html'),'utf8')).includes(
    '<link rel="canonical" href="'+origin+'/">'));

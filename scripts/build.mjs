@@ -1,16 +1,19 @@
 import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
+import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
 const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'public');
-// Reviewed SEO release, wave 2: add the tested, original Build Planner. Never toggle global indexing.
+// Reviewed SEO release, wave 3: five calculators/home + audited trust/privacy pages.
+// Each release is explicitly allowlisted; never toggle global indexing.
 // Local builds, CI and every Cloudflare preview remain noindex by default.
 // Cloudflare injects CF_PAGES and CF_PAGES_BRANCH automatically on its builds.
 const PRODUCTION_ORIGIN='https://elden-ring-5i9.pages.dev';
 const RELEASE_INDEX_ROUTES=Object.freeze([
- '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator'
+ '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
+ 'about','privacy'
 ]);
 const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
 const indexApproved=process.env.RELEASE_INDEX_APPROVED==='1';
@@ -47,8 +50,8 @@ const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
  for(const slug of RELEASE_INDEX_ROUTES)
-  if(!discoveredRoutes.has(slug)||permanentlyWithheld.includes(slug))
-   throw Error('Approved SEO route is missing or withheld: '+(slug||'/'));
+  if(!discoveredRoutes.has(slug)||permanentlyWithheld.includes(slug)||!Object.hasOwn(SEO_PAGE_INTENT,slug))
+   throw Error('Approved SEO route is missing, unreviewed or withheld: '+(slug||'/'));
 }
 let indexed=[];
 for(const file of htmlPages){
@@ -68,7 +71,10 @@ for(const file of htmlPages){
  const meta=`<meta name="robots" content="${directives}">`+
   (indexable?`<link rel="canonical" href="${url+pathname}">`:'');
  html=before+meta+html.slice(end);
- if(indexable)indexed.push(pathname);
+ if(indexable){
+  html=injectReviewedSeo(html,uri,url);
+  indexed.push(pathname);
+ }
  html=injectToolNavigation(html,uri);
  await writeFile(file,html,'utf8');
 }
@@ -99,7 +105,7 @@ const buildInfo={
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),
- releaseMode:productionDeployment?'cloudflare-main-reviewed-wave2':
+ releaseMode:productionDeployment?'cloudflare-main-reviewed-wave3':
   releaseEnabled?'explicit-review-fixture':'research-noindex',catalog:coverage
 };
 await writeFile(path.join(dist,'deployment-info.json'),JSON.stringify(buildInfo,null,2)+'\n','utf8');
