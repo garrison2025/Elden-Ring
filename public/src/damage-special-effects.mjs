@@ -35,6 +35,29 @@ export const SPECIAL_CHEST_EFFECTS=Object.freeze([
   rule:'jump melee attacks only; replaces Raptor chestpiece',
   source:'https://eldenring.wiki.gg/wiki/Gravebird_Set'})
 ]);
+export const SPECIAL_AURA_BUFFS=Object.freeze([
+ Object.freeze({id:'vow-incantation',name:'Golden Vow · incantation',
+  pve:1.15,pvp:1.075,channels:Object.freeze(['physical','magic','fire','lightning','holy']),
+  durationSeconds:80,group:'aura',source:'https://eldenring.wiki.gg/wiki/Golden_Vow',
+  rule:'Active Golden Vow incantation aura; not the weaker Golden Vow weapon skill.'}),
+ Object.freeze({id:'vow-skill',name:'Golden Vow · Ash of War skill',
+  pve:1.115,pvp:1.025,channels:Object.freeze(['physical','magic','fire','lightning','holy']),
+  durationSeconds:45,group:'aura',source:'https://eldenring.wiki.gg/wiki/Skill%3A_Golden_Vow',
+  rule:'Active Golden Vow weapon skill aura, NOT the incantation.'})
+]);
+export const SPECIAL_BODY_BUFFS=Object.freeze([
+ Object.freeze({id:'flame-grant',name:'Flame, Grant Me Strength',
+  pve:1.20,pvp:1.15,channels:Object.freeze(['physical','fire']),
+  durationSeconds:30,group:'body',source:'https://eldenring.wiki.gg/wiki/Fire',
+  rule:'Active body buff; only Physical and Fire damage components increase.'}),
+ Object.freeze({id:'exalted-flesh',name:'Exalted Flesh',
+  pve:1.20,pvp:1.15,channels:Object.freeze(['physical']),
+  durationSeconds:30,group:'body',source:'https://eldenring.wiki.gg/wiki/Buff',
+  rule:'Active body buff; only Physical damage component increases. Does not stack with Flame, Grant Me Strength.'})
+]);
+const AURA=Object.freeze(Object.fromEntries(SPECIAL_AURA_BUFFS.map(x=>[x.id,x])));
+const BODY=Object.freeze(Object.fromEntries(SPECIAL_BODY_BUFFS.map(x=>[x.id,x])));
+const CHANNELS=Object.freeze(['physical','magic','fire','lightning','holy']);
 const TAL=Object.freeze(Object.fromEntries(SPECIAL_TALISMAN_EFFECTS.map(x=>[x.id,x])));
 const CHEST=Object.freeze(Object.fromEntries(SPECIAL_CHEST_EFFECTS.map(x=>[x.id,x])));
 export const VERIFIED_GODFREY_SORCERIES=Object.freeze(['Comet','Magic Glintblade','Night Comet']);
@@ -70,7 +93,7 @@ function eligibility(e,c){
  throw new Error('No rule for '+e.id);
 }
 export function calculateSituationalEquipmentEffects({
- talismans=[],chestArmor='',attackKind='normal',pvp=false,
+ talismans=[],chestArmor='',auraBuff='',bodyBuff='',attackKind='normal',pvp=false,
  twoHanded=false,pairedStance=false,charged=false,fullHp=false,
  spellName='',holyDamage=false
 }={}){
@@ -80,6 +103,10 @@ export function calculateSituationalEquipmentEffects({
   throw new RangeError('Select at most four different supported talismans.');
  if(typeof chestArmor!=='string'||(chestArmor!==''&&!Object.hasOwn(CHEST,chestArmor)))
   throw new RangeError('Select at most one supported chest armor.');
+ if(typeof auraBuff!=='string'||(auraBuff!==''&&!Object.hasOwn(AURA,auraBuff)))
+  throw new RangeError('Choose one supported aura buff at most.');
+ if(typeof bodyBuff!=='string'||(bodyBuff!==''&&!Object.hasOwn(BODY,bodyBuff)))
+  throw new RangeError('Choose one supported body buff at most.');
  if(!SPECIAL_ATTACK_KINDS.includes(attackKind))throw new RangeError('Unsupported attack category.');
  for(const [n,v] of Object.entries({pvp,twoHanded,pairedStance,charged,fullHp,holyDamage}))okay(v,n);
  if(typeof spellName!=='string'||spellName.length>70)throw new RangeError('Invalid spell name.');
@@ -99,13 +126,27 @@ export function calculateSituationalEquipmentEffects({
   }else if(state?.kind==='unverified')unverified.push({...observed,reason:state.reason});
   else inactive.push({...observed,reason:'The declared attack/HP/stance context does not satisfy this item’s activation condition.'});
  }
+ const a=auraBuff?AURA[auraBuff]:null,b=bodyBuff?BODY[bodyBuff]:null;
+ for(const buff of [a,b]){
+  if(!buff)continue;
+  const multiple=pvp?buff.pvp:buff.pve;
+  active.push({id:buff.id,name:buff.name,source:buff.source,
+   rule:buff.rule,multiplier:multiple,channels:buff.channels,
+   group:buff.group,durationSeconds:buff.durationSeconds});
+ }
+ const universal=factor*(a?(pvp?a.pvp:a.pve):1);
+ const channelMultipliers=Object.freeze(Object.fromEntries(CHANNELS.map(channel=>[
+  channel,Math.round(universal*(b&&b.channels.includes(channel)?(pvp?b.pvp:b.pve):1)*1e8)/1e8
+ ])));
  return{
   status:unverified.length?'PARTIAL_UNKNOWN_SPECIAL_MECHANIC':'SOURCE_DOCUMENTED_CONDITIONAL_MULTIPLIERS',
-  knownMultiplier:Math.round(factor*1e8)/1e8,
+  knownMultiplier:Math.round(universal*1e8)/1e8,
+  channelMultipliers,hasChannelSpecificBuff:!!b,
+  auraBuff,bodyBuff,
   active,inactive,unverified,
   context:Object.freeze({...context}),
   generalGameParity:false,
-  note:'Community-documented situational multipliers only. No active equipment is assumed from inventory selection, and this is NOT an independent Tarnished.dev or game-client same-input damage result.'
+  note:'Community-documented situational and aura/body buff multipliers only. Only one aura and one body buff can be active in this supported selector. Effects are not an independent Tarnished.dev or game-client same-input final damage result.'
  };
 }
 /** Keep the existing independent damage formula unchanged. A partial/unsupported
@@ -119,13 +160,25 @@ export function previewSpecialDamage(base,effects){
   throw new TypeError('Compute the base damage formula and validated special effects first.');
  const missing=effects.unverified.length>0;
  const mul=effects.knownMultiplier;
+ const channelExpected=effects.hasChannelSpecificBuff===true;
+ const parts=channelExpected?base.perType:null;
+ const channelAvailable=!channelExpected||(Array.isArray(parts)&&parts.length===5&&
+  CHANNELS.every(x=>parts.filter(p=>p.type===x&&Number.isFinite(p.afterNegation)).length===1));
+ const unavailable=missing||!channelAvailable;
+ const channelTotal=channelAvailable&&channelExpected?
+  CHANNELS.reduce((sum,kind)=>sum+parts.find(p=>p.type===kind).afterNegation*
+   effects.channelMultipliers[kind],0):null;
+ const dmg=channelExpected?channelTotal:base.damagePerHit*mul;
+ const ratio=base.damagePerHit>0?base.estimatedDps/base.damagePerHit:0;
  return{
-  status:missing?'INCOMPLETE_SPECIAL_EFFECT_PREVIEW':'CONDITIONAL_COMMUNITY_ESTIMATE',
+  status:missing?'INCOMPLETE_SPECIAL_EFFECT_PREVIEW':
+   !channelAvailable?'MISSING_BASE_DAMAGE_CHANNELS':'CONDITIONAL_COMMUNITY_ESTIMATE',
   baseDamage:base.damagePerHit,baseDps:base.estimatedDps,
-  multiplier:mul,
-  damagePerHit:missing?null:Math.round(base.damagePerHit*mul*1e6)/1e6,
-  estimatedDps:missing?null:Math.round(base.estimatedDps*mul*1e6)/1e6,
+  multiplier:mul,channelMultipliers:effects.channelMultipliers,
+  damagePerHit:unavailable?null:Math.round(dmg*1e6)/1e6,
+  estimatedDps:unavailable?null:Math.round(dmg*ratio*1e6)/1e6,
   caveat:missing?'Unsupported equipped effect blocks a fully adjusted number.':
-   'Conditional multiplier is shown separately; actual game buff pipeline, intermediate rounding and animation timing are NOT validated by this preview.'
+   !channelAvailable?'No source-backed per-channel base amounts were available; per-type buff output withheld.':
+   'Global effects and optional body buffs applied as a separate WHAT-IF layer to each post-negation community-model channel. Real game buff stages, rounding and animation timing are not validated here.'
  };
 }

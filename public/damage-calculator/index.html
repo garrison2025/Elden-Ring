@@ -74,7 +74,7 @@
 <section class="panel" id="damage-situational-effects" aria-labelledby="damage-special-title">
 <div class="eyebrow">Special mechanics / Source-attributed conditions</div>
 <h2 id="damage-special-title">Situational talisman &amp; armor effects</h2>
-<p class="note">Choose the <strong>equipped</strong> items, then declare the attack, stance, HP and PvE/PvP conditions. Inactive effects do not boost damage. This is a separate source-backed <strong>multiplier preview</strong>, not a Tarnished.dev-tested final game damage result; the original damage formula above is unchanged.</p>
+<p class="note">Choose the <strong>equipped</strong> items and currently active aura/body buffs, then declare the attack, stance, HP and PvE/PvP conditions. Inactive effects do not boost damage. This is a separate source-backed <strong>multiplier preview</strong>, not a Tarnished.dev-tested final game damage result; the original damage formula above is unchanged.</p>
 <div class="damage-field-grid">
 <label class="field">Attack category
 <select id="damage-special-kind">
@@ -93,6 +93,18 @@
 <option value="Comet">Comet</option>
 <option value="Magic Glintblade">Magic Glintblade</option>
 <option value="Night Comet">Night Comet</option>
+</select></label>
+<label class="field">Aura buff (one active)
+<select id="damage-special-aura">
+<option value="">No aura buff</option>
+<option value="vow-incantation">Golden Vow · Incantation (15% PvE / 7.5% PvP)</option>
+<option value="vow-skill">Golden Vow · Ash of War (11.5% PvE / 2.5% PvP)</option>
+</select></label>
+<label class="field">Body buff (one active)
+<select id="damage-special-body">
+<option value="">No body buff</option>
+<option value="flame-grant">Flame, Grant Me Strength · physical + fire</option>
+<option value="exalted-flesh">Exalted Flesh · physical only</option>
 </select></label>
 <label class="field">Chest armor <select id="damage-special-chest">
 <option value="">None / different armor</option>
@@ -116,7 +128,7 @@
 </div>
 <p id="damage-special-status" role="status" aria-live="polite" class="note">Select equipped effects and conditions to preview.</p>
 <div id="damage-special-breakdown" class="damage-special-breakdown"></div>
-<p class="note">Multipliers are displayed as a <strong>conditional what-if layer after the base community estimate</strong>. This does not simulate game-specific buff stage ordering, intermediate truncation, stagger/poise, status buildup, durations, PvP attack coefficients or actual animation timings. Unknown eligible skills and Holy-PvP exceptions intentionally withhold adjusted totals.</p>
+<p class="note">Auras and body buffs are separately selectable, and physical/fire-only effects are applied <strong>per channel</strong>. Multipliers are a <strong>conditional what-if layer after the base community estimate</strong>. This does not simulate game-specific buff stage ordering, intermediate truncation, stagger/poise, status buildup, durations, PvP attack coefficients or actual animation timings. Unknown eligible skills and Holy-PvP exceptions intentionally withhold adjusted totals.</p>
 </section>
 <section class="panel" id="damage-v117-source-audit" aria-labelledby="damage-v117-source-audit-title">
 <h2 id="damage-v117-source-audit-title">Tarnished.dev v1.17 · directly observed damage result rows</h2>
