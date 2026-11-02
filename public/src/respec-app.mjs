@@ -1,10 +1,17 @@
 import {STATS,CLASSES,validateStats,compareRespec,parseSharedStats} from './core.mjs';
+import {findRespecExample} from './respec-seo-examples.mjs';
 const $=selector=>document.querySelector(selector);
-const origin=$('#origin'),before=$('#before-grid'),after=$('#after-grid');
+const origin=$('#origin'),before=$('#before-grid'),after=$('#after-grid'),extra=$('#respec-allow-extra');
 const statAbbr=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];
-origin.innerHTML=CLASSES.map(c=>`<option value="${c.name}">${c.name}${c.dlc?' · extra content':''}</option>`).join('');
-origin.value='Samurai';
 let selected=CLASSES.find(c=>c.name==='Samurai');
+const refreshClassOptions=()=>{
+ origin.innerHTML=CLASSES.filter(c=>!c.dlc||extra.checked)
+  .map(c=>`<option value="${c.name}">${c.name}${c.dlc?' · extra content':''}</option>`).join('');
+ if(!CLASSES.some(c=>c.name===selected.name&&(!c.dlc||extra.checked)))
+  selected=CLASSES.find(c=>c.name==='Samurai');
+ origin.value=selected.name;
+};
+refreshClassOptions();
 const display=(element,stats)=>{element.innerHTML=STATS.map((stat,i)=>`<label class="stat-field"><span>${stat}</span><input type="number" min="1" max="99" step="1" inputmode="numeric" data-stat="${i}" value="${stats[i]}"><small>${statAbbr[i]}</small></label>`).join('')};
 const read=element=>[...element.querySelectorAll('[data-stat]')].map(input=>input.value);
 const set=id=>$(id);
@@ -32,7 +39,17 @@ function render(){
    info('Your comparison runs locally. Respec does not change class or character level.');
  }catch(e){clear();info(e.message,true)}
 }
-origin.addEventListener('change',()=>{selected=CLASSES.find(c=>c.name===origin.value)||CLASSES[0];display(before,selected.stats);display(after,selected.stats);render()});
+origin.addEventListener('change',()=>{
+ const choice=CLASSES.find(c=>c.name===origin.value&&(!c.dlc||extra.checked));
+ if(!choice)return;
+ selected=choice;display(before,selected.stats);display(after,selected.stats);render();
+});
+extra.addEventListener('change',()=>{
+ const wasDisallowed=selected.dlc&&!extra.checked;
+ refreshClassOptions();
+ if(wasDisallowed){display(before,selected.stats);display(after,selected.stats)}
+ render();
+});
 before.addEventListener('input',render);after.addEventListener('input',render);
 set('#copy-current').addEventListener('click',()=>{display(after,read(before));render()});
 set('#reset-current').addEventListener('click',()=>{display(before,selected.stats);render()});
@@ -40,16 +57,34 @@ set('#reset-proposed').addEventListener('click',()=>{display(after,selected.stat
 set('#share-respec').addEventListener('click',async()=>{
  try{
    const a=validateStats(read(before),selected),b=validateStats(read(after),selected);
-   const url=query(location.pathname,{origin:selected.name,stats:a.join(','),planned:b.join(',')});
+   const url=query(location.pathname,{origin:selected.name,stats:a.join(','),planned:b.join(','),...(selected.dlc?{extra:'1'}:{})});
    try{await navigator.clipboard.writeText(url);info('Comparison URL copied. It includes only the selected class and stat values.')}
    catch{history.replaceState({},'',url);info('Comparison URL placed in address bar. Copy it to share.')}
  }catch(e){info(e.message,true)}
 });
-const params=new URLSearchParams(location.search),sharedClass=CLASSES.find(c=>c.name===params.get('origin'));
+const params=new URLSearchParams(location.search);
+const requestedClass=CLASSES.find(c=>c.name===params.get('origin'));
+const sharedClass=requestedClass&&(!requestedClass.dlc||params.get('extra')==='1')?requestedClass:null;
 if(sharedClass){
+ if(sharedClass.dlc){extra.checked=true;refreshClassOptions();}
  const a=parseSharedStats(params.get('stats')),b=parseSharedStats(params.get('planned'));
  if(a){try{validateStats(a,sharedClass);selected=sharedClass;origin.value=selected.name;display(before,a);
     if(b){validateStats(b,selected);display(after,b)}else display(after,a)
  }catch{info('Invalid shared stats were ignored.',true)}}
 }
+const sampleBox=$('#respec-examples');
+if(sampleBox)sampleBox.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-respec-example]');
+ if(!button||!sampleBox.contains(button))return;
+ const sample=findRespecExample(button.dataset.respecExample);
+ if(!sample)return;
+ const cls=CLASSES.find(c=>c.name===sample.origin&&!c.dlc);
+ if(!cls)return;
+ selected=cls;refreshClassOptions();
+ display(before,[...sample.before]);display(after,[...sample.after]);
+ render();
+ $('#respec-example-feedback').textContent='Loaded '+sample.name+
+  ' in the respec calculator. No locally saved build or weapon value was changed.';
+ $('#respec-result-title').scrollIntoView({behavior:'auto',block:'nearest'});
+});
 render();
