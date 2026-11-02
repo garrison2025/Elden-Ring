@@ -108,10 +108,11 @@ export function comparePoiseResultToPublicReference({maxEquipLoad,reservedWeight
  const names=combination.map(x=>x.name);
  const matchIndex=V117_ARMOR_POISE_REFERENCE.ranked.findIndex(x=>
   [x.head,x.chest,x.arms,x.legs].every((n,i)=>names[i]===n));
- return {status:poise===70&&matchIndex>=0?'SAME_POISE_AND_LISTED_REFERENCE_COMBINATION':
-  poise===70?'SAME_POISE_BUT_REFERENCE_RANK_NOT_PROVEN':'POISE_VALUE_MISMATCH',
-  reference:V117_ARMOR_POISE_REFERENCE,
+ return {status:poise===70&&matchIndex>=0?'OBSERVED_REFERENCE_ROW_VALUE_MATCH_ONLY':
+  poise===70?'SAME_VALUE_BUT_POOL_UNMATCHED':'DIFFERENT_VALUE_WITH_UNMATCHED_POOL',
+  reference:V117_ARMOR_POISE_REFERENCE,referenceRankingVerified:false,
+  candidatePoolVerified:false,fullSiteParity:false,
   listedReferenceRank:matchIndex>=0?matchIndex+1:null,
   localPoise:poise,
-  warning:'The local optimizer uses a different tie-break and candidate set. A matching maximum Poise does not prove the same ranking or 13-metric optimization.'};
+  warning:'Site and local candidate pools / tie-ranking are NOT the same. Even 70 = 70 is only a reference value coincidence or a selected quartet field match; 68 versus 70 is NOT an algorithm mismatch until the candidate pools, effects and ranking settings agree.'};
 }

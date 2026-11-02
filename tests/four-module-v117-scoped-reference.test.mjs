@@ -45,12 +45,15 @@ test('site Poise-only reference has observed rank order and conservative tie sta
    {name:'Gravebird Bracelets'}, {name:'Tree Sentinel Greaves'}
   ]};
  const seen=comparePoiseResultToPublicReference(options);
- assert.equal(seen.status,'SAME_POISE_AND_LISTED_REFERENCE_COMBINATION');
+ assert.equal(seen.status,'OBSERVED_REFERENCE_ROW_VALUE_MATCH_ONLY');
  assert.equal(seen.listedReferenceRank,2);
+ assert.equal(seen.candidatePoolVerified,false);
+ assert.equal(seen.fullSiteParity,false);
+ assert.equal(seen.referenceRankingVerified,false);
  assert.equal(comparePoiseResultToPublicReference({...options,
   combination:[{name:'Other'},{name:'Other'},{name:'Other'},{name:'Other'}]}).status,
-  'SAME_POISE_BUT_REFERENCE_RANK_NOT_PROVEN');
- assert.equal(comparePoiseResultToPublicReference({...options,poise:68}).status,'POISE_VALUE_MISMATCH');
+  'SAME_VALUE_BUT_POOL_UNMATCHED');
+ assert.equal(comparePoiseResultToPublicReference({...options,poise:68}).status,'DIFFERENT_VALUE_WITH_UNMATCHED_POOL');
  for(const extra of [{maxEquipLoad:50},{tier:'light'},{reservedWeight:1},
   {minPoise:1},{metric:'magic'},{excludedIds:['abc']},{lockedIds:{Head:'abc'}},
   {disabledSlots:['Legs']},{weighted:true}]){

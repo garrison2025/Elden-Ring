@@ -19,3 +19,13 @@ jobs:
         run: npm run verify:second-sorcery
       - name: Verify all FIVE distinct sorceries including charged Comet against 13 real double-Chromium scene matches
         run: npm run verify:five-sorceries
+      - name: Four advanced calculators numerical source reconstruction (site v1.17 only)
+        run: npm run verify:four-calculator-matrix
+      - name: Archive four-engine narrow numeric acceptance matrix
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: four-calculators-v117-numeric-matrix
+          path: .audit/four-calculators-v117-numeric-matrix.json
+          if-no-files-found: warn
+          retention-days: 30
