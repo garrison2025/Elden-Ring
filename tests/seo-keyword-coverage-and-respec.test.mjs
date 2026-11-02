@@ -71,6 +71,6 @@ test('all 130 keywords are preserved with their original source market boundarie
  assert.equal(numRows(reportCore),67);
  assert.equal(numRows(reportAux),63);
  assert.match(report,/市场未注明/);
- assert.match(report,/不得按 0 处理/);
+ assert.match(report,/不可按 0 处理/);
  assert.match(report,/26/);
 });
