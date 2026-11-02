@@ -62,3 +62,28 @@
 .qar-boss-direct-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.9rem 0}
 .qar-boss-direct-links a{max-width:100%;min-height:48px;white-space:normal;line-height:1.4;overflow-wrap:anywhere;text-align:center;display:flex;align-items:center;justify-content:center}
 @media(max-width:600px){.qar-boss-direct{padding:.85rem}.qar-boss-direct-links{grid-template-columns:1fr}}
+
+/* On-demand stat ROI and precise source-defined reinforcement comparison. */
+.qar-insights{margin:26px 0;min-width:0}
+.qar-insights-heading{margin:0 0 15px}
+.qar-insights-heading h2{margin:.35rem 0 .4rem;font-size:clamp(22px,3vw,30px)}
+.qar-insights-heading p{max-width:910px;line-height:1.65}
+.qar-insights-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.qar-insight-panel{min-width:0;margin:0!important}
+.qar-insight-panel h3{font-size:clamp(18px,2.5vw,23px);margin:0}
+.qar-insight-panel>p{line-height:1.6}
+.qar-insight-panel>.btn{margin:10px 0 12px;min-height:44px}
+.qar-insight-panel>.btn:disabled{opacity:.55;cursor:not-allowed}
+.qar-insight-table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border:1px solid #465950;border-radius:12px;margin:12px 0}
+.qar-insight-table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.qar-insight-table th,.qar-insight-table td{padding:10px 9px;font-size:12px;vertical-align:top;white-space:normal;overflow-wrap:break-word}
+.qar-insight-table thead th{position:sticky;top:0;background:#26362f;z-index:1}
+.qar-insight-table th:first-child,.qar-insight-table td:first-child{position:sticky;left:0;background:#1d2c29;z-index:2;text-align:left}
+.qar-insight-table thead th:first-child{z-index:3;background:#26362f}
+.qar-insight-table tbody tr:nth-child(even){background:rgba(125,157,131,.055)}
+.qar-insight-table tbody tr.qar-insight-current{background:rgba(224,183,102,.14)}
+.qar-insight-table tbody tr.qar-insight-warning{background:rgba(188,119,83,.13)}
+#qar-investment-results[hidden],#qar-upgrades-results[hidden]{display:none!important}
+.qar-insights a{color:#eac887}
+@media(max-width:1040px){.qar-insights-layout{grid-template-columns:1fr}}
+@media(max-width:520px){.qar-insight-panel{padding:18px!important}.qar-insight-panel>.btn{width:100%}.qar-insights{overflow-x:clip}.qar-insight-table{min-width:610px}}

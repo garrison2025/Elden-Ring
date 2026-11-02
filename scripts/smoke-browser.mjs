@@ -992,6 +992,32 @@ try{
  assert.equal(await evaluate("document.querySelector('#qar-reference-check')?.hidden"),true,
   'Fictional data must never offer a real Tarnished.dev reference result comparison');
 
+ // The main tool now exposes two opt-in analyses that reuse the existing AR
+ // Worker, not a new calculation engine. Test the fictional fixture first.
+ assert.equal(await evaluate("document.querySelector('#qar-investment-results').hidden"),true);
+ assert.equal(await evaluate("document.querySelector('#qar-upgrades-results').hidden"),true);
+ await evaluate("document.querySelector('#qar-investment-run').click()");
+ await waitFor("document.querySelectorAll('#qar-investment-rows tr').length===15",
+  'Five attributes × 1/5/10 stat investment rows render in browser');
+ const fictionalInvestment=await evaluate("({basis:document.querySelector('#qar-investment-basis').textContent,rows:document.querySelectorAll('#qar-investment-rows tr').length,first:document.querySelector('#qar-investment-rows tr')?.textContent})");
+ assert.match(fictionalInvestment.basis,/FICTIONAL DEMO.*baseline 136/);
+ assert.equal(fictionalInvestment.rows,15);
+ assert.match(fictionalInvestment.first,/STR \+1/);
+ await evaluate("document.querySelector('#qar-upgrades-run').click()");
+ await waitFor("document.querySelectorAll('#qar-upgrades-rows tr').length===2",
+  'Only +0/+1 source-supplied reinforcement rows render for fictional test weapon');
+ const fictionalUpgrades=await evaluate("({rows:[...document.querySelectorAll('#qar-upgrades-rows tr')].map(tr=>tr.textContent),basis:document.querySelector('#qar-upgrades-basis').textContent})");
+ assert.match(fictionalUpgrades.basis,/FICTIONAL DEMO/);
+ assert.match(fictionalUpgrades.rows[0],/\+0.*136.*152/);
+ assert.match(fictionalUpgrades.rows[1],/\+1.*151/);
+ await evaluate("(()=>{const input=document.querySelector('#qar-str');input.value='41';input.dispatchEvent(new Event('input',{bubbles:true}));input.value='40';input.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#qar-investment-results').hidden&&document.querySelector('#qar-upgrades-results').hidden"),true,
+  'Editing a combat stat immediately hides stale stat investment and upgrade results');
+ await waitFor("document.querySelector('#qar-onehand')?.textContent==='136'",
+  'Source result returns to the restored invented 136 AR baseline');
+ console.log('[AR INSIGHTS DEMO] 15 stat ROI rows, +0/+1 curve and stale-input invalidation PASS.');
+
+
  assert.equal(await evaluate("document.querySelector('#qar-rank-panel').hidden"),false,
   'AR ranking appears only after user-loaded source');
  await evaluate("(()=>{const q=document.querySelector('#qar-rank-search');q.value='Fictional';q.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#qar-rank-run').click()})()");
@@ -1193,6 +1219,21 @@ try{
    !sourceStatus.includes('Could not'), 'Pinned source fetch failed in real Chrome: '+sourceStatus);
   await waitFor("document.querySelector('#qar-onehand')?.textContent==='172'",
    'Real pinned v1.17 source AR matches verified Tarnished.dev Uchigatana Standard +0 40/40');
+
+  await evaluate("document.querySelector('#qar-upgrades-run').click()");
+  await waitFor("document.querySelectorAll('#qar-upgrades-rows tr').length===26",
+   'Real Standard Uchigatana source has supported +0..+25 upgrade levels');
+  const sourceUpgrades=await evaluate("(()=>{const rows=document.querySelectorAll('#qar-upgrades-rows tr');return {count:rows.length,start:rows[0].textContent,end:rows[25].textContent,basis:document.querySelector('#qar-upgrades-basis').textContent}})()");
+  assert.equal(sourceUpgrades.count,26);
+  assert.match(sourceUpgrades.start,/\+0.*172.*180/);
+  assert.match(sourceUpgrades.end,/\+25.*491/);
+  assert.match(sourceUpgrades.basis,/Pinned v1\.17 community parameters/);
+  await evaluate("document.querySelector('#qar-investment-run').click()");
+  await waitFor("document.querySelectorAll('#qar-investment-rows tr').length===15",
+   'Real Standard Uchigatana +0 source-derived five-stat investment preview');
+  assert.match(await evaluate("document.querySelector('#qar-investment-basis').textContent"),/baseline 172 nominal AR/);
+  console.log('[AR REAL INSIGHTS] Public pinned v1.17 source: Uchigatana 26 upgrade steps 172 to 491 and 15 stat deltas PASS.');
+
 
   await evaluate("(()=>{const q=document.querySelector('#qar-rank-search');q.value='Uchigatana';q.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#qar-rank-run').click()})()");
   await waitFor("document.querySelector('#qar-rank-results')?.hidden===false&&document.querySelectorAll('#qar-rank-rows tr').length>1",
