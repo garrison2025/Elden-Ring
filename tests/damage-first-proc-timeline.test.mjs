@@ -73,3 +73,16 @@ test('UI contains opted-in timeline and keeps confirmed proc equipment separate'
   assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/not a confirmed nearby status event/i);
 });
+
+test('composed fractional stage factors retain full internal precision, never truncate to 3 decimals',()=>{
+ const r=calc({damageMultiplier:1.155,afterProcAttackMultiplier:1.155,
+  afterNegationMultiplier:1.125,afterProcTakenMultiplier:1.125});
+ // Before crossing, only base stage factors apply.
+ assert.equal(r.rows[0].damagePerHit,116.94375);
+ assert.equal(r.rows[1].damagePerHit,233.8875);
+ // After crossing, both independently validated 1.155 factors are
+ // multiplied inside the formula, not rejected/truncated to 1.334.
+ assert.equal(r.rows[2].damagePerHit,405.21009375);
+ assert.equal(r.rows[2].appliedAttackMultiplier,1.155);
+ assert.equal(r.rows[2].appliedTakenMultiplier,1.125);
+});
