@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10161d">
+<meta name="robots" content="noindex,nofollow">
+<title>Elden Ring Weapon Comparison Table – 2–4 Builds | Build Lab</title>
+<meta name="description" content="Compare 2–4 Elden Ring weapon variants side by side with separate affinities, reinforcement levels, shared combat attributes and five nominal AR components. Source-limited v1.17 research tool.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.wc-page{padding-bottom:50px}.wc-hero{background:radial-gradient(circle at 80% 0,rgba(214,173,91,.11),transparent 50%),linear-gradient(140deg,#172125,#10161d);border:1px solid #40534f;border-radius:20px;padding:32px;margin:24px 0}
+.wc-hero h1{font-size:clamp(32px,4vw,52px);line-height:1.1;letter-spacing:-.035em;max-width:800px}
+.wc-hero p{max-width:840px;line-height:1.65}
+.wc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.wc-card{min-width:0;margin:0}.wc-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wc-card-header h3{margin:0}.wc-card-header button{padding:7px 12px;font-size:12px}
+.wc-card .field{display:block;margin-top:14px}.wc-card input,.wc-card select{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box;margin-top:8px}
+.wc-card .wc-hint{color:#bbcbc6;font-size:12px;line-height:1.55;min-height:34px;overflow-wrap:anywhere}
+.wc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.wc-stats label{min-width:0;font-size:12px;color:#c5d4cb}.wc-stats input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:7px}
+.wc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.wc-actions button{min-height:44px}
+.wc-source{margin-bottom:20px}.wc-source p{line-height:1.6}
+.wc-source button:disabled,.wc-actions button:disabled{opacity:.55;cursor:not-allowed}
+.wc-status{background:#22352f;color:#e0e8dd;padding:12px;border-radius:10px;line-height:1.5;overflow-wrap:anywhere}
+.wc-status[data-state="error"]{background:#3c2522;color:#ffcebd}
+.wc-table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border:1px solid #4a5c54;border-radius:12px}
+.wc-table{width:100%;min-width:740px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.wc-table th,.wc-table td{text-align:right;padding:12px 14px;border-bottom:1px solid #3c4c46;font-size:13px;overflow-wrap:anywhere}
+.wc-table thead th{font-size:12px;color:#e4ca8b;background:#27332e;position:sticky;top:0}
+.wc-table th.wc-metric{position:sticky;left:0;z-index:2;min-width:135px;text-align:left;background:#202b2b}
+.wc-table thead th.wc-metric{z-index:3;background:#27332e}
+.wc-output p{line-height:1.6}.wc-guide{margin-top:18px}.wc-guide p{line-height:1.65}.wc-page a{overflow-wrap:anywhere}
+.wc-toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer}.wc-toggle input{width:19px;height:19px}
+#wc-share-link{width:100%;box-sizing:border-box;margin-top:12px}
+@media(max-width:720px){.wc-grid{grid-template-columns:1fr}.wc-hero{padding:23px;margin-top:12px}.wc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.wc-hero h1{font-size:clamp(29px,8vw,41px)}}
+@media(max-width:440px){.wc-actions .btn{width:100%}.wc-page{overflow-x:clip}}
+@media(prefers-reduced-motion:reduce){.wc-page *{animation:none!important;transition:none!important}}
+</style></head><body data-page="weapon-compare">
+<header class="site-header"><div class="container header-inner"><a class="brand" href="../" aria-label="Build Lab homepage"><span class="brand-mark" aria-hidden="true">✧</span><span>BUILD<span class="gold">LAB</span></span></a><nav class="nav" aria-label="Main navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../class-optimizer/">Class Optimizer</a><a href="../level-rune-calculator/">Rune Calculator</a><a href="../equip-load-calculator/">Equip Load</a></nav><details class="mobile-menu"><summary aria-label="Open main navigation">Menu ☰</summary><nav aria-label="Mobile navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../class-optimizer/">Class Optimizer</a><a href="../level-rune-calculator/">Rune Calculator</a><a href="../equip-load-calculator/">Equip Load</a></nav></details><a class="header-status" href="../validation-status/">Accuracy record</a></div></header>
+<main class="container wc-page">
+<section class="wc-hero">
+<div class="eyebrow">Weapon Intelligence · Independent side-by-side task</div>
+<h1>Elden Ring Weapon Comparison Table</h1>
+<p>Compare <strong>two to four weapons</strong>, each with its own source-defined affinity and upgrade. All choices share the same five offensive attributes and grip mode. See physical, magic, fire, lightning and holy nominal Attack Rating separately, including a difference against your first choice.</p>
+<span class="pill">Uncertified v1.17 reference calculator · No gameplay damage ranking</span>
+</section>
+<section class="panel wc-source" aria-labelledby="wc-source-heading">
+<h2 id="wc-source-heading">01. Load numerical data explicitly</h2>
+<p>To avoid bundling third-party game parameters or relying on a paid API, this tool loads the same pinned v1.17 public community JSON as the <a href="../weapon-ar-calculator/">single-weapon AR calculator</a>, only after you click. Calculation then runs entirely in the browser. The file is not an official current-game database or evidence of permission to redistribute it.</p>
+<button id="wc-load-source" class="btn" type="button">Load public v1.17 data</button>
+<p id="wc-source-status" class="wc-status" role="status" aria-live="polite">No parameters loaded. The source is never fetched automatically.</p>
+<p class="note">Read the <a id="wc-source-link" href="https://github.com/ThomasJClark/elden-ring-weapon-calculator">pinned community data source</a> and <a href="../validation-status/">project validation notes</a>. The source data is not sent to our server or stored in your browser between visits.</p>
+</section>
+<section class="panel" aria-labelledby="wc-build-heading">
+<h2 id="wc-build-heading">02. Shared combat attributes</h2>
+<p>Both to all four choices use these exact same five attributes. The two-handed switch applies to each source-defined weapon's supported grip rule; paired or forced grip weapons may respond differently.</p>
+<div class="wc-stats" id="wc-stats">
+<label>Strength (STR)<input id="wc-str" type="number" min="1" max="99" step="1" inputmode="numeric" value="40"></label>
+<label>Dexterity (DEX)<input id="wc-dex" type="number" min="1" max="99" step="1" inputmode="numeric" value="40"></label>
+<label>Intelligence (INT)<input id="wc-int" type="number" min="1" max="99" step="1" inputmode="numeric" value="10"></label>
+<label>Faith (FAI)<input id="wc-fai" type="number" min="1" max="99" step="1" inputmode="numeric" value="10"></label>
+<label>Arcane (ARC)<input id="wc-arc" type="number" min="1" max="99" step="1" inputmode="numeric" value="10"></label>
+</div>
+<label class="wc-toggle"><input type="checkbox" id="wc-twohand"> Two-handed grip (weapon mechanics permitting)</label>
+</section>
+<section aria-labelledby="wc-choices-title">
+<h2 id="wc-choices-title">03. Choose distinct weapon configurations</h2>
+<p>Select exact names from the loaded v1.17 variants. Each card has its <strong>own upgrade level</strong>; unsupported reinforcement is never guessed or interpolated. You can compare a weapon against a different affinity or upgrade of itself.</p>
+<div id="wc-cards" class="wc-grid"></div>
+<div class="wc-actions"><button id="wc-add" type="button" class="btn alt" disabled>Add a weapon (max 4)</button><button id="wc-compare" type="button" class="btn" disabled>Compare 2–4 weapons</button></div>
+<p id="wc-feedback" class="wc-status" role="status" aria-live="polite">Choose two weapons after loading the reference source. Results are source-scoped estimates.</p>
+</section>
+<section class="panel wc-output" id="wc-output" aria-labelledby="wc-output-title" hidden>
+<h2 id="wc-output-title">04. Your side-by-side AR results</h2>
+<p id="wc-result-basis"></p>
+<div class="wc-table-wrap" role="region" tabindex="0" aria-label="Scrollable weapon comparison table"><table class="wc-table"><tbody id="wc-body"></tbody></table></div>
+<p id="wc-result-scope" class="note"></p>
+<div class="wc-actions"><button id="wc-share" class="btn alt" type="button" disabled>Copy configuration link</button></div>
+<label class="field">Share URL (only chosen names, upgrades, grip and stats; <strong>not</strong> source data)<input id="wc-share-link" type="text" readonly value=""></label>
+</section>
+<section class="panel info wc-guide">
+<h2>How to interpret a weapon comparison</h2>
+<p><strong>Nominal Attack Rating (AR)</strong> is not the health removed from an enemy. Two weapons with the same total AR can deal different actual damage depending on physical/elemental split, enemy defenses, attack animation, motion values, buffs, skill effects and status buildup. Unmet minimum requirements are flagged rather than quietly treated as a valid recommendation.</p>
+<p>For example, a prior source-site browser comparison for Standard Uchigatana with STR 40, DEX 40, INT/FAI/ARC 10 reported <strong>172 nominal AR at +0 with one hand</strong>, and <strong>491 at +25</strong>. These observations illustrate why upgrade levels must be compared explicitly; they do not certify another weapon, affinity, patch or target enemy. <a href="https://github.com/garrison2025/Elden-Ring/blob/main/docs/ONE_CLICK_WEAPON_AR_CALCULATOR_20261031.md">See the historical test conditions.</a></p>
+<p><strong>Scope:</strong> This is a v1.17 third-party reference research calculator, not an officially verified current App 1.17.2 / Regulation 1.17.3 in-game damage model. Actual game-client goldens, legal use of game-derived data, and SEO content audit are independent. This page is <code>noindex</code> until those gates pass. Shared query parameters never create a new indexed landing page.</p>
+</section>
+<nav class="related-tools" aria-label="Related calculators"><span class="eyebrow">More calculations</span><a href="../weapon-ar-calculator/">Single Weapon AR</a><a href="../weapon-database/">Weapon Database</a><a href="../build-planner/">Build Planner</a><a href="../damage-calculator/">Damage Lab (research)</a><a href="../stat-calculator/">Stats (limited)</a></nav>
+</main>
+<footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ BUILD LAB</a><p>Unofficial fan-made tools. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy &amp; Sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>
+<script type="module" src="../src/weapon-compare-app.mjs"></script>
+</body></html>
