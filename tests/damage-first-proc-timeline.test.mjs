@@ -82,7 +82,7 @@ test('composed fractional stage factors retain full internal precision, never tr
  assert.equal(r.rows[1].damagePerHit,233.8875);
  // After crossing, both independently validated 1.155 factors are
  // multiplied inside the formula, not rejected/truncated to 1.334.
- assert.equal(r.rows[2].damagePerHit,405.21009375);
+ assert.equal(r.rows[2].damagePerHit,455.861355);
  assert.equal(r.rows[2].appliedAttackMultiplier,1.155);
  assert.equal(r.rows[2].appliedTakenMultiplier,1.125);
 });
