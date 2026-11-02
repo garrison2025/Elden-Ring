@@ -284,6 +284,7 @@ const renderCompare=result=>{
   }catch{
    // Unsupported or ambiguous source components must not produce a link.
    damageLink.hidden=true;
+   $('qar-boss-direct').hidden=true;
   }
  }
  const caveats=[];
