@@ -283,6 +283,32 @@
 <div class="table-wrap"><table class="datatable"><thead><tr><th>Move / landed hit</th><th>MV %</th><th>Buildup</th><th>Meter*</th><th>Threshold at hit</th><th>Damage phase</th><th>After-proc attack factor</th><th>After-proc taken factor</th><th>Hit damage</th><th>Manual proc burst</th><th>Total</th></tr></thead><tbody id="damage-timeline-rows"></tbody></table></div>
 <p class="note">*Meter is not modeled after first proc unless an explicit Blood Loss correction ID is selected. Repeated Blood Loss assumes immediate meter reset, zero decay and the same user-entered extra damage on every proc. Other statuses remain first-proc only. Enemy IDs, actual hit timestamps, active-status lockouts, buff expiry, game-client rounding and current-regulation parity are not established. All multipliers and extra damage remain user-supplied, <strong>not default Elden Ring values</strong>.</p>
 </section>
+<section class="panel" id="damage-evidence-lab" aria-labelledby="damage-evidence-heading">
+<div class="eyebrow">Evidence / independent observation required</div>
+<h2 id="damage-evidence-heading">Compare actual per-hit readings · local evidence draft</h2>
+<p class="note"><strong>Not a game-client golden sample.</strong> First calculate the exact multi-hit timeline above. Then transcribe the <em>observed HP loss per landed hit (including any proc burst)</em> and the actual hits that produced Blood Loss or another status. Attach your own original game title screenshot and gameplay frame; only their local SHA-256 fingerprints are saved in the exported JSON. The app does <strong>not</strong> see or authenticate the images, nor can two screenshots prove an entire attack sequence.</p>
+<p id="damage-evidence-status" class="note" role="status" aria-live="polite">No current calculated timeline. Use “Calculate per-hit status phases” above first.</p>
+<div class="damage-field-grid">
+<label class="field">Capture sample ID <input id="damage-evidence-sample-id" type="text" maxlength="64" placeholder="e.g. godrick-repeat-001" autocomplete="off"></label>
+<label class="field">Observed date (local game recording) <input id="damage-evidence-date" type="date"></label>
+<label class="field">App version (as shown in-game) <input id="damage-evidence-app-version" type="text" maxlength="24" placeholder="e.g. 1.17.2" autocomplete="off"></label>
+<label class="field">Regulation version (as shown in-game) <input id="damage-evidence-reg-version" type="text" maxlength="24" placeholder="e.g. 1.17.3" autocomplete="off"></label>
+<label class="field">Game platform <select id="damage-evidence-platform"><option value="">Select actual platform</option><option>PC / Windows</option><option>PlayStation 4</option><option>PlayStation 5</option><option>Xbox One</option><option>Xbox Series X|S</option></select></label>
+<label class="field">Observed total damage per landed hit, including proc burst <input id="damage-evidence-hit-values" type="text" maxlength="2400" placeholder="e.g. 90, 180, 270 (must match hit count)" autocomplete="off"></label>
+<label class="field">Observed status-proc hit indices (1-based; write 'none' if none) <input id="damage-evidence-proc-hits" type="text" maxlength="2400" placeholder="e.g. 2, 5 or none" autocomplete="off"></label>
+<label class="field">Original App/Regulation title screenshot (PNG/JPEG/WebP, ≤12MB) <input id="damage-evidence-title-image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+<label class="field">Original gameplay hit screenshot (PNG/JPEG/WebP, ≤12MB) <input id="damage-evidence-gameplay-image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+</div>
+<div class="workbench-actions">
+<button id="damage-evidence-compare" type="button" class="btn">Compare observed hits</button>
+<button id="damage-evidence-export" type="button" class="btn alt" disabled>Export UNREVIEWED JSON</button>
+<button id="damage-evidence-clear" type="button" class="btn alt">Clear local draft</button>
+</div>
+<p id="damage-evidence-feedback" class="note" role="status" aria-live="polite">Manual transcription only. No API, upload, account or persistent storage. A matching number does not prove accuracy.</p>
+<div id="damage-evidence-summary" class="note">No observed evidence compared.</div>
+<div class="table-wrap"><table class="datatable"><thead><tr><th>Landed hit</th><th>Move</th><th>Experimental prediction</th><th>Observed total</th><th>Observed − prediction</th><th>Phase</th></tr></thead><tbody id="damage-evidence-rows"></tbody></table></div>
+<p class="note"><strong>Release gate:</strong> exports are explicitly <code>UNREVIEWED-PLAYER-COMBAT-TRANSCRIPTION</code>, not approved fixtures. Original footage, game version, weapon stats, enemy state, actual hit count and damage readout must be independently checked before any result can be considered a verified game-client golden. Integer-rounded agreement is only a comparison statistic; exact model stage rounding and source eligibility are still unverified.</p>
+</section>
 <section class="panel damage-method">
 <h2>How this preview works</h2>
 <p><strong>For each damage type:</strong> Attack Rating × selected motion value × pre-defense multiplier → defense-ratio attenuation → enemy percentage negation → post-negation multiplier. The five remaining amounts are added for damage per hit; estimated DPS multiplies by the user's attacks-per-second value.</p>
@@ -296,4 +322,5 @@
 </main>
 <footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ BUILD LAB</a><p>Unofficial fan-made tools. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy & sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>
 <script type="module" src="../src/damage-reference-app.mjs"></script>
+<script type="module" src="../src/damage-evidence-app.mjs"></script>
 </body></html>
