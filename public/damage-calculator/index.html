@@ -257,6 +257,17 @@
 <label class="field">Hypothetical post-negation taken-damage factor after proc <input id="damage-timeline-post-taken" type="number" min="0" max="5" step=".001" value="1"></label>
 <label class="field">Manually supplied extra proc damage on crossing hit <input id="damage-timeline-burst" type="number" min="0" max="1000000" step=".001" value="0"></label>
 </div>
+<div class="panel damage-boss-source-panel">
+<h3>Boss Blood Loss reference · NG solo only</h3>
+<p class="note">Two named, community-reported encounter snapshots. The picker fills only the <strong>first Blood Loss threshold</strong> and its matching resistance correction ID. <strong>Weapon AR, enemy defense and damage negation remain manually entered</strong>, and the tool does not imply actual enemy damage accuracy. NG+, multiplayer and other boss encounters are unsupported by these snapshots.</p>
+<label class="field">Select a specific encounter (no automatic lookup)
+<select id="damage-boss-bleed-select">
+<option value="">Manual inputs — no boss selected</option>
+</select></label>
+<button type="button" class="btn alt" id="damage-boss-bleed-apply">Use this boss's cited Blood Loss thresholds</button>
+<p id="damage-boss-bleed-message" class="note" role="status" aria-live="polite">Nothing applied. Choose an encounter to copy source-reported thresholds into the experimental timeline.</p>
+<p class="note">Boss tables: <a href="https://eldenring.wiki.gg/wiki/Godrick_the_Grafted" target="_blank" rel="noopener noreferrer">Godrick the Grafted</a> · <a href="https://eldenring.wiki.gg/wiki/Malenia" target="_blank" rel="noopener noreferrer">Malenia, Blade of Miquella</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction</a>.</p>
+</div>
 <label class="field">Optional Blood Loss resistance correction ID (only if verified for your specific enemy)
 <select id="damage-timeline-blood-correction"><option value="">Not known — first proc only</option></select></label>
 <p class="note">For Blood Loss only, a known correction ID allows a <strong>hypothetical</strong> second/third proc after the buildup meter resets. Each source-table correction REPLACES the previous bonus on the base threshold. Selecting a correction ID does not identify your enemy or validate its resistance. <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction source</a>.</p>
