@@ -469,3 +469,18 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .research-cards .tool-card .tool-icon{color:#b8c9ca}
 .research-cards .tool-card h3{font-size:clamp(18px,2vw,23px)}
 @media(max-width:700px){.home-research .section-head{align-items:start;flex-direction:column;gap:.45rem}}
+
+/* Crawlable respec worked examples remain useful before JS enhancement. */
+.respec-extra-toggle{display:inline-flex;gap:.65rem;align-items:center;font-size:.86rem;line-height:1.5;color:#e7d1a4;cursor:pointer;padding:.5rem 0}
+.respec-extra-toggle input{width:20px;height:20px;flex-shrink:0;accent-color:var(--gold)}
+.respec-seo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.respec-seo-example{border:1px solid #465b60;border-radius:12px;padding:.85rem;background:#1b2830;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.respec-seo-example h3{font-size:1.05rem;color:#f1ce9c;line-height:1.35;margin:0}
+.respec-seo-example p{font-size:.83rem;line-height:1.6;margin:0}
+.respec-seo-example .table-wrap{overflow-x:auto;max-width:100%}
+.respec-seo-example table{min-width:280px;font-variant-numeric:tabular-nums}
+.respec-seo-example .datatable th,.respec-seo-example .datatable td{font-size:.74rem;padding:.38rem .3rem}
+.respec-seo-example .btn{margin-top:auto;min-height:44px;white-space:normal;line-height:1.4}
+#respec-example-feedback{border-left:3px solid #b89a63;padding:.5rem .75rem;background:#243139}
+@media(max-width:1100px){.respec-seo-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.respec-seo-example{padding:.7rem}.respec-seo-grid{gap:.55rem}}
