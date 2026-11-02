@@ -1323,6 +1323,25 @@ try{
  await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
   'Physical AR 500 and defense 100 computes source-model damage');
  assert.equal(await evaluate("document.querySelectorAll('#damage-enemy-fields tr').length"),8);
+ // Special combat effects are source-attributed and condition-gated. Existing
+ // basic damage value must stay unchanged through the independent preview.
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  'No equipped special effect is active by default');
+ await evaluate("(()=>{const x=document.querySelector('[data-effect-id=claw]');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}));const kind=document.querySelector('#damage-special-kind');kind.value='jump';kind.dispatchEvent(new Event('change',{bubbles:true}));const chest=document.querySelector('#damage-special-chest');chest.value='raptor';chest.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1.265'",
+  'Claw and Raptor chest multiply for jump melee; no flat summation');
+ assert.equal(await evaluate("document.querySelector('#damage-total').textContent"),'420.248',
+  'Special effects preview must not silently modify validated base damage formula');
+ assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'531.614');
+ await evaluate("(()=>{const kind=document.querySelector('#damage-special-kind');kind.value='normal';kind.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-factor')?.textContent==='×1'",
+  'Jump-only effects immediately deactivate on normal attack');
+ await evaluate("(()=>{const a=document.querySelector('[data-effect-id=alexander]');const w=document.querySelector('[data-effect-id=warrior]');a.checked=true;w.checked=true;w.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("document.querySelector('#damage-special-status')?.textContent.includes('cannot be equipped together')",
+  'The two Alexander shard variants cannot be combined');
+ assert.equal(await evaluate("document.querySelector('#damage-special-hit').textContent"),'—',
+  'An invalid equipment combination cannot publish a numeric adjusted hit');
+
  await evaluate("(()=>{const e=document.querySelector('#damage-neg-physical');e.value='20';e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-total')?.textContent==='336.198'",
   'Enemy physical negation applies after individual flat defense');
