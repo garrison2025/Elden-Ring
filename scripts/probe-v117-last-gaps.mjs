@@ -76,7 +76,8 @@ async function choose({placeholder,name,type='multi'}){
    const label=[...document.querySelectorAll('span,div')].find(e=>e.children.length===0&&e.textContent?.trim()===placeholder);
    el=label?.parentElement?.parentElement;
   }
-  const trigger=el?.querySelector('.p-multiselect-trigger,.p-dropdown-trigger')||el;
+  if(placeholder==='Search weapons...')el=document.getElementById('select-weapons')||el;
+  const trigger=placeholder==='Search weapons...'?el:(el?.querySelector('.p-multiselect-trigger,.p-dropdown-trigger')||el);
   if(!trigger)return{found:false,labels:[...document.querySelectorAll('.p-multiselect-label,.p-dropdown-label')].map(x=>x.textContent.trim()).slice(0,35)};
   const p=trigger.getBoundingClientRect();
   trigger.scrollIntoView({block:'center',behavior:'instant'});
@@ -154,13 +155,16 @@ async function damage(){
  const selectors=await page(function(){return [...document.querySelectorAll('.p-dropdown,.p-multiselect')].map(x=>({text:x.parentElement?.innerText?.trim().slice(0,95),
   label:x.querySelector('.p-dropdown-label,.p-multiselect-label')?.textContent?.trim()??''})).filter(x=>/moveset|moveset|enemy|NG/i.test(x.text)).slice(0,30)});
  const movesetTarget=selectors.find(x=>x.label==='Select Moveset...');
- const move=movesetTarget?await choose({placeholder:'Select Moveset...',name:'R1'}):{ok:false,why:'No R1 option specified or selector missing'};
+ const move=movesetTarget?await choose({placeholder:'Select Moveset...',name:'1-Handed R1 1',type:'single'}):{ok:false,why:'No moveset selector'};
+ const actualMove=await page(capture);
+ const changedDefense=move.ok?await keyboard('Physical Defense',150):{ok:false,reason:'Moveset not selected'};
  const show=await button('Show Table');if(show.ok)await sleep(1450);
  const site=await page(capture);
  return{scenario:'Wretch STR15 DEX20 Uchigatana +25 Standard, default enemy, test available R1 option',changes,weapon,selectors,move,show,
   controlIds:baseline.inputs.filter(x=>/def|neg|ng|pvp|moveset/i.test(x.id)).map(x=>({id:x.id,value:x.value})),
+  selectedMovesetAfter:actualMove.controlLabels.filter(x=>x.includes('R1')),changedDefense,
   sourceTail:site.tail.slice(-10000),
-  status:weapon.ok&&show.ok?'REAL_DAMAGE_RESULT_OBSERVED_MOVES_UNVERIFIED':'REFERENCE_DAMAGE_UNOBSERVABLE'};
+  status:weapon.ok&&show.ok&&move.ok&&changedDefense.ok?'SAME_INPUT_REAL_MOVE_TARGET_OBSERVED':'REFERENCE_DAMAGE_MOVES_UNOBSERVABLE'};
 }
 async function spell(){
  const rows=[];
@@ -184,27 +188,36 @@ async function build(){
  const tear=await choose({placeholder:'Search equipped Crystal Tears for Physick...',name:'Intelligence-knot Crystal Tear'});
  const selected=await page(capture);
  const controls=['activate-rune','activate-physick'];
- const toggles=[];
- for(const id of controls){
-  const info=await page(function(id){const e=document.getElementById(id);if(!e)return{found:false};
-   const el=e.closest('label')||e.parentElement;
-   const r=el.getBoundingClientRect();el.scrollIntoView({block:'center',behavior:'instant'});
-   const n=el.getBoundingClientRect();
-   return{found:true,id,checked:e.checked,disabled:e.disabled,html:el.outerHTML.slice(0,270),
-     x:n.left+n.width/2,y:n.top+n.height/2,width:innerWidth,height:innerHeight};
+ const toggles=[],snapshots=[];
+ for(const id of ['activate-rune','activate-physick','activate-rune','activate-physick']){
+  const info=await page(function(id){
+   const e=document.getElementById(id);if(!e)return{found:false};
+   const el=e.closest('.p-inputswitch,[data-pc-name="inputswitch"],label')||e.parentElement?.parentElement||e;
+   el.scrollIntoView({block:'center',behavior:'instant'});
+   const target=el.querySelector('.p-inputswitch-slider,.p-toggleswitch-slider')||el;
+   const n=target.getBoundingClientRect();
+   return{found:true,id,checked:e.checked,disabled:e.disabled,
+    html:el.outerHTML.slice(0,600),x:n.left+n.width/2,y:n.top+n.height/2,
+    width:innerWidth,height:innerHeight};
   },id);
   const clicked=info.found&&!info.disabled&&await pointer(info);
   const after=await page(function(id){const e=document.getElementById(id);return{checked:e?.checked,value:e?.value}},id);
   toggles.push({id,info,clicked,after});
+  snapshots.push({afterClick:id,
+   checked:await page(function(ids){return ids.map(id=>({id,checked:document.getElementById(id)?.checked}))},controls),
+   state:await page(capture)});
  }
  const result=await page(capture);
  const subset=state=>Object.fromEntries(['finalvigor','finalmind','finalendurance','finalstrength',
   'finaldexterity','finalintelligence','finalfaith','finalarcane',
   'HP','FP','Stamina','Equip Load','Physical Defense','Magic Defense'].map(id=>[id,state.inputs.find(e=>e.id===id)?.value??null]));
  return{scenario:'Unbuffed Wretch10, selected Godrick Great Rune and INT-knot tear, actually click activation controls',rune,tear,
-  baseline:subset(before),selected:subset(selected),activated:subset(result),toggles,
+  baseline:subset(before),selected:subset(selected),
+  stateTransitions:snapshots.map(x=>({clicked:x.afterClick,checkboxes:x.checked,fields:subset(x.state)})),
+  afterAllToggles:subset(result),toggles,
   activatedCheckboxes:controls.map(id=>({id,checked:result.inputs.find(e=>e.id===id)?.checked})),
-  status:rune.ok&&tear.ok&&toggles.every(x=>x.clicked)?'ACTIVATION_TOGGLES_CLICKED':'REFERENCE_ACTIVATION_UNOBSERVABLE'};
+  status:rune.ok&&tear.ok&&toggles.every(x=>x.clicked)&&toggles.some(x=>x.after.checked)?
+   'FOUR_REAL_ACTIVATION_STATES_OBSERVED':'REFERENCE_ACTIVATION_UNOBSERVABLE'};
 }
 async function main(){
  profile=await mkdtemp(join(tmpdir(),'v117-last-'+task+'-'+pass+'-'));
