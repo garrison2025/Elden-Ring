@@ -137,15 +137,15 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/'];
+ const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/'];
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
   'Unexpected indexed routes: seven reviewed wave-three pages are approved');
- assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-wave3':
+ assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-eight-routes':
   research?'research-noindex':'explicit-review-fixture'),'Build release mode is not grounded');
  const headers=await read('_headers');
  const seoWithheld=[
   'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
-  'weapon-database','validation-status','respec-planner',
+  'weapon-database','validation-status',
   'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'
  ];
  for(const slug of seoWithheld){
