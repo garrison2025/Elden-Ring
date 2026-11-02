@@ -1,0 +1,36 @@
+name: v1.17 five new cross-catalyst spell combinations, two browser passes
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/probe-tarnished-v117-cross-catalyst.mjs
+      - .github/workflows/v117-cross-catalyst-live.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  direct-site-v117-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [great25, swift25, arc20, comet20, comet25]
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture real public v1.17 rows and independently compare pinned regulation spell scaling
+        env:
+          V117_CROSS_CASE: ${{ matrix.scenario }}
+          V117_CROSS_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-tarnished-v117-cross-catalyst.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v117-cross-${{ matrix.scenario }}-pass-${{ matrix.pass }}
+          path: .audit/tarnished-cross-catalyst-${{ matrix.scenario }}-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
