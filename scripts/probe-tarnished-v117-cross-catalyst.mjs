@@ -1,6 +1,6 @@
+#!/usr/bin/env node
 import {downloadV117Source} from '../public/src/upstream-regulation-v117.mjs';
 import {calculatePinnedV117SimpleSorceryMagic} from '../public/src/v117-spell-scaling-engine.mjs';
-#!/usr/bin/env node
 /** Independent second-catalyst real-site spell comparison, targeted at still-uncertified staffs. Actual source result
  * structure. No earlier weapon AR, level, armor field or Poise re-verifications.
  * Captures actual public v1.17 UI inputs and changed values with real keyboard.
