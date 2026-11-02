@@ -62,7 +62,7 @@ test('quick sample actions are explicit, not a stored or assumed weapon/combat r
  assert.match(runtime,/selectedWeaponId=null;requestedWeapon=null/);
  assert.match(runtime,/statInputs\(grid,safe\)/);
  assert.match(runtime,/refreshWeaponChoices\(\)/);
- assert.match(runtime,/Pinned A\/B comparisons/);
+ assert.match(runtime,/pinned A\/B comparisons/i);
  assert.match(runtime,/does not|without/i);
  assert.ok(!renderBuildSeoExamples().includes('aggregateRating'));
 });
