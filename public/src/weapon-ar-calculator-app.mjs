@@ -9,6 +9,12 @@ import {downloadV117Source,V117_PROVENANCE,V117_SOURCE_PAGE} from './upstream-re
 const $=id=>document.getElementById(id);
 const handoff=parseArWorkbenchHandoff(location.search);
 const params=new URLSearchParams(location.search);
+// A return link may suggest one source-defined variant. It is only selected
+// if the loaded dataset actually contains the exact variant; never trust the
+// user-editable query as an authority or auto-load external source data.
+const returnVariantRaw=params.get('variant');
+const returnVariant=returnVariantRaw&&returnVariantRaw.length<=110&&
+ !/[<>\\u0000-\\u001f\\u007f]/.test(returnVariantRaw)?returnVariantRaw:null;
 const sourceButton=$('qar-load-source');
 const controls=['qar-search','qar-weapon','qar-affinity','qar-upgrade','qar-twohand',
  'qar-str','qar-dex','qar-int','qar-fai','qar-arc','qar-calculate','qar-share'];
@@ -361,7 +367,9 @@ worker?.addEventListener('message',event=>{
   if(m.requestId!==familyRevision)return;
   if(!m.result.found){feedback('No exact source weapon family matched this selection.','error');return;}
   fillSelect($('qar-affinity'),m.result.names);
-  const chosen=m.result.names.includes(searchPreference)?searchPreference:
+  const chosen=!userExplicitSelection&&returnVariant&&
+   m.result.names.includes(returnVariant)?returnVariant:
+   m.result.names.includes(searchPreference)?searchPreference:
    m.result.names.includes($('qar-weapon').value)?$('qar-weapon').value:
    m.result.defaultName;
   $('qar-affinity').value=chosen;
