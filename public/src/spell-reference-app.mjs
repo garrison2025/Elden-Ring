@@ -70,7 +70,7 @@ const showComputed=()=>{
  try{
   const num=id=>Number($(id).value);
   const result=calculatePinnedV117PebbleMagic(localSource,{
-   spell:$('spell-math-spell').value,
+   spell:$('spell-math-spell').value,charged:$('spell-math-charged').checked,
    staff:$('spell-math-staff').value,
    intelligence:num('spell-int'),reinforcement:num('spell-math-upgrade'),
    defense:num('spell-math-defense'),negation:num('spell-math-negation')
@@ -119,7 +119,14 @@ $('spell-load-math').addEventListener('click',async()=>{
  }
 });
 $('spell-recalculate').addEventListener('click',showComputed);
-for(const name of ['spell-int','spell-math-spell','spell-math-staff','spell-math-upgrade',
+const ensureChargeChoice=()=>{
+ const isComet=$('spell-math-spell').value==='Comet';
+ $('spell-math-charged').disabled=!isComet;
+ if(!isComet)$('spell-math-charged').checked=false;
+};
+$('spell-math-spell').addEventListener('change',()=>{ensureChargeChoice();showComputed();});
+ensureChargeChoice();
+for(const name of ['spell-int','spell-math-spell','spell-math-charged','spell-math-staff','spell-math-upgrade',
  'spell-math-defense','spell-math-negation']){
  $(name).addEventListener('input',showComputed);
  $(name).addEventListener('change',showComputed);
