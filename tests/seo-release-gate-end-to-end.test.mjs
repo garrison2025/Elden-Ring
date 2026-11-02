@@ -12,7 +12,7 @@ const WITHHELD=[
 ];
 const INDEXABLE=[
  '/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/',
- '/about/','/privacy/','/respec-planner/'
+ '/about/','/privacy/','/respec-planner/','/soft-caps/'
 ];
 const PUBLIC_BUT_WITHHELD=['updates'];
 const strict=new Set([
@@ -94,7 +94,7 @@ test('default research deployment noindexes ALL routes at HTML and Cloudflare he
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
 
-test('Cloudflare production main auto-publishes exactly eight audited wave-four routes without dashboard flags',async()=>{
+test('Cloudflare production main auto-publishes exactly nine audited wave-five routes without dashboard flags',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
@@ -104,7 +104,7 @@ test('Cloudflare production main auto-publishes exactly eight audited wave-four 
    INDEXABLE.map(p=>origin+p).sort());
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
-  assert.equal(info.releaseMode,'cloudflare-main-reviewed-eight-routes');
+  assert.equal(info.releaseMode,'cloudflare-main-reviewed-nine-routes');
   assert.deepEqual(info.indexedRoutes,INDEXABLE.slice().sort());
   assert.ok((await readFile(join(dist,'index.html'),'utf8')).includes(
    '<link rel="canonical" href="'+origin+'/">'));
