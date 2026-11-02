@@ -5,6 +5,7 @@
  * never re-label stored DPS as an independent site computation.
  */
 import {mkdir,writeFile} from 'node:fs/promises';
+import {V117_CROSS_CATALYST_DIRECT} from '../public/src/v117-cross-catalyst-direct.mjs';
 import {resolve} from 'node:path';
 import {downloadV117Source} from '../public/src/upstream-regulation-v117.mjs';
 import {calculatePinnedV117SimpleSorceryMagic,
@@ -28,10 +29,15 @@ const scenarios=[
  ...V117_GREAT_SHARD_DIRECT.map(r=>({spell:'Great Glintstone Shard',staff:"Astrologer's Staff",reinforcement:25,int:r.int,magic:r.magic,charged:false})),
  ...Object.entries(V117_OTHER_SIMPLE_SORCERY_DIRECT).flatMap(([spell,rows])=>
   rows.map(r=>({spell:spell.replace(':charged',''),staff:"Astrologer's Staff",
-   reinforcement:25,int:r.int,magic:r.magic,charged:spell.endsWith(':charged')})))
+   reinforcement:25,int:r.int,magic:r.magic,charged:spell.endsWith(':charged')}))),
+ ...V117_CROSS_CATALYST_DIRECT.flatMap(g=>g.rows.flatMap(r=>[
+  {spell:g.spell,staff:g.staff,reinforcement:g.reinforcement,int:r.int,magic:r.magic,charged:false},
+  ...(Number.isInteger(r.chargedMagic)?
+    [{spell:g.spell,staff:g.staff,reinforcement:g.reinforcement,int:r.int,magic:r.chargedMagic,charged:true}]:[])
+ ]))
 ];
-if(scenarios.length!==37||new Set(scenarios.map(r=>[r.spell,r.staff,r.reinforcement,r.int,r.charged].join('|'))).size!==37)
- throw Error('37 unique v1.17 site Spell rows required');
+if(scenarios.length!==54||new Set(scenarios.map(r=>[r.spell,r.staff,r.reinforcement,r.int,r.charged].join('|'))).size!==54)
+ throw Error('54 unique v1.17 site Spell rows required');
 const source=JSON.parse((await downloadV117Source(fetch)).text);
 const spellRows=scenarios.map(x=>{
  const r=calculatePinnedV117SimpleSorceryMagic(source,{
@@ -51,7 +57,7 @@ const matrix={
  damage:{siteObservationRows:damage.length,independentDpsMatched:0,
    status:'THREE_REFERENCE_DPS_OBSERVATIONS_NO_INDEPENDENT_SAME_INPUT_ENGINE',rows:damage},
  spell:{namedSpellKinds:5,exactReferenceScenarios:spellRows.length,independentSiteMatches:spellRows.length,
-   status:'37_OF_37_SCOPED_SOURCE_MATH_MATCHES',rows:spellRows},
+   status:'54_OF_54_SCOPED_SOURCE_MATH_MATCHES',rows:spellRows},
  build:{independentSameInputTalismanCombos:builds.length,
    observedStatsAndVitalsPerCombo:'8 stats + 7 numeric fields',selectedRunePhysick:rune.status,
    status:'FIVE_SCOPED_COMBOS_MATCH_NOT_GENERAL_GEAR_STACK_PARITY',rows:builds,

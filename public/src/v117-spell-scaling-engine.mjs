@@ -11,6 +11,7 @@
  * Other staffs/spells/enemies/effects are not automatically source certified.
  */
 import {defenseMultiplier} from './damage-reference-model.mjs';
+import {V117_CROSS_CATALYST_DIRECT} from './v117-cross-catalyst-direct.mjs';
 import {V117_PEBBLE_STAFF_ROWS,V117_PEBBLE_ACADEMY_STAFF_ROWS,V117_PEBBLE_ACADEMY_PLUS20_ROWS} from './tarnished-v117-scoped-reference-scenes.mjs';
 export const PEBBLE_BASE_MAGIC=152;
 /** Simple, uncharged, one-hit pure-magic spell coefficients from separate public
@@ -145,9 +146,13 @@ export function calculatePinnedV117PebbleMagic(root,{
   staff==="Astrologer's Staff"&&reinforcement===25?
   spell==='Great Glintstone Shard'&&!charged?V117_GREAT_SHARD_DIRECT:
   V117_OTHER_SIMPLE_SORCERY_DIRECT[charged?spell+':charged':spell]??null:null;
- const supportedReference=verifiedStaffScenes&&
-  strength===10&&defense===0&&negation===0?
-   verifiedStaffScenes.find(x=>x.int===intelligence):null;
+ const cross=V117_CROSS_CATALYST_DIRECT.find(x=>
+  x.staff===staff&&x.reinforcement===reinforcement&&x.spell===spell);
+ const liveCrossRow=cross?.rows.find(x=>x.int===intelligence);
+ const crossMagic=liveCrossRow?(charged?liveCrossRow.chargedMagic:liveCrossRow.magic):null;
+ const supportedReference=strength===10&&defense===0&&negation===0?
+  typeof crossMagic==='number'?{int:intelligence,magic:crossMagic}:
+   verifiedStaffScenes?.find(x=>x.int===intelligence)??null:null;
  const referenceCompared=supportedReference?{
   publicSiteMagic:supportedReference.magic,
   exactMatch:total===supportedReference.magic,
@@ -163,7 +168,7 @@ export function calculatePinnedV117PebbleMagic(root,{
   sourceMathDamage:calculated,damage:total,
   appliedExactSiteBoundary:false,referenceCompared,
   provenance:'Pinned public v1.17 catalyst graph and independently attributed spell attack parameter; source downloaded on user action; not bundled.',
-  warning:'37 direct same-input v1.17 source result comparisons cover five spell kinds (Pebble 24, Great Shard 3, Swift Shard 3, Arc 3, Comet normal 2, Comet charged 2), strictly Wretch other stats 10, Astrologer +25 for non-Pebble scenes, and zero enemy defense/negation. Comet charged is the single projectile ONLY and does not model its additional AoE impact, splash, status, casting motions or repeated hits. Other catalysts, seals, buffs, named enemy defense, AoE and current 1.17.3 game-client parity are NOT certified.'
+  warning:'54 direct same-input v1.17 source result comparisons cover five spell kinds (Pebble 24, Great Shard 3, Swift Shard 3, Arc 3, Comet normal 2, Comet charged 2), strictly Wretch other stats 10, Astrologer +25 for non-Pebble scenes, and zero enemy defense/negation. Comet charged is the single projectile ONLY and does not model its additional AoE impact, splash, status, casting motions or repeated hits. Other catalysts, seals, buffs, named enemy defense, AoE and current 1.17.3 game-client parity are NOT certified.'
  };
 }
 
