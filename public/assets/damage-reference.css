@@ -92,3 +92,8 @@
 #damage-boss-pattern-first{display:block;margin:.45rem 0;font-size:clamp(1.2rem,3.2vw,1.7rem);color:#ebcb89}
 .damage-boss-pattern-result .datatable{font-size:.83rem}
 @media(max-width:600px){.damage-boss-pattern{padding:.75rem}.damage-boss-pattern-fields{grid-template-columns:1fr}.damage-boss-pattern .btn{width:100%;white-space:normal}}
+
+/* A Boss selected by link is only a source preview, never status applied. */
+.damage-boss-route-feedback[hidden]{display:none}
+.damage-boss-route-feedback{margin:1rem 0;padding:.9rem 1rem;border:1px solid #7b6a46;border-left:4px solid #d9b874;border-radius:10px;background:#27281f;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:470px){.damage-boss-route-feedback{padding:.75rem}}
