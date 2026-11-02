@@ -459,3 +459,13 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .seo-class-stats tr:hover,.seo-equip-table tr:hover{background:rgba(225,197,139,.07)}
 #class-seo-target-feedback,#equip-seo-feedback{border-left:3px solid #b8995f;padding:.55rem .75rem;background:#243035}
 @media(max-width:600px){.seo-intent-reference .seo-table-scroll{margin-inline:-.25rem;padding-inline:.25rem}.seo-intent-reference th,.seo-intent-reference td{font-size:.8rem}.seo-intent-reference td .btn{min-width:98px}}
+
+/* Keep Google's reviewed core utility intent visually distinct from the
+ * separately accessible, not-yet-indexable research/reference surfaces. */
+.home-research{margin-top:0}
+.home-research .section-head p{max-width:560px}
+.home-research .section-head p a{color:#e5bf85}
+.research-cards .tool-card{border-color:#3b464b;background:#151e25;min-height:225px}
+.research-cards .tool-card .tool-icon{color:#b8c9ca}
+.research-cards .tool-card h3{font-size:clamp(18px,2vw,23px)}
+@media(max-width:700px){.home-research .section-head{align-items:start;flex-direction:column;gap:.45rem}}
