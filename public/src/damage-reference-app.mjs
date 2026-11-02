@@ -524,6 +524,7 @@ const invalidateTimeline=()=>{
  $('damage-timeline-rows').replaceChildren();
  $('damage-timeline-status').dataset.state='unverified';
  $('damage-timeline-status').textContent='Inputs changed. Recalculate the experimental first-proc scenario.';
+ document.dispatchEvent(new CustomEvent('damage:timeline-cleared'));
 };
 // Only an explicit click copies a named community boss's NG/solo BLEED
 // threshold/correction ID. Existing enemy defense, negation and weapon AR
@@ -588,7 +589,7 @@ $('damage-timeline-calculate').addEventListener('click',()=>{
    if(value('hitMvs'))move.hitMotionValues=parseTimelineHits(value('hitMvs'),'Per-hit motion values');
    return move;
   });
-  const r=calculateFirstProcHitTimeline({
+  const scenario={
    attack:base.attack,enemy:base.enemy,physicalType:base.physicalType,
    damageMultiplier:numberField('damage-buff'),
    afterNegationMultiplier:numberField('damage-post-buff'),
@@ -601,7 +602,8 @@ $('damage-timeline-calculate').addEventListener('click',()=>{
    afterProcTakenMultiplier:numberField('damage-timeline-post-taken'),
    procBurstDamage:numberField('damage-timeline-burst'),
    bloodResistanceCorrectionId:$('damage-timeline-blood-correction').value||null
-  });
+  };
+  const r=calculateFirstProcHitTimeline(scenario);
   $('damage-timeline-total').textContent=fmt(r.damagePerSequence);
   $('damage-timeline-dps').textContent=fmt(r.estimatedDps);
   $('damage-timeline-first').textContent=r.firstProcHit===null?'Not reached':String(r.firstProcHit);
@@ -620,6 +622,7 @@ $('damage-timeline-calculate').addEventListener('click',()=>{
   }
   $('damage-timeline-status').dataset.state='ready';
   $('damage-timeline-status').textContent=r.status+' · '+r.caveat;
+  document.dispatchEvent(new CustomEvent('damage:timeline-calculated',{detail:{scenario}}));
  }catch(error){
   invalidateTimeline();
   $('damage-timeline-status').dataset.state='error';
