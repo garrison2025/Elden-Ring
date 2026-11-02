@@ -1,3 +1,4 @@
+import {exactV117MixedTalismanRuneTear} from './v117-mixed-talisman-rune-tear.mjs';
 import {exactV117ActivationState} from './v117-build-activation-reference.mjs';
 import {calculateV117BuildTalismanAttributeComposition} from './v117-build-talisman-composition.mjs';
 import {V117_EXACT_TALISMAN_COMBOS} from './v117-talisman-combos-direct.mjs';
@@ -208,6 +209,24 @@ function render(){
   }else if(evaluated.state.greatRune&&evaluated.state.crystalTears.some(Boolean)){
    const p=make('section',{className:'build-armor-metric-panel'},result);
    make('p',{text:'Rune/Physick numeric parity not established for these exact inputs: '+activeSite.note},p);
+  }
+  const mixed=exactV117MixedTalismanRuneTear(topStats(),evaluated.state,{
+   origin:byId('origin')?.value??'unknown',
+   runeActive:activeRune,physickActive:activePhysick
+  });
+  if(mixed.status==='EXACT_V117_MIXED_THREE_CATEGORY_STATS_MATCH'){
+   const panel=make('section',{className:'build-armor-metric-panel',
+    id:'build-v117-mixed-talisman-rune-tear'},result);
+   make('h3',{text:'Directly verified 3-category v1.17 equipment effects · 2 browsers'},panel);
+   make('p',{text:"Starscourge Heirloom + Godrick's Rune "+
+    (activeRune?'ON':'OFF')+' + INT-knot Physick '+(activePhysick?'ON':'OFF')},panel);
+   make('p',{text:['VIG','MND','END','STR','DEX','INT','FAI','ARC']
+    .map((k,i)=>k+' '+mixed.final[i]).join(' · ')},panel);
+   const x=mixed.source;
+   make('p',{text:'Site HP '+x.hp+' · FP '+x.fp+' · Stamina '+x.stamina+
+    ' · Max Load '+x.maxLoad.toFixed(1)+' · Weight '+x.equippedWeight.toFixed(1)+
+    ' · Physical Defense '+x.physicalDefense+' · Magic Defense '+x.magicDefense},panel);
+   make('p',{text:mixed.note},panel);
   }
   const directPair=observedV117TalismanPair(topStats(),evaluated.state,{
    origin:byId('origin')?.value??'unverified'

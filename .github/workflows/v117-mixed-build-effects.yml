@@ -1,0 +1,34 @@
+name: New Tarnished v1.17 three-category Build effects (two Chrome)
+on:
+  pull_request:
+    paths:
+      - scripts/probe-v117-mixed-build-effects.mjs
+      - .github/workflows/v117-mixed-build-effects.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actually select talisman, rune, physick; toggle four effective UI combinations
+        env:
+          V117_COMBINED_EFFECT_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-mixed-build-effects.mjs
+      - name: Capture exact real reference records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-rune-tear-talisman-${{ matrix.pass }}
+          path: .audit/v117-three-category-effects-build-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
