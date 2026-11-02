@@ -146,6 +146,37 @@
 <div id="damage-special-breakdown" class="damage-special-breakdown"></div>
 <p class="note">Auras and body buffs are separately selectable, and physical/fire-only effects are applied <strong>per channel</strong>. Multipliers are a <strong>conditional what-if layer after the base community estimate</strong>. This does not simulate game-specific buff stage ordering, intermediate truncation, stagger/poise, status buildup, durations, PvP attack coefficients or actual animation timings. Unknown eligible skills and Holy-PvP exceptions intentionally withhold adjusted totals.</p>
 </section>
+<section class="panel" id="damage-status-buildup" aria-labelledby="damage-status-title">
+<div class="eyebrow">Status mechanics / User-supplied target</div>
+<h2 id="damage-status-title">First status proc · no-decay estimate</h2>
+<p class="note">Plan the <strong>first</strong> Blood Loss, Frostbite, Poison, Scarlet Rot, Sleep or Madness trigger. Status buildup is <strong>not direct weapon damage</strong>. All buildup values and target resistance are provided by you; this tool does not claim a named enemy's resistance, hidden Arcane correction or universal number of hits.</p>
+<div class="damage-field-grid">
+<label class="field">Status type <select id="damage-status-type">
+<option value="blood">Blood Loss (Robustness)</option>
+<option value="frost">Frostbite (Robustness)</option>
+<option value="poison">Poison (Immunity)</option>
+<option value="rot">Scarlet Rot (Immunity)</option>
+<option value="sleep">Sleep (Focus)</option>
+<option value="madness">Madness (Focus)</option>
+</select></label>
+<label class="field">Effective buildup per landed hit <input id="damage-status-per-hit" type="number" min="0.001" max="10000" step="0.001" value="80"></label>
+<label class="field">Target's actual status threshold <input id="damage-status-threshold" type="number" min="0.001" max="100000" step="0.001" value="200"></label>
+<label class="field">Existing buildup before this sequence <input id="damage-status-starting" type="number" min="0" max="100000" step="0.001" value="0"></label>
+<label class="field">Maximum landed hits to simulate <input id="damage-status-max-hits" type="number" min="1" max="100" step="1" value="8"></label>
+<label class="field">Optional real per-hit buildup sequence (overrides fixed per-hit value)
+<input id="damage-status-sequence" type="text" maxlength="750" placeholder="e.g. 40, 70, 90"></label>
+</div>
+<label class="damage-status-immunity"><input id="damage-status-immune" type="checkbox"> Enemy is immune to this status effect</label>
+<div class="metric-grid">
+<div class="metric"><div class="metric-label">First proc in this scenario</div><strong id="damage-status-proc-hits">—</strong></div>
+<div class="metric"><div class="metric-label">Resisted by</div><strong id="damage-status-resistance">—</strong></div>
+</div>
+<p id="damage-status-feedback" role="status" aria-live="polite" class="note">Enter actual status inputs. This is not an enemy database.</p>
+<div class="table-wrap"><table class="datatable"><thead><tr><th>Landed hit</th><th>Status added</th><th>Meter before first proc</th></tr></thead>
+<tbody id="damage-status-rows"></tbody></table></div>
+<p class="note"><strong>Important limitations:</strong> assumes zero decay between hits and only the first proc. Real timed meter decay may require more hits, and after a proc target resistance may increase. A target may be immune. No repeated-proc simulation, target HP burst damage, procs per second or exact game timing is inferred. Fictional defaults 80/200 demonstrate arithmetic only.</p>
+<p class="note">Mechanics reference: <a href="https://eldenring.wiki.gg/wiki/Status_Effects" rel="noopener noreferrer" target="_blank">Status Effects</a> · <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" rel="noopener noreferrer" target="_blank">Resistance Correction</a>.</p>
+</section>
 <section class="panel" id="damage-v117-source-audit" aria-labelledby="damage-v117-source-audit-title">
 <h2 id="damage-v117-source-audit-title">Tarnished.dev v1.17 · directly observed damage result rows</h2>
 <p class="note"><strong>Reference-only:</strong> real browser outputs, read in two independent sessions. This is not the manual damage model above and does not establish our independent DPS calculation. Exact Wretch baseline: others 10, unbuffed, one-handed Uchigatana Standard +25, site Default enemy and NG.</p>
