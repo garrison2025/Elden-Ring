@@ -1,3 +1,4 @@
+import {evaluateStatusProcTriggeredEffects,PROC_HEAD_OPTIONS,PROC_TALISMAN_OPTIONS} from './damage-proc-trigger-effects.mjs';
 import {evaluateConsecutiveAttackBonus,CONSECUTIVE_ATTACK_TIERS} from './damage-successive-attack.mjs';
 /** Source-attributed situational *damage multiplier preview* for Elden Ring.
  * Separate from the core manual defense formula and NOT independent site parity.
@@ -8,7 +9,9 @@ import {evaluateConsecutiveAttackBonus,CONSECUTIVE_ATTACK_TIERS} from './damage-
  * The game can use more nuanced attack-type, buff-category, intermediate-rounding,
  * projectile-specific and PvP rules. Do not publish these as exact game hit values.
  */
+export const SPECIAL_HEAD_EFFECTS=PROC_HEAD_OPTIONS;
 export const SPECIAL_TALISMAN_EFFECTS=Object.freeze([
+ ...PROC_TALISMAN_OPTIONS.map(x=>Object.freeze({...x,procTriggered:true,rule:'Nearby confirmed status proc and elapsed seconds (manual)'})),
  ...CONSECUTIVE_ATTACK_TIERS.filter(x=>x.id!=='thorny').map(x=>Object.freeze({id:x.id,name:x.name,consecutive:true,rule:'Explicit active consecutive-hit tier (manual)',source:x.source})),
  Object.freeze({id:'claw',name:'Claw Talisman',pve:1.15,pvp:1.075,
   rule:'jump melee light/heavy',source:'https://eldenring.wiki.gg/wiki/Claw_Talisman'}),
@@ -95,7 +98,9 @@ function eligibility(e,c){
  throw new Error('No rule for '+e.id);
 }
 export function calculateSituationalEquipmentEffects({
- talismans=[],chestArmor='',auraBuff='',bodyBuff='',attackKind='normal',pvp=false,
+ talismans=[],chestArmor='',headArmor='',auraBuff='',bodyBuff='',attackKind='normal',pvp=false,
+ poisonedHandInActiveSlot=false,bloodProcConfirmed=false,poisonOrRotProcConfirmed=false,
+ bloodSecondsElapsed=null,poisonSecondsElapsed=null,
  consecutiveTier=0,thornyActive=false,arIncludesMillicentDexBonus=false,
  twoHanded=false,pairedStance=false,charged=false,fullHp=false,
  spellName='',holyDamage=false
@@ -122,7 +127,7 @@ export function calculateSituationalEquipmentEffects({
  const context={attackKind,pvp,twoHanded,pairedStance,charged,fullHp,spellName,holyDamage};
  let factor=1;
  for(const entry of equipped){
-  if(entry.consecutive)continue; // Managed by exact tier table, not ordinary flat item buffs.
+  if(entry.consecutive||entry.procTriggered)continue; // Separate stack-tier and timed proc engines.
   const state=eligibility(entry,context);
   const observed={id:entry.id,name:entry.name,rule:entry.rule,source:entry.source,
    multiplier:pvp?entry.pvp:entry.pve};
@@ -139,6 +144,13 @@ export function calculateSituationalEquipmentEffects({
  factor*=successive.multiplier;
  active.push(...successive.active);inactive.push(...successive.inactive);
  unverified.push(...successive.unverified);
+ const triggered=evaluateStatusProcTriggeredEffects({
+  talismans:talismans.filter(id=>TAL[id]?.procTriggered),
+  headArmor,poisonedHandInActiveSlot,bloodProcConfirmed,poisonOrRotProcConfirmed,
+  bloodSecondsElapsed,poisonSecondsElapsed,pvp
+ });
+ factor*=triggered.multiplier;
+ active.push(...triggered.active);inactive.push(...triggered.inactive);
  const a=auraBuff?AURA[auraBuff]:null,b=bodyBuff?BODY[bodyBuff]:null;
  for(const buff of [a,b]){
   if(!buff)continue;
@@ -155,11 +167,11 @@ export function calculateSituationalEquipmentEffects({
   status:unverified.length?'PARTIAL_UNKNOWN_SPECIAL_MECHANIC':'SOURCE_DOCUMENTED_CONDITIONAL_MULTIPLIERS',
   knownMultiplier:Math.round(universal*1e8)/1e8,
   channelMultipliers,hasChannelSpecificBuff:!!b,
-  auraBuff,bodyBuff,successive,
+  auraBuff,bodyBuff,successive,triggered,
   active,inactive,unverified,
   context:Object.freeze({...context}),
   generalGameParity:false,
-  note:'Source-documented conditional multipliers; consecutive-hit tier is player-confirmed, NOT inferred from hit count. Millicent +5 DEX is not silently simulated. No Tarnished.dev or game-client same-input final damage certified.'
+  note:'Source-documented conditional multipliers. Status-proc triggers require a real user-confirmed event and time within documented 20/30s limits; the status threshold estimator NEVER activates them. Source attack-power stages are a what-if factor after the community model, not a certified game-client or Tarnished.dev hit.'
  };
 }
 /** Keep the existing independent damage formula unchanged. A partial/unsupported

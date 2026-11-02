@@ -13,7 +13,7 @@ test('special mode exists, has all condition controls and no automatic effects',
   assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(js,/previewSpecialDamage\(base,effects\)/);
  assert.match(js,/specialGroup\.addEventListener\('change',render\)/);
- assert.equal(SPECIAL_TALISMAN_EFFECTS.length,10);
+ assert.equal(SPECIAL_TALISMAN_EFFECTS.length,12);
  assert.equal(SPECIAL_CHEST_EFFECTS.length,2);
  assert.match(html,/not a Tarnished\.dev-tested final game damage result/);
 });
