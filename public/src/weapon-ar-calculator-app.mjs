@@ -58,10 +58,113 @@ const request=message=>{
  if(!worker)throw new Error('A browser Worker is required to calculate locally.');
  worker.postMessage(message);
 };
+
+let investmentRevision=0,upgradeRevision=0;
+const sourcePrefix=()=>sourceKind==='demo'?'FICTIONAL DEMO: invented numbers; not Elden Ring AR. ':
+ sourceKind==='pinned'?'Pinned v1.17 community parameters; NOT game-client certified. ':
+ 'Locally imported, unverified source. ';
+const resetInsights=()=>{
+ investmentRevision++;upgradeRevision++;
+ for(const [name,button] of [['investment','qar-investment-run'],['upgrades','qar-upgrades-run']]){
+  $('qar-'+name+'-results').hidden=true;
+  $('qar-'+name+'-rows').replaceChildren();
+  $('qar-'+name+'-status').textContent='Inputs changed. Recalculate this report from the current weapon, affinity, stats and grip.';
+  $('qar-'+name+'-status').dataset.state='ready';
+  $(button).disabled=!dataLoaded||!selectedDescription;
+ }
+};
+const insightStatus=(name,value,error=false)=>{
+ const e=$('qar-'+name+'-status');e.textContent=value;
+ e.dataset.state=error?'error':'ready';
+};
+const tableRow=(target,values,category='')=>{
+ const tr=document.createElement('tr');
+ if(category)tr.className=category;
+ for(const [i,value] of values.entries()){
+  const cell=document.createElement(i===0?'th':'td');
+  if(i===0)cell.scope='row';
+  cell.textContent=String(value);
+  tr.append(cell);
+ }
+ target.append(tr);
+};
+const formatGain=value=>value===null?'—':(value>0?'+':'')+value;
+const renderInvestment=result=>{
+ if(!Array.isArray(result?.rows)||result.rows.length!==15)
+  throw new RangeError('Incomplete 5-stat × 3-investment source report.');
+ const target=$('qar-investment-rows');target.replaceChildren();
+ for(const r of result.rows){
+  const capped=r.status==='stat-at-99-cap';
+  tableRow(target,[
+   r.stat.toUpperCase()+' +'+r.requestedPoints,
+   capped?'0 · already at 99':r.spentPoints,
+   r.statBefore+' → '+r.statAfter,
+   capped?'At 99 cap':r.total,
+   formatGain(r.gain),
+   capped?'—':r.gainPerPoint.toFixed(2),
+   r.requirementsNewlyMet.length?r.requirementsNewlyMet.map(x=>x.toUpperCase()).join(', '):
+    r.missingRequirementsAfter.length?'Still missing '+r.missingRequirementsAfter.map(x=>x.toUpperCase()).join(', '):'—'
+  ],r.requirementsNewlyMet.length?'qar-insight-current':
+    r.missingRequirementsAfter.length?'qar-insight-warning':'');
+ }
+ $('qar-investment-basis').textContent=sourcePrefix()+
+  result.weaponName+' · +'+result.upgrade+' · baseline '+result.baselineTotal+
+  ' nominal AR · '+(result.twoHanded?'two-handed':'one-handed')+
+  '. Each row changes one of five attributes, not all five at once.';
+ $('qar-investment-results').hidden=false;
+ insightStatus('investment','15 source-calculated attribute scenarios ready. A +10 row may spend fewer than ten points near 99.');
+};
+const renderUpgrades=result=>{
+ if(!Array.isArray(result?.rows)||result.rows.length<1||result.rows.length>26)
+  throw new RangeError('Invalid or incomplete source reinforcement report.');
+ const target=$('qar-upgrades-rows');target.replaceChildren();
+ const active=Number($('qar-upgrade').value);
+ for(const r of result.rows){
+  const unavailable=r.status!=='calculated-unverified';
+  tableRow(target,[
+   '+'+r.level+(r.level===active?' · selected':''),
+   unavailable?'Unavailable':r.oneHand,
+   unavailable?'Unavailable':r.twoHand,
+   unavailable?'—':formatGain(r.delta),
+   unavailable?'Missing source level':r.missingRequirements.length?
+    'Some minimum attributes unmet: '+r.missingRequirements.map(x=>x.toUpperCase()).join(', '):'Known minima met'
+  ],unavailable?'qar-insight-warning':r.level===active?'qar-insight-current':
+    r.missingRequirements.length?'qar-insight-warning':'');
+ }
+ $('qar-upgrades-basis').textContent=sourcePrefix()+
+  result.weaponName+' · '+result.suppliedLevels+' source-defined steps · max +'+
+  result.highestLevel+' · '+result.reinforcementSystem+
+  '. Same character stats throughout; grip-specific outputs are separate.';
+ $('qar-upgrades-results').hidden=false;
+ insightStatus('upgrades','Calculated '+result.rows.length+' source-level rows using the current selected weapon and its existing upgrade track.');
+};
+const calculateInvestment=()=>{
+ if(!dataLoaded||!selectedDescription)return;
+ $('qar-investment-results').hidden=true;
+ try{
+  const s=safeStats(),upgrade=Number($('qar-upgrade').value);
+  if(!selectedDescription.upgradeLevels.includes(upgrade))
+   throw new RangeError('Choose a supported upgrade before calculating stat investment.');
+  const requestId=++investmentRevision;
+  insightStatus('investment','Calculating +1 / +5 / +10 by attribute in the local Worker…');
+  request({op:'stat-sensitivity',requestId,stats:s,upgrade,twoHanded:$('qar-twohand').checked});
+ }catch(error){insightStatus('investment',error.message,true);}
+};
+const calculateUpgradeCurve=()=>{
+ if(!dataLoaded||!selectedDescription)return;
+ $('qar-upgrades-results').hidden=true;
+ try{
+  const s=safeStats();
+  const requestId=++upgradeRevision;
+  insightStatus('upgrades','Calculating only the source-supplied reinforcement steps in the local Worker…');
+  request({op:'upgrade-progression',requestId,stats:s});
+ }catch(error){insightStatus('upgrades',error.message,true);}
+};
 const disableInputs=disabled=>{
  for(const id of controls)$(id).disabled=disabled;
 };
 const resetResult=()=>{
+ resetInsights();
  clearReferenceComparison();
  compareRevision++;
  setText('qar-total','—');
@@ -318,6 +421,7 @@ const renderCompare=result=>{
   (unmet.length?' · unmet requirements: '+unmet.join(', '):'')+referenceNote);
 };
 const calculate=()=>{
+ resetInsights();
  clearReferenceComparison();
  if(!dataLoaded||!selectedDescription)return;
  try{
@@ -333,6 +437,14 @@ const calculate=()=>{
 worker?.addEventListener('message',event=>{
  const m=event.data||{};
  if(m.op==='error'){
+  if(m.phase==='stat-sensitivity'){
+   if(m.requestId===investmentRevision)insightStatus('investment','Stat investment unavailable: '+m.message,true);
+   return;
+  }
+  if(m.phase==='upgrade-progression'){
+   if(m.requestId===upgradeRevision)insightStatus('upgrades','Upgrade curve unavailable: '+m.message,true);
+   return;
+  }
   if(m.phase==='rank-variants'&&m.requestId===rankingRevision){
    invalidateRanking();rankingStatus('Ranking unavailable: '+m.message,'error');return;
   }
@@ -346,6 +458,18 @@ worker?.addEventListener('message',event=>{
   if(['select','compare','family','search'].includes(m.phase))
    feedback('Could not compute with these source parameters: '+m.message,'error');
   resetResult();return;
+ }
+ if(m.op==='stat-sensitivity-result'){
+  if(m.requestId!==investmentRevision)return;
+  try{renderInvestment(m.result);}
+  catch(error){$('qar-investment-results').hidden=true;insightStatus('investment',error.message,true)}
+  return;
+ }
+ if(m.op==='upgrade-progression-result'){
+  if(m.requestId!==upgradeRevision)return;
+  try{renderUpgrades(m.result);}
+  catch(error){$('qar-upgrades-results').hidden=true;insightStatus('upgrades',error.message,true)}
+  return;
  }
  if(m.op==='ranked-variants'){
   if(m.requestId!==rankingRevision)return;
@@ -419,6 +543,7 @@ worker?.addEventListener('message',event=>{
    ' · source-supported reinforcement +0 to +'+Math.max(...levels)+
    (m.description.scopeFlags.length?' · '+m.description.scopeFlags.join(', '):''));
   $('qar-calculate').disabled=false;$('qar-share').disabled=false;
+  resetInsights();
   calculate();
   return;
  }
@@ -480,7 +605,7 @@ $('qar-upgrade').addEventListener('change',()=>{userExplicitSelection=true;calcu
 $('qar-twohand').addEventListener('change',()=>{setText('qar-grip-label',$('qar-twohand').checked?'Two-handed':'One-handed');calculate();});
 for(const s of POWER_STATS)fields[s].addEventListener('change',calculate);
 for(const s of POWER_STATS)fields[s].addEventListener('input',()=>{
- clearReferenceComparison();invalidateRanking();
+ resetInsights();clearReferenceComparison();invalidateRanking();
 });
 $('qar-twohand').addEventListener('change',invalidateRanking);
 for(const id of ['qar-rank-search','qar-rank-regular','qar-rank-somber'])
@@ -505,6 +630,8 @@ $('qar-rank-csv').addEventListener('click',()=>{
  }catch(error){rankingStatus(error.message,'error');}
 });
 $('qar-calculate').addEventListener('click',calculate);
+$('qar-investment-run').addEventListener('click',calculateInvestment);
+$('qar-upgrades-run').addEventListener('click',calculateUpgradeCurve);
 $('qar-reference-value').addEventListener('input',()=>{
  $('qar-reference-status').dataset.state='ready';
  $('qar-reference-status').textContent='Reference AR edited — compare again. This value is entered by you, not read automatically.';
