@@ -71,6 +71,53 @@
 </section>
 </aside>
 </div>
+<section class="panel" id="damage-situational-effects" aria-labelledby="damage-special-title">
+<div class="eyebrow">Special mechanics / Source-attributed conditions</div>
+<h2 id="damage-special-title">Situational talisman &amp; armor effects</h2>
+<p class="note">Choose the <strong>equipped</strong> items, then declare the attack, stance, HP and PvE/PvP conditions. Inactive effects do not boost damage. This is a separate source-backed <strong>multiplier preview</strong>, not a Tarnished.dev-tested final game damage result; the original damage formula above is unchanged.</p>
+<div class="damage-field-grid">
+<label class="field">Attack category
+<select id="damage-special-kind">
+<option value="normal">Normal melee hit</option>
+<option value="jump">Jumping melee hit</option>
+<option value="charged-heavy">Fully charged heavy melee hit (R2)</option>
+<option value="skill">Damaging weapon skill / Ash of War</option>
+<option value="sorcery">Sorcery projectile</option>
+<option value="incantation">Incantation</option>
+</select></label>
+<label class="field">Mode <select id="damage-special-pvp">
+<option value="pve">PvE / enemies</option><option value="pvp">PvP / players</option></select></label>
+<label class="field">Charged sorcery (Godfrey Icon whitelist)
+<select id="damage-special-spell">
+<option value="">Not specified / other spell</option>
+<option value="Comet">Comet</option>
+<option value="Magic Glintblade">Magic Glintblade</option>
+<option value="Night Comet">Night Comet</option>
+</select></label>
+<label class="field">Chest armor <select id="damage-special-chest">
+<option value="">None / different armor</option>
+<option value="raptor">Raptor's Black Feathers · jump +10% PvE</option>
+<option value="gravebird">Gravebird's Blackquill Armor · jump +10% PvE</option>
+</select></label>
+</div>
+<div class="damage-special-context" role="group" aria-label="Combat conditions">
+<label><input id="damage-special-twohand" type="checkbox"> Actual two-handed melee stance</label>
+<label><input id="damage-special-paired" type="checkbox"> Paired-weapon stance (not regular 2H)</label>
+<label><input id="damage-special-fullhp" type="checkbox"> HP is at maximum</label>
+<label><input id="damage-special-charged" type="checkbox"> Sorcery or skill is genuinely charged</label>
+</div>
+<h3>Equipped talismans (maximum four)</h3>
+<div id="damage-special-talisman-options" class="damage-special-talisman-options" role="group" aria-label="Select equipped talismans"></div>
+<p class="note">Shard of Alexander and Warrior Jar Shard are mutually exclusive. Godfrey Icon is only numerically applied here to the three explicitly listed eligible sorceries when charged; charged skill and incantation eligibility is not guessed. Two-Handed Sword Talisman excludes paired-stance weapons.</p>
+<div class="metric-grid">
+<div class="metric"><div class="metric-label">Active conditional multiplier</div><strong id="damage-special-factor">×1</strong></div>
+<div class="metric"><div class="metric-label">Adjusted community-model hit (not site certified)</div><strong id="damage-special-hit">—</strong></div>
+<div class="metric"><div class="metric-label">Adjusted estimated DPS (manual rate)</div><strong id="damage-special-dps">—</strong></div>
+</div>
+<p id="damage-special-status" role="status" aria-live="polite" class="note">Select equipped effects and conditions to preview.</p>
+<div id="damage-special-breakdown" class="damage-special-breakdown"></div>
+<p class="note">Multipliers are displayed as a <strong>conditional what-if layer after the base community estimate</strong>. This does not simulate game-specific buff stage ordering, intermediate truncation, stagger/poise, status buildup, durations, PvP attack coefficients or actual animation timings. Unknown eligible skills and Holy-PvP exceptions intentionally withhold adjusted totals.</p>
+</section>
 <section class="panel" id="damage-v117-source-audit" aria-labelledby="damage-v117-source-audit-title">
 <h2 id="damage-v117-source-audit-title">Tarnished.dev v1.17 · directly observed damage result rows</h2>
 <p class="note"><strong>Reference-only:</strong> real browser outputs, read in two independent sessions. This is not the manual damage model above and does not establish our independent DPS calculation. Exact Wretch baseline: others 10, unbuffed, one-handed Uchigatana Standard +25, site Default enemy and NG.</p>

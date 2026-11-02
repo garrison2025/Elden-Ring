@@ -1,3 +1,4 @@
+import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
@@ -37,6 +38,70 @@ const config=()=>({
  afterNegationMultiplier:$('damage-post-buff').value,
  attacksPerSecond:$('damage-aps').value
 });
+const specialGroup=$('damage-special-talisman-options');
+const specialTalCheckboxes=new Map();
+for(const item of SPECIAL_TALISMAN_EFFECTS){
+ const label=make('label',specialGroup);
+ label.className='damage-special-option';
+ const checkbox=make('input',label);
+ checkbox.type='checkbox';checkbox.value=item.id;checkbox.dataset.effectId=item.id;
+ specialTalCheckboxes.set(item.id,checkbox);
+ label.append(document.createTextNode(' '+item.name));
+ const cap=make('small',label);cap.textContent=' · '+Math.round((item.pve-1)*1000)/10+'% PvE';
+}
+const specialParams=()=>{
+ const c=config(),attackKind=$('damage-special-kind').value;
+ return{talismans:[...specialTalCheckboxes].filter(([,x])=>x.checked).map(([id])=>id),
+  chestArmor:$('damage-special-chest').value,attackKind,
+  pvp:$('damage-special-pvp').value==='pvp',
+  twoHanded:$('damage-special-twohand').checked,
+  pairedStance:$('damage-special-paired').checked,
+  charged:$('damage-special-charged').checked,
+  fullHp:$('damage-special-fullhp').checked,
+  spellName:$('damage-special-spell').value,
+  holyDamage:Number(c.attack.holy)>0
+ };
+};
+function renderSpecial(base){
+ const status=$('damage-special-status'),details=$('damage-special-breakdown');
+ details.replaceChildren();
+ for(const k of ['damage-special-hit','damage-special-dps'])$(k).textContent='—';
+ $('damage-special-factor').textContent='×—';
+ status.dataset.state='unverified';
+ try{
+  const effects=calculateSituationalEquipmentEffects(specialParams());
+  const preview=previewSpecialDamage(base,effects);
+  $('damage-special-factor').textContent='×'+effects.knownMultiplier.toFixed(5).replace(/0+$/,'').replace(/\.$/,'');
+  if(preview.damagePerHit!==null){
+   $('damage-special-hit').textContent=fmt(preview.damagePerHit);
+   $('damage-special-dps').textContent=fmt(preview.estimatedDps);
+  }
+  status.dataset.state=preview.damagePerHit===null?'error':'ready';
+  status.textContent=(effects.active.length?effects.active.length+' active':'No active bonus')+
+   ' · '+effects.inactive.length+' inactive · '+effects.unverified.length+' unresolved. '+
+   preview.caveat;
+  const section=(title,rows,label)=>{
+   if(!rows.length)return;
+   const h=make('h4',details);h.textContent=title;
+   const ul=make('ul',details);
+   for(const entry of rows){
+    const li=make('li',ul);
+    li.append(document.createTextNode(entry.name+(label?' · ×'+entry.multiplier:'')+
+     (entry.reason?' · '+entry.reason:'')));
+    if(entry.source){
+     li.append(document.createTextNode(' · '));
+     const a=make('a',li);a.href=entry.source;
+     a.textContent='Source';a.target='_blank';a.rel='noopener noreferrer';
+    }
+   }
+  };
+  section('Applied under these declared conditions',effects.active,true);
+  section('Equipped but inactive',effects.inactive,false);
+  section('Not safely modeled — adjusted totals withheld',effects.unverified,false);
+ }catch(e){
+  status.dataset.state='error';status.textContent='Special-effect preview rejected: '+e.message;
+ }
+}
 function render(){
  $('damage-results').replaceChildren();
  try{
@@ -53,10 +118,15 @@ function render(){
   }
   $('damage-caveat').textContent='Per-type defense is resolved before enemy negation. '+
    'Estimated DPS uses only your entered hit rate; it does not infer real animations or status buildup.';
+  renderSpecial(r);
   feedback('Calculated locally using manually entered or URL-supplied values. '+r.caveat);
  }catch(error){
   $('damage-total').textContent='—';$('damage-dps').textContent='—';$('damage-before').textContent='—';
   $('damage-caveat').textContent='No damage estimate is published for invalid or missing values.';
+  $('damage-special-factor').textContent='×—';
+  $('damage-special-hit').textContent='—';$('damage-special-dps').textContent='—';
+  $('damage-special-status').textContent='Base inputs invalid; no special preview.';
+  $('damage-special-status').dataset.state='error';
   feedback(error.message,true);
  }
 }
@@ -98,6 +168,26 @@ function restoreFromUrl(){
   if(v!==null&&/^\d+(?:\.\d{1,3})?$/.test(v)&&Number(v)<=max)
    $(id).value=v;
  }
+ // Bounded equipment-only handoff: all entries must be from our known IDs.
+ const ids=params.get('special');
+ if(ids!==null&&ids.length<=100){
+  const parts=ids?ids.split(','):[];
+  if(parts.length<=4&&new Set(parts).size===parts.length&&
+   parts.every(x=>specialTalCheckboxes.has(x)))
+   for(const id of parts)specialTalCheckboxes.get(id).checked=true;
+ }
+ const chest=params.get('sarmor');
+ if(chest===null||['','raptor','gravebird'].includes(chest))$('damage-special-chest').value=chest??'';
+ const skind=params.get('sattack');
+ if(['normal','jump','charged-heavy','skill','sorcery','incantation'].includes(skind))
+  $('damage-special-kind').value=skind;
+ const mode=params.get('spvp');if(mode==='pve'||mode==='pvp')$('damage-special-pvp').value=mode;
+ for(const [key,id] of [['stwo','damage-special-twohand'],['spaired','damage-special-paired'],
+  ['sfull','damage-special-fullhp'],['scharged','damage-special-charged']]){
+  if(params.get(key)==='1')$(id).checked=true;
+ }
+ const sspell=params.get('sspell');
+ if(['Comet','Magic Glintblade','Night Comet'].includes(sspell))$('damage-special-spell').value=sspell;
  if(found>0)
   $('damage-handoff-status').textContent=found+' Attack Rating channels supplied; '+
    (5-found)+' unspecified channels set to zero. Values are editable and a shared URL is not authenticated proof of v1.17 results.';
@@ -107,6 +197,11 @@ $('damage-reset-enemy').addEventListener('click',()=>{
  render();
 });
 $('damage-calculate').addEventListener('click',render);
+specialGroup.addEventListener('change',render);
+for(const id of ['damage-special-kind','damage-special-pvp','damage-special-spell',
+ 'damage-special-chest','damage-special-twohand','damage-special-paired',
+ 'damage-special-fullhp','damage-special-charged'])
+ $(id).addEventListener('change',render);
 for(const parent of [attackRow,tbody]){
  parent.addEventListener('input',render);
  parent.addEventListener('change',render);
@@ -129,6 +224,18 @@ $('damage-copy').addEventListener('click',async()=>{
   url.searchParams.set('buff',c.damageMultiplier);
   url.searchParams.set('post',c.afterNegationMultiplier);
   url.searchParams.set('aps',c.attacksPerSecond);
+  const sp=specialParams();
+  if(sp.talismans.length)url.searchParams.set('special',sp.talismans.join(','));
+  if(sp.chestArmor)url.searchParams.set('sarmor',sp.chestArmor);
+  if(sp.attackKind!=='normal')url.searchParams.set('sattack',sp.attackKind);
+  if(sp.pvp)url.searchParams.set('spvp','pvp');
+  if(sp.twoHanded)url.searchParams.set('stwo','1');
+  if(sp.pairedStance)url.searchParams.set('spaired','1');
+  if(sp.fullHp)url.searchParams.set('sfull','1');
+  if(sp.charged)url.searchParams.set('scharged','1');
+  if(sp.spellName)url.searchParams.set('sspell',sp.spellName);
+  if(url.toString().length>1800)throw Error('Scenario URL exceeds the safe length cap.');
+  calculateSituationalEquipmentEffects(sp);
   await navigator.clipboard.writeText(url.toString());
   feedback('Scenario URL copied. It contains the chosen values in the URL query; opening the link reveals those values to the hosting provider.');
  }catch(e){feedback('Copy unavailable: '+e.message,true)}
