@@ -94,6 +94,19 @@
       ],
       "sourceRun": 41371710168,
       "status": "CLOSED_FOR_THREE_IDENTICAL_INPUTS_ONLY"
+    },
+    "otherSorceryExactScenes": {
+      "distinctSpellKinds": 4,
+      "unchargedRows": 11,
+      "chargedCometRows": 2,
+      "allRows": 13,
+      "independentChromiumPasses": 2,
+      "realReferenceRuns": [
+        41371710168,
+        41373017465,
+        41373171565
+      ],
+      "scope": "Only named Wretch baseline other attributes 10 and Astrologer +25, no buffs and target 0/0"
     }
   },
   "notComparableWithoutMoreImplementation": [
@@ -110,7 +123,7 @@
     {
       "module": "Spell Calculator",
       "status": "PARTIAL_ONLY",
-      "blocker": "Two spell kinds now have 27 narrow actual source-site matches: 24 Glintstone Pebble and 3 Great Glintstone Shard. Three other separately documented one-hit formula coefficients exist without direct same-input site scenes. All other spells, seals, charged hits, buffs and nonzero enemy defense are not full-game certified."
+      "blocker": "Five distinct single-projectile sorcery types now have 37 doubly observed zero-defense source-site exact-input goldens (including ordinary and charged Comet primary projectile), but all other spells/incantations, school buffs, hybrid catalysts, multi-target splash, real enemy defense and current game-client 1.17.3 remain unverified."
     },
     {
       "module": "Build Planner",
@@ -130,7 +143,9 @@
     "docs/V117_ACADEMY_PLUS20_SPELL_AND_NONZERO_TARGET_BOUNDARY_20261102.md",
     "docs/V117_RUNE_PHYSICK_SELECTED_COMBO_20261102.md",
     "docs/FOUR_ENGINE_ONE_SHOT_FINAL_DISPOSITION_20261102.md",
-    "scripts/v117-great-shard-double-browser-evidence.json"
+    "scripts/v117-great-shard-double-browser-evidence.json",
+    "scripts/v117-three-other-sorceries-double-browser-evidence.json",
+    "docs/FIVE_SORCERY_REAL_PARITY_AND_FOUR_ENGINE_PROGRESS_20261102.md"
   ],
   "finalFourEngineDecision": {
     "asOf": "2026-11-02",
@@ -195,9 +210,9 @@
           "4 separately observed Academy Glintstone Staff +25 Glintstone Pebble exact-input local matches",
           "2 separately observed Academy Glintstone Staff +20 Glintstone Pebble exact-input local matches",
           "3 newly independent double-browser Great Glintstone Shard +25 Astrologer's Staff scenes INT40/60/80 match separately sourced AtkParam 211 coefficient and pinned catalyst arithmetic exactly",
-          "Five separate uncharged single-hit pure-magic source-backed coefficients are implemented; only Pebble and Great Shard have same-input real reference-site comparisons"
+          "Five distinct named sorceries now have 37 actual double-browser reference comparisons in total: Pebble 24, Great Shard 3, Swift Shard 3, Glintstone Arc 3, Comet ordinary 2 and Comet charged primary projectile 2; independent AtkParam coefficient model tested through CI"
         ],
-        "exactTotal": 27,
+        "exactTotal": 37,
         "exactByStaffAndUpgrade": [
           {
             "staff": "Astrologer's Staff",
@@ -215,10 +230,10 @@
             "scenes": 2
           }
         ],
-        "actualSpellKindsCovered": 2,
+        "actualSpellKindsCovered": 5,
         "zeroDefenseComparatorOnly": true,
         "notAccepted": [
-          "Other spells and incantations without an independent tested attack-parameter model; Swift Shard, Arc and Comet coefficients have no direct site-matched same-input observations yet",
+          "Every other spell/incantation beyond five named single-projectile sorceries, including seals, status, school effects, multiple projectiles, splash, special attacks, mixed catalysts and all spell buffs",
           "Spell/equipment buffs, alternative catalyst correction modes",
           "Damage against nonzero enemy defense/negation: public v1.17 reference page has no such input controls"
         ],
@@ -233,7 +248,10 @@
           "docs/V117_ACADEMY_PLUS20_SPELL_AND_NONZERO_TARGET_BOUNDARY_20261102.md",
           "scripts/v117-great-shard-double-browser-evidence.json",
           "scripts/check-v117-great-shard-independent.mjs",
-          "tests/v117-great-shard-real-parity.test.mjs"
+          "tests/v117-great-shard-real-parity.test.mjs",
+          "scripts/v117-three-other-sorceries-double-browser-evidence.json",
+          "scripts/check-v117-five-sorceries-independent.mjs",
+          "tests/v117-five-sorceries-independent.test.mjs"
         ],
         "release": "SCOPED_EXACT_REFERENCE_ONLY__NONZERO_DEFENSE_ESTIMATE",
         "attributedSimpleUnchargedSourceSpellKinds": 5,
@@ -243,7 +261,28 @@
           "upgrade": 25,
           "scenes": 3,
           "sourceRun": 41371710168
-        }
+        },
+        "exactAdditionalSpells": [
+          {
+            "spell": "Swift Glintstone Shard",
+            "ordinary": 3,
+            "charged": 0,
+            "sourceRun": 41373017465
+          },
+          {
+            "spell": "Glintstone Arc",
+            "ordinary": 3,
+            "charged": 0,
+            "sourceRun": 41373017465
+          },
+          {
+            "spell": "Comet",
+            "ordinary": 2,
+            "charged": 2,
+            "ordinarySourceRun": 41373017465,
+            "chargedSourceRun": 41373171565
+          }
+        ]
       },
       "build": {
         "overall": "LIMITED_EXACT_SELECTED_SCENES_ACCEPTED__ARBITRARY_STACKS_NOT_CERTIFIED",
@@ -296,11 +335,11 @@
       "approvedGameClientGoldens": 0,
       "status": "NOT_CERTIFIED_FROM_REFERENCE_SITE_ONLY"
     },
-    "stopRepeatRule": "Do not re-run historic 487 weapon or 568 armor audits, do not recheck 24 exact Glintstone Pebble goldens or a single selected-effect combination just to raise counts. Reopen only the specific blocked functionality when a genuinely new independent source or game-client observation exists. Never reinterpret CI green as whole-engine numerical parity.",
+    "stopRepeatRule": "Do not re-run historic 487 weapon or 568 armor audits, do not recheck the 24 Pebble and 13 other simple-sorcery exact goldens or a single selected-effect combination just to raise counts. Reopen only the specific blocked functionality when a genuinely new independent source or game-client observation exists. Never reinterpret CI green as whole-engine numerical parity.",
     "nextReopenPrerequisites": [
       "Armor: lawful complete DLC set and 13-metric source ranking cases",
       "Damage: versioned enemy statistics + real move frame/motion tables + actual damage goldens",
-      "Spell: second distinct spell now tested; continue only genuinely new spells, versioned seals, charged/projectile mechanics and current-client target-defense values",
+      "Spell: five simple sorceries source-matched in 37 scenes; reopen for distinct new spell classes, catalyst corrections, charged AoE, school buffs, seals and independently verified current-game defense data",
       "Build: observed activation-state semantics and conditional multi-effect downstream goldens"
     ],
     "legacyDocs": "docs/FOUR_ENGINE_REAL_SITE_ACCEPTANCE_20261102.md contains historical pre-upgrade spell examples; not a current final acceptance summary"
