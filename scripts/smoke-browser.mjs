@@ -1647,6 +1647,47 @@ try{
   'Editing model inputs cannot retain stale source-applied credibility');
  assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'421');
  console.log('[BOSS STATUS UX BROWSER SMOKE] PASS: selection, source preview, apply, no forged damage and edited-source guard.');
+
+ // Quick Boss hit bound: source-backed threshold, player-entered effective
+ // buildup, no invented frames or real-game verified hit promise.
+ await navigate('/damage-calculator/');
+ await waitFor("document.getElementById('damage-boss-bleed-select')?.options.length===3&&document.getElementById('damage-boss-hit-calculate')!==null",
+  'Boss first Blood Loss quick estimate loaded');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true,
+  'There is no fictional default effective buildup');
+ await evaluate("document.getElementById('damage-boss-hit-calculate').click()");
+ assert.match(await evaluate("document.getElementById('damage-boss-hit-feedback').textContent"),
+  /First Blood Loss estimate not available/,
+  'A Boss and actual per-hit buildup are required');
+ await evaluate("(()=>{const b=document.getElementById('damage-boss-bleed-select');b.value='godrick-stormveil-ng';b.dispatchEvent(new Event('change',{bubbles:true}));const x=document.getElementById('damage-boss-hit-buildup');x.value='100';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-hit-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-count').textContent"),'4');
+ assert.match(await evaluate("document.getElementById('damage-boss-hit-limits').textContent"),/NG solo community threshold 318.*effective buildup 100/);
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200',
+  'Quick estimate cannot silently change experimental multi-hit status inputs');
+ assert.equal(await evaluate("document.querySelector('#damage-frame-entries [data-frame-field=frames]').value"),'',
+  'Quick estimate must not supply a fictional frame time');
+ await evaluate("document.getElementById('damage-boss-hit-send').click()");
+ assert.equal(await evaluate("document.getElementById('damage-status-type').value"),'blood');
+ assert.equal(await evaluate("document.getElementById('damage-status-per-hit').value"),'100');
+ assert.equal(await evaluate("document.getElementById('damage-status-threshold').value"),'318');
+ assert.equal(await evaluate("document.getElementById('damage-status-starting').value"),'0');
+ assert.equal(await evaluate("document.getElementById('damage-status-proc-hits').textContent"),'4 landed hits');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200',
+  'Only first-status estimator was updated; not multi-hit damage timeline');
+ await evaluate("(()=>{const b=document.getElementById('damage-boss-bleed-select');b.value='malenia-phase1-ng';b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true,
+  'Changing the source Boss invalidates quick estimates');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-send').disabled"),true);
+ await evaluate("document.getElementById('damage-boss-hit-calculate').click()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-count').textContent"),'5',
+  'The same player-entered effective buildup crosses Malenia 421 on hit five');
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-hit-buildup');x.value='0';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-hit-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true);
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-send').disabled"),true);
+ assert.match(await evaluate("document.getElementById('damage-boss-hit-feedback').textContent"),/First Blood Loss estimate not available/);
+ console.log('[BOSS BLOOD QUICK HITS BROWSER SMOKE] PASS: existing source thresholds, user buildup only, exact no-decay hit counts, fresh input and no-frame/no-DPS guard.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
