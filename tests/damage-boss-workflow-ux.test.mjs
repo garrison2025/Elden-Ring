@@ -64,3 +64,13 @@ test('Boss source preview stays responsive, accessible and experimental',()=>{
  assert.match(html,/not game-client verified/i);
  assert.match(html,/noindex,follow/);
 });
+
+test('relocated Boss action has balanced button tags and no dangling old label',()=>{
+ assert.equal((html.match(/<button\b/g)||[]).length,
+  (html.match(/<\/button>/g)||[]).length);
+ assert.doesNotMatch(html,/<\/div>Use this boss's cited Blood Loss thresholds<\/button>/);
+ const panel=html.slice(html.indexOf('id="damage-boss-status-reference"'),
+  html.indexOf('id="damage-boss-bleed-message"'));
+ assert.match(panel,/id="damage-boss-bleed-apply">Use these Blood Loss values<\/button>/);
+ assert.match(panel,/href="#damage-first-proc-timeline"/);
+});
