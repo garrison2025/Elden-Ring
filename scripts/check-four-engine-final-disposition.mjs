@@ -9,6 +9,7 @@ import {readFileSync} from 'node:fs';
 import {exactPublicPebbleSpell} from '../public/src/tarnished-v117-scoped-reference-scenes.mjs';
 import {calculateManualMoveSequence} from '../public/src/damage-moveset-sequence.mjs';
 import {V117_GREAT_SHARD_DIRECT} from '../public/src/v117-spell-scaling-engine.mjs';
+import {V117_CROSS_CATALYST_DIRECT} from '../public/src/v117-cross-catalyst-direct.mjs';
 import {emptyBuildLoadout} from '../public/src/build-loadout.mjs';
 import {exactV117RunePhysickSelectedAttributes} from '../public/src/v117-rune-physick-selected-combo.mjs';
 const load=(path)=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
@@ -79,7 +80,19 @@ for(const [int,one,two] of more.chargedComet.rows){
  const key='Comet:charged:'+int;assert.ok(!keys.has(key));keys.add(key);
 }
 assert.equal(final.modules.spell.actualSpellKindsCovered,5);
-assert.equal(keys.size,final.modules.spell.exactTotal);
+const crossKeys=new Set();
+for(const group of V117_CROSS_CATALYST_DIRECT){
+ for(const item of group.rows){
+  for(const mode of (Number.isInteger(item.chargedMagic)?['normal','charged']:['normal'])){
+   const key=[group.spell,group.staff,group.reinforcement,item.int,mode].join('|');
+   assert.ok(!crossKeys.has(key),'Duplicate cross-catalyst source scene '+key);
+   crossKeys.add(key);
+  }
+ }
+}
+assert.equal(keys.size,37,'Historical 37 browser reference scenes must remain intact');
+assert.equal(crossKeys.size,17,'New 17 two-Chromium cross-catalyst scenes must remain intact');
+assert.equal(keys.size+crossKeys.size,final.modules.spell.exactTotal);
 for(const no of [
  {catalyst:'Academy Glintstone Staff',smithing:20,int:50},
  {catalyst:'Academy Glintstone Staff',smithing:20,int:40,enemyDefense:1},
@@ -113,10 +126,10 @@ assert.match(html,/id="four-engine-final-disposition"/);
 assert.match(html,/four-engine[^"]*NOT[^<]*CERTIFIED|full-engine parity[^<]*not certified/i);
 assert.match(html,/v117-verification-closure\.json/);
 console.log('[FOUR ENGINES: ONE-SHOT FINITE ACCEPTANCE PASSED]',JSON.stringify({
- fullEngineParityAccepted:0,limitedScopeEngines:4,spellDirectInputMatches:keys.size,
+ fullEngineParityAccepted:0,limitedScopeEngines:4,spellDirectInputMatches:keys.size+crossKeys.size,
  armor:'local exact optimization; source rank not certified',
  damage:'manual model; real named enemy DPS not certified',
- spell:'five spell kinds; 37 narrow double-browser reference scenes including charged Comet projectile',
+ spell:'five spell kinds; 54 narrow double-browser reference scenes including charged Comet projectile',
  build:'only selected rune/tear scene and limited talisman cases; activation not certified',
  realGameClientGoldens:0,repeatAudit:'CLOSED_UNTIL_NEW_INDEPENDENT_EVIDENCE'
 }));

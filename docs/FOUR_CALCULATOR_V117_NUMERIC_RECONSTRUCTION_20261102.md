@@ -14,3 +14,23 @@ Run: `npm run verify:four-calculator-matrix` (network needed only to retrieve th
 **Material fix:** the Armor comparison API and user-visible status no longer call a Poise difference an algorithm mismatch, or a matching 70 an optimizer parity PASS, when the local and site armor candidate pools are not identical. Existing exact-reference rows are still shown, but classified as reference-row matches only.
 
 **No numerical certification inflation:** 0/4 complete engines certified to all observable v1.17 functionality. A green CI proves only the explicitly stated cases and integrity gates. Acquiring NEW directly observable reference cases and necessary equivalent input data is a separate task; never recycle old observations as new measurements.
+
+## 2026-11-02 new REAL double-browser cross-catalyst proof
+
+GitHub Actions [41376397795](https://github.com/garrison2025/Elden-Ring/actions/runs/41376397795) ran **10 independent fresh Chromium sessions** (five cross-catalyst scenarios × two independent passes), each asserting the exact v1.17 page version, selected spell/catalyst, Smithing +20/+25, original/final INT, and each actual result-table number. The pinned regulation parameter model independently reproduced **17/17 NEW numerical rows** at both runs (all 10 jobs green). Frozen evidence `public/src/v117-cross-catalyst-direct.mjs`. The matrix now checks **54/54** scoped scenarios, still only **five different sorcery names**.
+
+| Spell | Catalyst | INT | Site / independent match |
+|---|---|---|---|
+| Great Glintstone Shard | Academy Glintstone Staff +25 | 40, 60, 80 | 442, 577, 655 |
+| Swift Glintstone Shard | Academy Glintstone Staff +25 | 40, 60, 80 | 239, 312, 354 |
+| Glintstone Arc | Academy Glintstone Staff +20 | 40, 60, 80 | 286, 369, 416 |
+| Comet | Academy Glintstone Staff +20 | 60, 80 | Normal 728, 820; charged *primary projectile* 910, 1025 |
+| Comet | Academy Glintstone Staff +25 | 60, 80 | Normal 799, 907; charged *primary projectile* 999, 1133 |
+
+This expands actual same-input catalyst/upgrade coverage, **not** effect stacking, nonzero enemy defenses or other spells. No new licensed third-party data is redistributed; the site model remains sourced from user-loaded pinned public regulation data.
+
+## Actual public Tarnished Poise-only FULL Top 10 (one real browser capture)
+
+The original Chrome Actions [41279389097](https://github.com/garrison2025/Elden-Ring/actions/runs/41279389097) preserved the entire **Top 10** displayed table, not just the first three rows. The frozen verified-extract fixture `public/src/v117-armor-poise-top-ten-observed.mjs` exactly transcribes its 10 ranking/Poise/weight/armor identifiers.
+
+Ranks 1–8 all have Poise 70 with weights `33.7, 33.3, 33.7, 33.7, 33.7, 33.3, 33.3, 33.7`; ranks 9–10 have Poise 69. We independently recomputed **7 of 10** complete piece sums from existing individual double-browser direct-site armor records. Three rows cannot be reconstructed with this local catalog: #7 Ansbach's Manchettes, #9 Steel Gauntlets / Divine Bird Warrior Greaves, #10 Divine Bird Warrior Gauntlets. The public webpage now shows the **exact observed Top 5** explicitly separate from the **locally computed Top 5**. This does not certify the unpublished tie-break score or rank order for arbitrary conditions. The reference site Full Top10 display was captured in one browser run, so its **ranking** is source-observed once rather than independently twice validated.

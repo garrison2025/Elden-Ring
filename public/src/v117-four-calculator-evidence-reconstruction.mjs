@@ -3,6 +3,7 @@
  * a complete reference optimizer score or a complete Damage DPS model.
  */
 import {TARNISHED_V117_WIDE_ARMOR_GOLDENS} from './tarnished-v117-armor-wide.mjs';
+import {V117_ARMOR_POISE_TOP10_CAPTURE} from './v117-armor-poise-top-ten-observed.mjs';
 import {DIRECT_V117_CIRCLET_OF_LIGHT} from './tarnished-v117-dlc-circlet.mjs';
 import {DIRECT_V117_GRAVEBIRD_BRACELETS} from './tarnished-v117-dlc-gravebird.mjs';
 import {V117_ARMOR_POISE_REFERENCE,V117_UCHIGATANA_DAMAGE_ROWS,
@@ -39,6 +40,32 @@ export function reconstructV117ArmorReferenceRows(){
    !(rows[1].siteWeight<rows[0].siteWeight))
   fail('Observed v1.17 order/tie-break changed or incomplete');
  return rows;
+}
+/** Whole visible table: only seven ranks have four independently sourced
+ * individual fields. Never manufacture the three missing DLC item values.
+ */
+export function inspectV117ArmorTopTenSiteTable(){
+ return V117_ARMOR_POISE_TOP10_CAPTURE.rows.map(site=>{
+  const slots=['Head','Chest','Arms','Legs'];
+  const names=[site.head,site.chest,site.arms,site.legs];
+  const known=names.map((name,i)=>{
+   const found=[...TARNISHED_V117_WIDE_ARMOR_GOLDENS,
+    DIRECT_V117_CIRCLET_OF_LIGHT,DIRECT_V117_GRAVEBIRD_BRACELETS]
+    .filter(x=>x.name===name&&x.slot===slots[i]);
+   return found.length===1?found[0]:null;
+  });
+  if(known.some(x=>x===null))return {rank:site.rank,sitePoise:site.poise,
+   siteWeight:site.weight,missingIndependentSourcePieces:names.filter((_,i)=>!known[i]),
+   status:'SITE_ROW_OBSERVED_ONLY_NOT_INDEPENDENTLY_RECONSTRUCTED'};
+  const sum=known.reduce((a,x)=>a+x.poise,0);
+  const weight=Math.round(known.reduce((a,x)=>a+x.weight,0)*1000)/1000;
+  if(sum!==site.poise||Math.abs(weight-site.weight)>1e-7)
+   fail('One independently sourced reference Top10 armor row differs '+site.rank);
+  return{rank:site.rank,sitePoise:site.poise,siteWeight:site.weight,
+   calculatedPoise:sum,calculatedWeight:weight,
+   status:'INDIVIDUAL_SITE_FIELDS_RECONSTRUCT_VISIBLE_RANK_ROW',
+   rankingAlgorithmVerified:false};
+ });
 }
 export function reconstructV117BuildTalismanCombos(){
  const baseline=Array(8).fill(10);

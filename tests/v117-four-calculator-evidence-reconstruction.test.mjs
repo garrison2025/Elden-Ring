@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {reconstructV117ArmorReferenceRows,reconstructV117BuildTalismanCombos,
- reconstructV117RunePhysickSelection,inspectV117DamageReferenceRows}
+ reconstructV117RunePhysickSelection,inspectV117DamageReferenceRows,inspectV117ArmorTopTenSiteTable}
  from '../public/src/v117-four-calculator-evidence-reconstruction.mjs';
 import {comparePoiseResultToPublicReference} from '../public/src/tarnished-v117-scoped-reference-scenes.mjs';
 
@@ -42,4 +42,16 @@ test('Damage: three exact real site AR/DPS observations do not prove matching in
  assert.deepEqual(rows.map(x=>x.siteSingleDps),[464,483,489]);
  assert.deepEqual(rows.map(x=>x.sitePairedDps),[547,570,577]);
  assert.ok(rows.every(x=>!x.independentDamageOrDpsMatch&&x.needsMotionAndEnemyEvidence));
+});
+
+test('Actual Tarnished v1.17 Wretch10 Poise-only Top10 order is retained without manufacturing missing DLC armor fields',()=>{
+ const rows=inspectV117ArmorTopTenSiteTable();
+ assert.equal(rows.length,10);
+ assert.deepEqual(rows.map(x=>x.sitePoise),[70,70,70,70,70,70,70,70,69,69]);
+ assert.deepEqual(rows.map(x=>x.siteWeight),[33.7,33.3,33.7,33.7,33.7,33.3,33.3,33.7,33.3,33]);
+ assert.equal(rows.filter(x=>x.status==='INDIVIDUAL_SITE_FIELDS_RECONSTRUCT_VISIBLE_RANK_ROW').length,7);
+ assert.deepEqual(rows.filter(x=>(x.missingIndependentSourcePieces?.length??0)>0)
+  .map(x=>x.rank),[7,9,10]);
+ assert.ok(rows.filter(x=>x.status==='INDIVIDUAL_SITE_FIELDS_RECONSTRUCT_VISIBLE_RANK_ROW')
+  .every(x=>x.calculatedPoise===x.sitePoise&&x.calculatedWeight===x.siteWeight&&!x.rankingAlgorithmVerified));
 });

@@ -107,6 +107,14 @@
         41373171565
       ],
       "scope": "Only named Wretch baseline other attributes 10 and Astrologer +25, no buffs and target 0/0"
+    },
+    "crossCatalystSpellScenes": {
+      "newScenarios": 17,
+      "verifiedTotalScenarios": 54,
+      "doublyReadSourceRun": 41376397795,
+      "sourcePasses": 2,
+      "allIndependentNumericalMatches": true,
+      "scope": "Four existing spell kinds with Academy Glintstone Staff at +20/+25; Comet charged primary projectile only"
     }
   },
   "notComparableWithoutMoreImplementation": [
@@ -210,9 +218,9 @@
           "4 separately observed Academy Glintstone Staff +25 Glintstone Pebble exact-input local matches",
           "2 separately observed Academy Glintstone Staff +20 Glintstone Pebble exact-input local matches",
           "3 newly independent double-browser Great Glintstone Shard +25 Astrologer's Staff scenes INT40/60/80 match separately sourced AtkParam 211 coefficient and pinned catalyst arithmetic exactly",
-          "Five distinct named sorceries now have 37 actual double-browser reference comparisons in total: Pebble 24, Great Shard 3, Swift Shard 3, Glintstone Arc 3, Comet ordinary 2 and Comet charged primary projectile 2; independent AtkParam coefficient model tested through CI"
+          "Five distinct named sorceries now have 54 actual double-browser reference comparisons in total: 37 baseline plus 17 Academy staff +20/+25 cross-catalyst contexts; independent AtkParam coefficient model tested through CI"
         ],
-        "exactTotal": 37,
+        "exactTotal": 54,
         "exactByStaffAndUpgrade": [
           {
             "staff": "Astrologer's Staff",
@@ -282,7 +290,18 @@
             "ordinarySourceRun": 41373017465,
             "chargedSourceRun": 41373171565
           }
-        ]
+        ],
+        "crossCatalystAdditional": {
+          "scenes": 17,
+          "browserRun": 41376397795,
+          "independentBrowserPasses": 2,
+          "contexts": [
+            "Academy Glintstone Staff +25 Great Glintstone Shard",
+            "Academy Glintstone Staff +25 Swift Glintstone Shard",
+            "Academy Glintstone Staff +20 Glintstone Arc",
+            "Academy Glintstone Staff +20/+25 Comet (normal and charged primary projectile)"
+          ]
+        }
       },
       "build": {
         "overall": "LIMITED_EXACT_SELECTED_SCENES_ACCEPTED__ARBITRARY_STACKS_NOT_CERTIFIED",
