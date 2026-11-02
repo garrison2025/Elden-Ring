@@ -84,6 +84,7 @@ export function renderEquipLoadTable(){
   '<td>'+x.light.toFixed(1)+'</td><td>'+x.medium.toFixed(1)+'</td>'+
   '<td>'+x.heavyStarts.toFixed(1)+'</td>'+
   '<td><button class="btn alt seo-equip-try" type="button" data-equip-max="'+x.max+
+   '" data-equip-weight="'+x.medium.toFixed(1)+
    '" aria-label="Try hypothetical medium roll weight '+x.medium.toFixed(1)+
    ' at max load '+x.max.toFixed(1)+'">Try example</button></td></tr>'
  ).join('\n');
