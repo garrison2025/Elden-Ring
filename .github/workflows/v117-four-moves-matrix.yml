@@ -1,0 +1,34 @@
+name: v1.17 four real weapon actions x two enemy defenses (two Chrome reads)
+on:
+  pull_request:
+    paths:
+      - scripts/probe-v117-four-moves-matrix.mjs
+      - .github/workflows/v117-four-moves-matrix.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read actual public v1.17 moves and two slash defense settings
+        env:
+          V117_MOVE_MATRIX_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-four-moves-matrix.mjs
+      - name: Keep full observed four-action reference table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: four-moves-real-${{ matrix.pass }}
+          path: .audit/v117-four-moves-matrix-damage-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
