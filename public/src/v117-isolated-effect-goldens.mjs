@@ -1,9 +1,12 @@
 /** REAL public Tarnished.dev v1.17 Build single-selection Wretch(10×8) values.
  * Each item twice observed in two separate public Chromium sessions,
  * https://github.com/garrison2025/Elden-Ring/actions/runs/41289643394
- * NO stacked effect, game-client patch, alternate attributes or activation
- * equivalence is certified. Great Rune and Physick produced stat changes even
- * when their UI "Activate" checkboxes read false. Never hide that discrepancy.
+ * NO blanket stacked-effect or game-client parity is certified.
+ * IMPORTANT: older Rune/Physick selected-only OFF/OFF output was contradicted
+ * by later actual toggle interactions in run 41376804251. Thus Rune/Physick
+ * entries below are only historical ISOLATED NUMERIC DELTAS, NOT permission to
+ * show selected-but-not-activated bonuses. v117-selected-build-effects.mjs
+ * suppresses these; explicit true activation models handle their exact cases.
  */
 import {V117_TALISMAN_SINGLE_SELECTION} from './v117-talisman-isolated-matrix.mjs';
 const talismanEntries=Object.fromEntries(Object.values(V117_TALISMAN_SINGLE_SELECTION).map(
