@@ -1881,6 +1881,59 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[BUILD SEO EXAMPLES BROWSER SMOKE] PASS: 3 crawlable class/stat builds, exact levels, no invented weapon, no duplicate URLs, 375px mobile.');
 
+
+ // Google class/equip intent: data is present as static HTML before client
+ // scripting, optional buttons call real math without query-param doorway URLs.
+ await navigate('/class-optimizer/');
+ await waitFor("document.querySelectorAll('.seo-class-stats tbody tr').length===10",
+  'Ten original class stat vectors were built into static HTML');
+ assert.equal(await evaluate("document.getElementById('include-dlc').checked"),false,
+  'Base-game origin comparison must be the default');
+ assert.equal(await evaluate("document.querySelectorAll('.seo-class-stats tbody [data-class-target]').length"),10);
+ await evaluate("document.querySelector('[data-class-target=\"Wretch\"]').click()");
+ assert.equal(await evaluate("document.getElementById('best-class').textContent"),'Wretch · Lv 1');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#target-grid [data-stat]')].map(x=>Number(x.value))"),
+  [10,10,10,10,10,10,10,10]);
+ await evaluate("document.querySelector('[data-class-target=\"Samurai\"]').click()");
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#target-grid [data-stat]')].map(x=>Number(x.value))"),
+  [12,11,13,12,15,9,8,8]);
+ assert.equal(await evaluate("document.getElementById('include-dlc').checked"),false);
+ assert.equal(await evaluate("location.search"),'');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const clsMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,tableScroll:document.querySelector('.seo-class-stats').closest('.seo-table-scroll').scrollWidth>document.querySelector('.seo-table-scroll').clientWidth})");
+ assert.ok(clsMobile.scroll<=clsMobile.width+5,
+  '375px class page must not overflow document: '+JSON.stringify(clsMobile));
+ assert.equal(clsMobile.tableScroll,true);
+ await send('Emulation.clearDeviceMetricsOverride');
+ await navigate('/equip-load-calculator/');
+ await waitFor("document.querySelectorAll('.seo-equip-table tbody tr').length===5",
+  'Source-calculated safe max weight chart is in static HTML');
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'',
+  'Never prefill player equipment from hypothetical static chart');
+ assert.equal(await evaluate("document.getElementById('max-load').value"),'');
+ assert.equal(await evaluate("document.querySelectorAll('.seo-equip-table [data-equip-max]').length"),5);
+ await evaluate("document.querySelector('[data-equip-max=\"70\"]').click()");
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'48.9');
+ assert.equal(await evaluate("document.getElementById('max-load').value"),'70');
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Medium');
+ assert.equal(await evaluate("document.getElementById('load-percent').textContent"),'69.9%');
+ assert.match(await evaluate("document.getElementById('equip-seo-feedback').textContent"),
+  /do NOT represent your real equipment/);
+ await evaluate("(()=>{const v=document.getElementById('gear-weight');v.value='49';v.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Heavy');
+ assert.equal(await evaluate("document.getElementById('load-percent').textContent"),'70.0%');
+ await evaluate("(()=>{const v=document.getElementById('gear-weight');v.value='21';v.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Medium');
+ await evaluate("(()=>{const v=document.getElementById('gear-weight');v.value='20.9';v.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Light');
+ assert.equal(await evaluate("location.search"),'');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const equipMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,tableScroll:document.querySelector('.seo-equip-table').closest('.seo-table-scroll').scrollWidth>document.querySelector('.seo-table-scroll').clientWidth})");
+ assert.ok(equipMobile.scroll<=equipMobile.width+5,
+  '375px equip page must not overflow document: '+JSON.stringify(equipMobile));
+ assert.equal(equipMobile.tableScroll,true);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[GOOGLE SEO CLASS / EQUIP BROWSER SMOKE] PASS: ten static base classes, exact 30%/70% boundary examples, no guessed gear or extra class, mobile safe tables.');
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){

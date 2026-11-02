@@ -552,7 +552,20 @@ function initClass(){
     $('#edit-build-link').href=queryURL('../build-planner/',{origin:rankings[0].className,stats:rankings[0].stats.map((v,i)=>Math.max(v,Number(values(grid)[i]))).join(',')});$('#edit-build-link').hidden=false;
     status('Class efficiency only—not a recommendation for starting gear or combat style.');
   }catch(e){clearValues(['#best-class']);$('#class-results').innerHTML='';$('#edit-build-link').hidden=true;status(e.message,true)}};
-  grid.addEventListener('input',render);toggle.addEventListener('change',render);render();
+  grid.addEventListener('input',render);toggle.addEventListener('change',render);
+  const sourceTable=$('#base-class-stats');
+  if(sourceTable)sourceTable.addEventListener('click',event=>{
+    const target=event.target.closest('button[data-class-target]');
+    if(!target||!sourceTable.contains(target))return;
+    const cls=CLASSES.find(x=>!x.dlc&&x.name===target.dataset.classTarget);
+    if(!cls)return; // Never authorize a DLC starting class from static table state.
+    statInputs(grid,[...cls.stats]);render();
+    $('#class-seo-target-feedback').textContent='Comparing the eight original stats of '+cls.name+
+     ' as target. These are starting attributes, not a recommended best build.'+
+     ' The starting-class filter and browser URL were not changed.';
+    $('#best-class').scrollIntoView({behavior:'auto',block:'nearest'});
+  });
+  render();
 }
 function initEquip(){
  const q=new URLSearchParams(location.search);
@@ -578,6 +591,25 @@ function initEquip(){
  `Overloaded. Reduce weight below ${d.heavyBelow.toFixed(2)} to be able to roll, or below ${d.mediumBelow.toFixed(2)} for medium load.`;
  $('#load-guidance').textContent=guidance;
  status('Uses your displayed in-game maximum load; no inferred equipment data.');
- }catch(e){clearValues(['#load-percent','#load-tier','#medium-limit','#light-limit','#load-guidance']);$('#load-bar').style.width='0';status(e.message,true)}};['#gear-weight','#max-load'].forEach(id=>$(id).addEventListener('input',update));update()}
+ }catch(e){clearValues(['#load-percent','#load-tier','#medium-limit','#light-limit','#load-guidance']);$('#load-bar').style.width='0';status(e.message,true)}};
+ ['#gear-weight','#max-load'].forEach(id=>$(id).addEventListener('input',update));
+ const chart=$('#equip-load-safe-weights');
+ if(chart)chart.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-equip-max][data-equip-weight]');
+  if(!button||!chart.contains(button))return;
+  const max=Number(button.dataset.equipMax),weight=Number(button.dataset.equipWeight);
+  if(![50,60,70,80,100].includes(max)||!Number.isFinite(weight)||
+   loadTier(weight,max).tier!=='Medium')return;
+  $('#max-load').value=String(max);
+  $('#gear-weight').value=weight.toFixed(1);
+  update();
+  $('#equip-seo-feedback').textContent='Loaded a hypothetical '+weight.toFixed(1)+
+   ' equipped weight and '+max.toFixed(1)+' maximum load. These do NOT represent'+
+   ' your real equipment; replace both values with what your game displays.'+
+   ' The separate equipment-slot editor and local saves were not modified.';
+  $('#load-tier').scrollIntoView({behavior:'auto',block:'nearest'});
+ });
+ update();
+}
 
 if(page==='rune')initRune();else if(page==='build')initBuild();else if(page==='class')initClass();else if(page==='equip')initEquip();
