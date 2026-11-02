@@ -138,6 +138,15 @@ const main=async()=>{
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
  const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/','/soft-caps/'];
+ const softCaps=await read('soft-caps/index.html');
+ assert(!softCaps.includes('OFFICIAL_SOFT_CAP_REFERENCE_TABLE')&&
+  softCaps.includes('id="soft-cap-table"')&&
+  (softCaps.match(/<tr><th scope="row">/g)||[]).length===12&&
+  softCaps.includes('id="soft-cap-next"')&&
+  softCaps.includes('Bandai Namco')&&
+  softCaps.includes('not independent Regulation 1.17.3 validation'),
+  'Published soft cap guide must contain exactly twelve attributed source breakpoints and clear current patch limitations');
+
  const respec=await read('respec-planner/index.html');
  assert(!respec.includes('VERIFIED_RESPEC_EXAMPLES')&&
   respec.includes('id="respec-examples"')&&respec.includes('id="respec-guide"')&&
