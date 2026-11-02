@@ -11,6 +11,8 @@ import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
 import {BOSS_BLEED_REFERENCES,resolveBossBleedReference}
  from './damage-boss-bleed-references.mjs';
 import {estimateBossFirstBloodHits} from './damage-boss-first-hit-quick.mjs';
+import {estimateBossVariableBloodHits,proposeRepeatingThrustPattern}
+ from './damage-boss-hit-pattern.mjs';
 import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood,suggestSourcedWeaponBaseBlood}
  from './damage-sourced-weapon-blood.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
@@ -766,6 +768,97 @@ if(suggestedBloodRef){
 // Read-only first-proc preview: no animation frames, hypothetical post-proc
 // buffs or named Boss defenses are inferred. The per-hit buildup comes from
 // the player and is never automatically borrowed from weapon base AR.
+// A separate no-frame repeated-pattern model. Zero inferred enemy damage,
+// no automatic skill qualification, and no untrusted AR/status auto-import.
+const patternInput=$('damage-boss-pattern-input');
+const patternUses=$('damage-boss-pattern-uses');
+const patternSkillConfirm=$('damage-boss-pattern-skill-confirm');
+const patternSkillButton=$('damage-boss-pattern-skill');
+const patternResult=$('damage-boss-pattern-result');
+const patternMessage=$('damage-boss-pattern-feedback');
+let patternFromSuggestedSkill=null;
+function invalidatePattern(message='Pattern changed. Explicitly recalculate the first-proc preview.'){
+ patternResult.hidden=true;
+ $('damage-boss-pattern-first').textContent='—';
+ $('damage-boss-pattern-detail').textContent='';
+ $('damage-boss-pattern-rows').replaceChildren();
+ patternMessage.dataset.state='unverified';
+ patternMessage.textContent=message;
+}
+patternInput.addEventListener('input',()=>{
+ patternFromSuggestedSkill=null;
+ invalidatePattern();
+});
+patternUses.addEventListener('input',()=>invalidatePattern());
+patternSkillConfirm.addEventListener('change',()=>{
+ patternSkillButton.disabled=!patternSkillConfirm.checked;
+});
+patternSkillButton.addEventListener('click',()=>{
+ invalidatePattern();
+ try{
+  if(!patternSkillConfirm.checked||patternSkillButton.disabled)
+   throw Error('Explicit actual-skill confirmation required.');
+  const proposed=proposeRepeatingThrustPattern({
+   confirmedSkill:true,
+   manualEffectiveBaseBuildup:$('damage-boss-hit-buildup').value.trim()
+  });
+  patternInput.value=proposed.hitPattern;
+  patternFromSuggestedSkill={
+   effectiveBase:$('damage-boss-hit-buildup').value.trim(),
+   pattern:proposed.hitPattern
+  };
+  patternSkillConfirm.checked=false;
+  patternSkillButton.disabled=true;
+  patternMessage.dataset.state='unverified';
+  patternMessage.textContent='Community 4-hit Repeating Thrust pattern '+
+   proposed.hitPattern+' was suggested from your declared effective base.'+
+   ' It is NOT a game-client match. Verify every hit before pressing Calculate.'+
+   ' Other skill timing, eligibility, status-triggered buffs and damage are unknown.';
+ }catch(error){
+  patternMessage.dataset.state='error';
+  patternMessage.textContent='No community skill pattern applied: '+String(error.message).slice(0,240);
+ }
+});
+$('damage-boss-pattern-calculate').addEventListener('click',()=>{
+ invalidatePattern();
+ try{
+  if(patternFromSuggestedSkill&&(
+   patternInput.value.trim()!==patternFromSuggestedSkill.pattern||
+   $('damage-boss-hit-buildup').value.trim()!==patternFromSuggestedSkill.effectiveBase))
+   throw Error('The skill base or pattern changed since source suggestion; explicitly confirm again or enter the actual hit pattern manually.');
+  const result=estimateBossVariableBloodHits({
+   bossId:bossReferenceSelect.value,
+   hitPattern:patternInput.value.trim(),
+   attackUses:Number(patternUses.value)
+  });
+  const first=result.firstProcHit;
+  $('damage-boss-pattern-first').textContent=first===null?
+   'Not reached in the specified attacks':
+   'Attack '+result.firstProcAttack+' · landed hit '+result.firstProcHitWithinAttack;
+  $('damage-boss-pattern-detail').textContent=result.boss+' · NG solo · first Blood Loss threshold '+result.threshold+
+   ' · '+result.pattern.join(' / ')+' buildup per hit · simulated up to '+
+   result.attackUses+' attacks ('+result.maxLandedHits+' hits). First threshold only;'+
+   ' no decay, animation frames, new status resistance or game-client parity.';
+  for(const hit of result.rows){
+   const tr=make('tr',$('damage-boss-pattern-rows'));
+   for(const value of [hit.attack,hit.hitInAttack,
+    fmt(hit.landedBuildup),
+    fmt(hit.totalBeforeProc)+(hit.triggered?' · 1st proc':'')])
+    make('td',tr).textContent=String(value);
+  }
+  patternResult.hidden=false;
+  patternMessage.dataset.state='ready';
+  patternMessage.textContent='Manual per-hit preview calculated. Its values are conditional player inputs'+
+   ' and a community Boss threshold, NOT source-approved skill or current-client damage.';
+ }catch(error){
+  patternMessage.dataset.state='error';
+  patternMessage.textContent='Pattern preview rejected: '+String(error.message).slice(0,260);
+ }
+});
+// Boss is an independent input used by both same-buildup and variable-hit
+// previews. Changing it invalidates the calculated value, not manual data.
+bossReferenceSelect.addEventListener('change',()=>invalidatePattern('Boss changed. Recalculate the first-proc per-hit scenario.'));
+
 let currentBossHitQuick=null;
 let currentBossHitInput=null;
 const bossHitOutput=$('damage-boss-hit-result');
@@ -781,7 +874,12 @@ function resetBossHitQuick(message='Inputs changed. Run the no-decay estimate ag
  bossHitFeedback.dataset.state='unverified';
  bossHitFeedback.textContent=message;
 }
-$('damage-boss-hit-buildup').addEventListener('input',()=>resetBossHitQuick());
+$('damage-boss-hit-buildup').addEventListener('input',()=>{
+ resetBossHitQuick();
+ if(patternFromSuggestedSkill&&
+  $('damage-boss-hit-buildup').value.trim()!==patternFromSuggestedSkill.effectiveBase)
+  invalidatePattern('Effective skill base changed. Reconfirm the skill pattern before calculating.');
+});
 $('damage-boss-hit-buildup').addEventListener('change',()=>resetBossHitQuick());
 $('damage-boss-hit-calculate').addEventListener('click',()=>{
  resetBossHitQuick();
