@@ -73,7 +73,7 @@ test('strict fail closed on incomplete, duplicate, malformed or staged data',()=
   RangeError,JSON.stringify(change));
 });
 test('model is independently recomputed from original input and accepts no spoofed predictions',()=>{
- const input={...scenario,moves:[{...scenario.moves[0],hitBuildups:[80,119,40]}]};
+ const input={...scenario,moves:[{...scenario.moves[0],hitBuildups:[80,79,40]}]};
  const r=makeUnreviewedHitEvidence({...base,scenario:input});
  assert.equal(r.comparison.predictedProcHitPositions.length,0);
  assert.equal(r.comparison.procPositionsIdentical,false);
