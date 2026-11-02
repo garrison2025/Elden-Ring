@@ -3,6 +3,7 @@ import {parseDamageHandoffContext,makeReturnToArUrl,appendDamageHandoffContext}
  from './damage-ar-handoff.mjs';
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
+import {auditV117FourActionRounding} from './damage-v117-four-action-rounding-audit.mjs';
 import {makeObservedUchigatanaArQuickStart,makeObservedUchigatanaActionQuickStart} from './damage-reviewed-quickstart.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
@@ -690,6 +691,62 @@ addFrame();
  }
 }
 
+
+// The numerical audit is deliberately separate from mutable player attack
+// inputs. Only the four original twice-observed public source hits are compared;
+// no arbitrary build, enemy target or DPS is silently advertised as validated.
+let roundingAuditReady=false;
+const invalidateRoundingAudit=()=>{
+ if(!roundingAuditReady)return;
+ $('damage-rounding-results').hidden=true;
+ $('damage-rounding-rows').replaceChildren();
+ $('damage-rounding-status').textContent='Reference display selection changed. Run the audit again; old rows were cleared.';
+ $('damage-rounding-status').dataset.state='unverified';
+};
+$('damage-rounding-display-defense').addEventListener('change',invalidateRoundingAudit);
+$('damage-rounding-run').addEventListener('click',()=>{
+ const status=$('damage-rounding-status');
+ $('damage-rounding-results').hidden=true;
+ $('damage-rounding-rows').replaceChildren();
+ try{
+  const profile=auditV117FourActionRounding({
+   displayedPhysicalDefense:Number($('damage-rounding-display-defense').value)
+  });
+  const target=$('damage-rounding-rows');
+  for(const row of profile.rows){
+   const tr=make('tr',target);
+   if(row.stagedDeltaVsSite!==0)tr.className='damage-rounding-unresolved';
+   for(const [i,txt] of [
+    row.action,row.motionValue,row.attackBeforeDefense,
+    row.stagedIntegerAttack,row.publishedSiteHit,
+    row.manualModelDisplayedInteger,row.stagedModelDisplayedInteger,
+    (row.stagedDeltaVsSite>0?'+':'')+row.stagedDeltaVsSite
+   ].entries()){
+    const cell=make(i===0?'th':'td',tr);
+    if(i===0)cell.scope='row';
+    cell.textContent=String(txt);
+   }
+  }
+  $('damage-rounding-source-count').textContent=String(profile.numberOfRecordedActions);
+  $('damage-rounding-continuous-count').textContent=profile.continuousRoundedMatches+'/'+profile.numberOfRecordedActions;
+  $('damage-rounding-staged-count').textContent=profile.stagedRoundedMatches+'/'+profile.numberOfRecordedActions;
+  $('damage-rounding-scene').textContent='Original site scene only: Wretch STR '+
+   profile.scene.str+' / DEX '+profile.scene.dex+' · '+profile.scene.weapon+
+   ' '+profile.scene.affinity+' +'+profile.scene.upgrade+' · physical AR '+
+   profile.scene.ar+' · Default enemy · NG · displayed defense '+profile.displayedPhysicalDefense+
+   '. Neither observed DPS nor current in-game hit damage is reproduced here.';
+  $('damage-rounding-note').textContent=profile.note;
+  $('damage-rounding-proof').href=profile.evidenceLink;
+  $('damage-rounding-results').hidden=false;roundingAuditReady=true;
+  status.dataset.state='ready';
+  status.textContent=profile.displayedPhysicalDefense===100?
+   'Reference-scope check complete: '+profile.stagedRoundedMatches+'/4 stage-rounded hits match previously recorded site integers. No new live observation occurred.':
+   'READOUT MAPPING UNRESOLVED: the public site kept all four old hit results at displayed defense 150, while local actual-defense=150 formulas change them. This is not a verified equal-input damage test.';
+ }catch(error){
+  status.dataset.state='error';
+  status.textContent='Numerical audit blocked: '+error.message;
+ }
+});
 
 // Separate, opted-in first-proc timeline; never treat a threshold prediction
 // as a nearby, player-confirmed event for status-triggered equipment buffs.
