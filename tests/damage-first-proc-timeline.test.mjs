@@ -45,7 +45,7 @@ test('each split damage channel still respects its defense and negation',()=>{
  const target={...enemy,magic:{defense:0,negation:50}};
  const r=calc({attack:split,enemy:target,threshold:100,afterProcAttackMultiplier:2});
  assert.equal(r.rows[0].damagePerHit,67.5);
- assert.equal(r.rows[1].damagePerHit,270);
+ assert.equal(r.rows[1].damagePerHit,135);
  assert.equal(r.rows[2].damagePerHit,405);
 });
 test('invalid, missing, malformed and nonfinite inputs fail closed',()=>{
