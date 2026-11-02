@@ -222,6 +222,18 @@
 <p class="note">Give every attack its actual motion value, hit count, and total animation/recovery frame count. The engine computes each hit after your entered enemy defense/negation, sums the move sequence, then divides by elapsed frames. <strong>Unknown frames cannot be guessed from AR.</strong> Inputs above supply the five AR components, enemy and damage multiplier.</p>
 <label class="field" for="damage-frame-fps">Animation frames per second (explicitly chosen)
 <input type="number" id="damage-frame-fps" min="1" max="240" step="1" value="60"></label>
+<div class="panel damage-sourced-preset">
+<h3>Documented skill preset · Repeating Thrust</h3>
+<p class="note">Eldenpedia's <a href="https://eldenring.wiki.gg/wiki/Repeating_Thrust" target="_blank" rel="noopener noreferrer">Repeating Thrust skill reference</a> reports four hit attack-motion percentages and independent status buildup factors. The preset replaces your existing move rows. Enter your own actual weapon base status buildup: it is <strong>not</strong> read from an invented weapon or enemy. Animation frames stay blank until you measure them. Current game-version parity is not certified.</p>
+<div class="damage-field-grid">
+<label class="field">Skill weapon class variant
+<select id="damage-preset-weapon"><option value="standard">Non-dagger (99 / 57 / 57 / 115)</option><option value="dagger">Dagger (80 / 57 / 57 / 80)</option></select></label>
+<label class="field">Actual weapon's per-hit base status buildup (integer)
+<input id="damage-preset-base-status" type="number" min="0" max="10000" step="1" value="" placeholder="Enter observed buildup"></label>
+</div>
+<button type="button" class="btn alt" id="damage-frame-preset">Replace moves with sourced skill pattern</button>
+<p id="damage-preset-message" class="note" role="status" aria-live="polite">No skill preset applied. Source evidence is community-reported, not current-regulation in-game verified.</p>
+</div>
 <div id="damage-frame-entries"></div>
 <div class="workbench-actions">
 <button type="button" class="btn alt" id="damage-frame-add">Add move (max 8)</button>
@@ -245,16 +257,20 @@
 <label class="field">Hypothetical post-negation taken-damage factor after proc <input id="damage-timeline-post-taken" type="number" min="0" max="5" step=".001" value="1"></label>
 <label class="field">Manually supplied extra proc damage on crossing hit <input id="damage-timeline-burst" type="number" min="0" max="1000000" step=".001" value="0"></label>
 </div>
-<label class="damage-status-immunity"><input id="damage-timeline-immune" type="checkbox"> Target is immune to this status (no first proc)</label>
+<label class="field">Optional Blood Loss resistance correction ID (only if verified for your specific enemy)
+<select id="damage-timeline-blood-correction"><option value="">Not known — first proc only</option></select></label>
+<p class="note">For Blood Loss only, a known correction ID allows a <strong>hypothetical</strong> second/third proc after the buildup meter resets. Each source-table correction REPLACES the previous bonus on the base threshold. Selecting a correction ID does not identify your enemy or validate its resistance. <a href="https://eldenring.wiki.gg/wiki/Resistance_Correction" target="_blank" rel="noopener noreferrer">Resistance Correction source</a>.</p>
+<label class="damage-status-immunity"><input id="damage-timeline-immune" type="checkbox"> Target is immune to this status (no proc)</label>
 <div class="workbench-actions"><button type="button" class="btn" id="damage-timeline-calculate">Calculate per-hit status phases</button></div>
 <div class="metric-grid">
 <div class="metric"><div class="metric-label">Hypothetical sequence damage, including manual burst</div><strong id="damage-timeline-total">—</strong></div>
 <div class="metric"><div class="metric-label">Scenario DPS from entered frames</div><strong id="damage-timeline-dps">—</strong></div>
 <div class="metric"><div class="metric-label">First threshold crossing · landed hit #</div><strong id="damage-timeline-first">—</strong></div>
+<div class="metric"><div class="metric-label">Scenario proc count</div><strong id="damage-timeline-procs">—</strong></div>
 </div>
 <p id="damage-timeline-status" class="note" role="status" aria-live="polite" data-state="unverified">This is a local scenario calculator, not measured game damage. Enter per-hit buildup values in the move rows above.</p>
-<div class="table-wrap"><table class="datatable"><thead><tr><th>Move / landed hit</th><th>MV %</th><th>Buildup</th><th>Meter*</th><th>Damage phase</th><th>After-proc attack factor</th><th>After-proc taken factor</th><th>Hit damage</th><th>Manual proc burst</th><th>Total</th></tr></thead><tbody id="damage-timeline-rows"></tbody></table></div>
-<p class="note">*Meter is deliberately not modeled after the first proc. No decay, rising resistance, repeated procs, actual hit timestamps, immunity discovery, buff expiry, or game-client rounding are inferred. Multipliers and burst are user-supplied, <strong>not default Elden Ring values</strong>. Do not use this experimental panel as a verified gameplay prediction.</p>
+<div class="table-wrap"><table class="datatable"><thead><tr><th>Move / landed hit</th><th>MV %</th><th>Buildup</th><th>Meter*</th><th>Threshold at hit</th><th>Damage phase</th><th>After-proc attack factor</th><th>After-proc taken factor</th><th>Hit damage</th><th>Manual proc burst</th><th>Total</th></tr></thead><tbody id="damage-timeline-rows"></tbody></table></div>
+<p class="note">*Meter is not modeled after first proc unless an explicit Blood Loss correction ID is selected. Repeated Blood Loss assumes immediate meter reset, zero decay and the same user-entered extra damage on every proc. Other statuses remain first-proc only. Enemy IDs, actual hit timestamps, active-status lockouts, buff expiry, game-client rounding and current-regulation parity are not established. All multipliers and extra damage remain user-supplied, <strong>not default Elden Ring values</strong>.</p>
 </section>
 <section class="panel damage-method">
 <h2>How this preview works</h2>
