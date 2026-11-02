@@ -14,7 +14,7 @@ const params=new URLSearchParams(location.search);
 // user-editable query as an authority or auto-load external source data.
 const returnVariantRaw=params.get('variant');
 const returnVariant=returnVariantRaw&&returnVariantRaw.length<=110&&
- !/[<>\\u0000-\\u001f\\u007f]/.test(returnVariantRaw)?returnVariantRaw:null;
+ !/[<>\u0000-\u001f\u007f]/.test(returnVariantRaw)?returnVariantRaw:null;
 const sourceButton=$('qar-load-source');
 const controls=['qar-search','qar-weapon','qar-affinity','qar-upgrade','qar-twohand',
  'qar-str','qar-dex','qar-int','qar-fai','qar-arc','qar-calculate','qar-share'];
