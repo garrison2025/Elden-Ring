@@ -80,10 +80,10 @@ test('only blood repeated-proc logic can use blood correction IDs',()=>{
 test('sourced pattern integrates with per-hit trace, but real frames are still user-required',()=>{
  const p=buildRepeatingThrustMove({baseStatusBuildup:100});
  assert.throws(()=>go([p]),/Move frames/);
- const r=go([{...p,frames:60}],{threshold:150,bloodResistanceCorrectionId:'3000'});
+ const r=go([{...p,frames:60}],{threshold:100,bloodResistanceCorrectionId:'3000'});
  assert.deepEqual(r.rows.map(x=>x.motionValue),[99,57,57,115]);
  assert.deepEqual(r.rows.map(x=>x.buildup),[100,50,50,100]);
- assert.equal(r.procHits[0],2);
+ assert.equal(r.procHits[0],1);
  assert.equal(r.procHits[1],4);
 });
 test('browser keeps source labels, manual frame gate, and repeat correction opt-in',()=>{
