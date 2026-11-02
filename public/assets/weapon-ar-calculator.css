@@ -53,3 +53,12 @@
 #qar-rank-more{margin-top:10px}
 @media(max-width:900px){.qar-source-filters{grid-template-columns:1fr 1fr}.qar-source-filters .qar-toggle:last-child{grid-column:1/-1}}
 @media(max-width:520px){.qar-source-filters{grid-template-columns:1fr}.qar-source-filters .qar-toggle:last-child{grid-column:auto}}
+
+/* Practical cross-tool combat journey. No animation and zero new API calls. */
+.qar-boss-direct[hidden]{display:none}
+.qar-boss-direct{margin:1rem 0;padding:1rem;border:1px solid #5b725e;border-radius:14px;background:linear-gradient(125deg,#1e3029,#17252b)}
+.qar-boss-direct h3{font-size:.95rem;margin:.2rem 0 .65rem;color:#f0d49c;line-height:1.4}
+.qar-boss-direct .qar-fineprint{margin:.4rem 0 .8rem}
+.qar-boss-direct-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.9rem 0}
+.qar-boss-direct-links a{max-width:100%;min-height:48px;white-space:normal;line-height:1.4;overflow-wrap:anywhere;text-align:center;display:flex;align-items:center;justify-content:center}
+@media(max-width:600px){.qar-boss-direct{padding:.85rem}.qar-boss-direct-links{grid-template-columns:1fr}}

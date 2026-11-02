@@ -1768,6 +1768,49 @@ try{
   'This source research flow never changes the independent experimental damage timeline');
  console.log('[MULTIHIT BOSS STATUS BROWSER SMOKE] PASS: 11 cited weapons, manual multi-hit exact proc position, skill gating, no ghost frames or damage parity.');
 
+
+ // Full AR -> Boss source flow. Provenance remains editable and UNVERIFIED.
+ const checkedArBossRoute='/damage-calculator/?physical=376&magic=0&fire=0&lightning=0&holy=0'+
+  '&ar_source=pinned-community-v117&ar_weapon=Uchigatana&ar_variant=Uchigatana%20Standard'+
+  '&ar_upgrade=25&ar_grip=2h&ar_stats=15%2C20%2C10%2C10%2C10'+
+  '&boss_ngsolo=godrick-stormveil-ng#damage-boss-status-reference';
+ await navigate(checkedArBossRoute);
+ await waitFor("document.getElementById('damage-weapon-blood-source-select')?.options.length===12",
+  'Source-Boss direct route and 11 individually cited innate weapon options are ready');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'godrick-stormveil-ng');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'318');
+ assert.equal(await evaluate("document.getElementById('damage-boss-route-feedback').hidden"),false);
+ assert.match(await evaluate("document.getElementById('damage-boss-route-feedback').textContent"),/Linked weapon input: Uchigatana.*Uchigatana Standard.*STR\/DEX\/INT\/FAI\/ARC/);
+ assert.equal(await evaluate("document.getElementById('damage-ar-context').hidden"),false,
+  'The source weapon and five stats must survive AR-to-Boss transit');
+ assert.equal(await evaluate("document.getElementById('damage-attack-physical').value"),'376');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'',
+  'Routing never supplies effective status buildup');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-select').value"),'uchigatana-base-blood',
+  'Linked name may suggest an individually sourced base lookup');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'45');
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-copy').disabled"),true,
+  'Base status cannot transfer without explicit confirmation');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-result').hidden"),true);
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200',
+  'Boss deep link only selects and previews; it does not Apply status to the other simulator');
+ const arReturn=await evaluate("document.getElementById('damage-ar-context-return').href");
+ assert.equal(new URL(arReturn).searchParams.get('upgrade'),'25');
+ assert.equal(new URL(arReturn).searchParams.get('grip'),'2h');
+ await navigate(checkedArBossRoute.replace('godrick-stormveil-ng','malenia-phase1-ng'));
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'malenia-phase1-ng');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-preview-first').textContent"),'421');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200');
+ await navigate(checkedArBossRoute.replace('#damage-boss-status-reference',
+  '&boss_ngsolo=malenia-phase1-ng#damage-boss-status-reference'));
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'',
+  'Conflicting/duplicated deep-link source ID must not select a target');
+ assert.equal(await evaluate("document.getElementById('damage-boss-route-feedback').hidden"),true);
+ await navigate('/damage-calculator/?boss_ngsolo=__proto__');
+ assert.equal(await evaluate("document.getElementById('damage-boss-bleed-select').value"),'');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200');
+ console.log('[AR TO BOSS BLOOD BROWSER SMOKE] PASS: exact source context, two source encounters, untrusted URL validation, zero automatic statuses or frames.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
