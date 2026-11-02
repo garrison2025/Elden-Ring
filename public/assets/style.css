@@ -399,3 +399,18 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
  #conflict-evidence-recheck .workbench-actions{display:grid;grid-template-columns:1fr}
  #conflict-evidence-recheck .workbench-actions button{width:100%}
 }
+
+
+/* SEO intent: crawlable, calculator-backed level-cost chart.
+ * Static HTML is complete before JS; interaction is an enhancement only. */
+.rune-level-reference{scroll-margin-top:22px}
+.rune-level-reference h2{line-height:1.22}
+.rune-level-reference .rune-chart-scroller{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border-radius:12px}
+.rune-level-reference .rune-chart-scroller:focus-visible{outline:2px solid #edc57a;outline-offset:3px}
+.rune-chart-table{width:100%;min-width:580px;border-collapse:collapse}
+.rune-chart-table caption{caption-side:top;text-align:left;font-size:.8rem;line-height:1.5;padding:.35rem .2rem .75rem;color:#bbc8c4}
+.rune-chart-table th,.rune-chart-table td{text-align:left;vertical-align:middle}
+.rune-chart-table td:nth-child(2),.rune-chart-table td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+.rune-chart-table th[scope=row]{white-space:nowrap;color:#efcf8c}
+.rune-chart-table .rune-chart-use{min-height:42px;font-size:.82rem;white-space:normal;line-height:1.3;padding:.45rem .65rem}
+@media(max-width:600px){.rune-chart-table{min-width:530px}.rune-level-reference .rune-chart-scroller{margin-inline:-.25rem;padding-inline:.25rem}.rune-chart-table .rune-chart-use{min-width:114px}}
