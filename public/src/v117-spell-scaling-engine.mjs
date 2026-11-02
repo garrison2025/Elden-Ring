@@ -182,7 +182,7 @@ export function calculatePinnedV117PebbleMagic(root,{
   sourceMathDamage:calculated,damage:total,
   appliedExactSiteBoundary:false,referenceCompared,
   provenance:'Pinned public v1.17 catalyst graph and independently attributed spell attack parameter; source downloaded on user action; not bundled.',
-  warning:'54 direct same-input v1.17 source result comparisons cover five spell kinds (Pebble 24, Great Shard 3, Swift Shard 3, Arc 3, Comet normal 2, Comet charged 2), strictly Wretch other stats 10, Astrologer +25 for non-Pebble scenes, and zero enemy defense/negation. Comet charged is the single projectile ONLY and does not model its additional AoE impact, splash, status, casting motions or repeated hits. Other catalysts, seals, buffs, named enemy defense, AoE and current 1.17.3 game-client parity are NOT certified.'
+  warning:'62 directly measured matching v1.17 UI scenes across seven sorcery kinds (earlier 54 cross-catalyst and single-staff contexts, plus 8 NEW normal/charged Magic Glintblade and Night Comet). Only explicitly frozen Wretch10 staff/upgrade/INT and zero-defense observations receive source-site MATCH. New charged spells represent single projectile damage only; no delayed release timing, conditional staff boosts, AoE splash, actual FPS/DPS, other effects or enemy-defense live parity.'
  };
 }
 
