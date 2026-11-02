@@ -290,7 +290,18 @@
             "ordinarySourceRun": 41373017465,
             "chargedSourceRun": 41373171565
           }
-        ]
+        ],
+        "crossCatalystAdditional": {
+          "scenes": 17,
+          "browserRun": 41376397795,
+          "independentBrowserPasses": 2,
+          "contexts": [
+            "Academy Glintstone Staff +25 Great Glintstone Shard",
+            "Academy Glintstone Staff +25 Swift Glintstone Shard",
+            "Academy Glintstone Staff +20 Glintstone Arc",
+            "Academy Glintstone Staff +20/+25 Comet (normal and charged primary projectile)"
+          ]
+        }
       },
       "build": {
         "overall": "LIMITED_EXACT_SELECTED_SCENES_ACCEPTED__ARBITRARY_STACKS_NOT_CERTIFIED",
