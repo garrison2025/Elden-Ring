@@ -1939,8 +1939,8 @@ try{
  // Core reviewed tools remain the first four actionable homepage cards,
  // with non-indexed research available but explicitly distinguished.
  await navigate('/');
- assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),4);
- assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),7);
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),5);
+ assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),6);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
  assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
@@ -1954,7 +1954,45 @@ try{
  assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
  await navigate('/class-optimizer/');
  assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Build Lab');
- console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: distinct indexed tools, seven visible research previews, readable H1 and trust title, 375px no overflow.');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: five approved indexable calculators and six clearly labelled research previews, readable H1 and trust title, 375px no overflow.');
+
+
+ // Published Respec task differs from build planning: keep exact current
+ // level and base class, rather than simulate gaining additional levels.
+ await navigate('/respec-planner/');
+ await waitFor("document.querySelectorAll('#respec-examples [data-respec-example]').length===3",
+  'Respec static eight-stat case studies present');
+ assert.equal(await evaluate("document.getElementById('respec-allow-extra').checked"),false);
+ assert.equal(await evaluate("document.querySelectorAll('#origin option').length"),10);
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
+ assert.equal(await evaluate("document.querySelectorAll('.respec-seo-example tbody tr').length"),24);
+ await evaluate("document.querySelector('[data-respec-example=\"wretch-switch\"]').click()");
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
+ assert.equal(await evaluate("document.getElementById('current-level').textContent"),'11');
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'11');
+ assert.equal(await evaluate("document.getElementById('remaining-points').textContent"),'0');
+ assert.match(await evaluate("document.getElementById('respec-state').textContent"),/Complete/);
+ await evaluate("document.querySelector('[data-respec-example=\"samurai-trade\"]').click()");
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Samurai');
+ assert.equal(await evaluate("document.getElementById('current-level').textContent"),'50');
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'50');
+ assert.match(await evaluate("document.getElementById('respec-state').textContent"),/Complete/);
+ await evaluate("document.querySelector('[data-respec-example=\"samurai-over\"]').click()");
+ assert.equal(await evaluate("document.getElementById('current-level').textContent"),'50');
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'51');
+ assert.match(await evaluate("document.getElementById('respec-state').textContent"),/Over budget/);
+ assert.equal(await evaluate("document.getElementById('respec-build-link').hidden"),true);
+ assert.equal(await evaluate("location.search"),'');
+ await evaluate("document.getElementById('respec-allow-extra').click()");
+ assert.equal(await evaluate("document.querySelectorAll('#origin option').length"),12);
+ await evaluate("document.getElementById('respec-allow-extra').click()");
+ assert.equal(await evaluate("document.querySelectorAll('#origin option').length"),10);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const respecMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,examples:document.querySelectorAll('.respec-seo-example').length})");
+ assert.ok(respecMobile.scroll<=respecMobile.width+5,'Respec page mobile overflow: '+JSON.stringify(respecMobile));
+ assert.equal(respecMobile.examples,3);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[SEO RESPEC BROWSER SMOKE] PASS three original stat change examples, same-level correctness, extra-content opt-in and 375px responsive layout.');
 
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
