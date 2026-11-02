@@ -1519,6 +1519,35 @@ try{
  assert.match(await evaluate("document.querySelector('#armor-v117-reference-comparison').textContent"),
   /Reference comparison disabled/);
  console.log('[FOUR MODULE REF SMOKE] PASS: Damage real AR/DPS scene switch, Spell exact-only/no-interpolation, Armor opt-in guard.');
+
+ // Real-browser damage evidence smoke: only synthetic numeric test input.
+ // We NEVER create fake real-game screenshots or promote values to goldens.
+ await navigate('/damage-calculator/');
+ await waitFor("document.querySelector('#damage-frame-entries [data-frame-field=frames]')!==null&&document.querySelector('#damage-evidence-compare')!==null",
+  'Damage timeline and independent evidence UI modules loaded');
+ await evaluate("(()=>{const x=document.getElementById('damage-preset-base-status');x.value='100';document.getElementById('damage-frame-preset').click()})()");
+ const pattern=await evaluate("(()=>{const e=document.getElementById('damage-frame-entries');const v=k=>e.querySelector('[data-frame-field='+k+']')?.value;return {hits:v('hits'),mvs:v('hitMvs'),buildup:v('hitBuildups'),frames:v('frames')}})()");
+ assert.equal(pattern.hits,'4');
+ assert.equal(pattern.mvs,'99, 57, 57, 115');
+ assert.equal(pattern.buildup,'100, 50, 50, 100');
+ assert.equal(pattern.frames,'','Sourced skill must never invent unverified frames');
+ await evaluate("(()=>{const e=document.getElementById('damage-frame-entries');const set=(k,v)=>{const x=e.querySelector('[data-frame-field='+k+']');x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};set('hits','3');set('hitMvs','50,100,150');set('hitBuildups','80,120,40');set('frames','60');for(const [id,v] of [['damage-attack-physical','200'],['damage-def-physical','0'],['damage-neg-physical','0']]){const x=document.getElementById(id);x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))}document.getElementById('damage-frame-fps').value='60';document.getElementById('damage-timeline-threshold').value='200';document.getElementById('damage-timeline-blood-correction').value='';document.getElementById('damage-timeline-calculate').click()})()");
+ await waitFor("document.getElementById('damage-timeline-total')?.textContent==='540'",
+  'Real-browser controlled 3-hit experimental sequence = 540');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-first').textContent"),'2');
+ assert.equal(await evaluate("document.getElementById('damage-timeline-procs').textContent"),'1');
+ await waitFor("document.getElementById('damage-evidence-status')?.textContent.includes('Experimental timeline available')",
+  'Evidence workbench receives actual calculated scenario');
+ assert.equal(await evaluate("document.getElementById('damage-evidence-export').disabled"),true);
+ await evaluate("document.getElementById('damage-evidence-compare').click()");
+ await waitFor("document.getElementById('damage-evidence-feedback')?.textContent.includes('Select separate original title and gameplay screenshots')",
+  'Evidence export must fail closed without actual screenshot files');
+ assert.equal(await evaluate("document.getElementById('damage-evidence-export').disabled"),true);
+ await evaluate("(()=>{const x=document.querySelector('#damage-frame-entries [data-frame-field=frames]');x.value='61';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.match(await evaluate("document.getElementById('damage-evidence-status').textContent"),
+  /Recalculate the hypothetical timeline/,'Input edit invalidates captured evidence scenario');
+ assert.equal(await evaluate("document.getElementById('damage-evidence-export').disabled"),true);
+ console.log('[DAMAGE EVIDENCE BROWSER SMOKE] PASS: source preset, blank frames, three-hit trace, screenshot gate and invalidation.');
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
