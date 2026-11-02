@@ -34,7 +34,7 @@ test('user-visible selector exposes charged case without presenting AoE splash a
  const html=readFileSync(new URL('../public/spell-calculator/index.html',import.meta.url),'utf8');
  const app=readFileSync(new URL('../public/src/spell-reference-app.mjs',import.meta.url),'utf8');
  assert.match(html,/id="spell-math-charged"/);
- assert.match(html,/not additional AoE splash/);
+ assert.match(html,/no additional splash/);
  assert.match(app,/charged:\$\('spell-math-charged'\)\.checked/);
  assert.match(app,/ensureChargeChoice/);
 });
