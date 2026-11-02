@@ -5,9 +5,12 @@ import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood as resolve,
  suggestSourcedWeaponBaseBlood as suggest} from '../public/src/damage-sourced-weapon-blood.mjs';
 import {estimateBossFirstBloodHits} from '../public/src/damage-boss-first-hit-quick.mjs';
 
-test('three individually cited innate weapon Blood Loss base references only',()=>{
+test('eleven individually cited innate weapon Blood Loss base references only',()=>{
  assert.deepEqual(SOURCED_WEAPON_BASE_BLOOD.map(x=>[x.name,x.baseBloodBuildup]),[
-  ['Uchigatana',45],['Morning Star',50],['Flamberge',55]
+  ['Uchigatana',45],['Morning Star',50],['Flamberge',55],
+  ['Nagakiba',45],["Scavenger's Curved Sword",45],['Great Knife',38],
+  ['Spiked Spear',50],['Great Stars',55],['Spiked Caestus',45],
+  ["Bloodhound's Fang",55],['Hand of Malenia',50]
  ]);
  const seen=new Set();
  for(const w of SOURCED_WEAPON_BASE_BLOOD){
@@ -15,7 +18,7 @@ test('three individually cited innate weapon Blood Loss base references only',()
   const ref=resolve(w.id);
   assert.equal(ref.name,w.name);
   assert.equal(ref.baseBloodBuildup,w.baseBloodBuildup);
-  assert.equal(ref.source,'https://eldenring.wiki.gg/wiki/'+w.name.replaceAll(' ','_'));
+  assert.equal(ref.source,'https://eldenring.wiki.gg/wiki/'+encodeURIComponent(w.name.replaceAll(' ','_')).replaceAll("'",'%27'));
   assert.equal(ref.gameClientVerified,false);
   assert.equal(ref.effectiveBuildupVerified,false);
   assert.equal(ref.eligibleForAutomaticEffectiveHitImport,false);
@@ -26,6 +29,9 @@ test('untrusted AR handoff offers suggestion only, never inferred buildup',()=>{
  assert.equal(suggest('Uchigatana'),'uchigatana-base-blood');
  assert.equal(suggest('Morning Star'),'morning-star-base-blood');
  assert.equal(suggest('Flamberge'),'flamberge-base-blood');
+ assert.equal(suggest("Scavenger's Curved Sword"),'scavengers-curved-sword-base-blood');
+ assert.equal(suggest("Bloodhound's Fang"),'bloodhounds-fang-base-blood');
+ assert.equal(suggest('Spiked Spear'),'spiked-spear-base-blood');
  for(const value of ['Reduvia','Rivers of Blood','uchigatana','Uchigatana · Blood',
   '',null,{},'x'.repeat(140)]){
   assert.equal(suggest(value),null,String(value));

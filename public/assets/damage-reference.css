@@ -78,3 +78,17 @@
 .damage-weapon-blood-confirm input{margin-top:.25rem;flex:0 0 auto;width:18px;height:18px;accent-color:#c6a36b}
 .damage-weapon-blood-source .btn{white-space:normal;max-width:100%;line-height:1.45}
 @media(max-width:520px){.damage-weapon-blood-source{padding:.75rem}.damage-weapon-blood-source .btn{width:100%}}
+
+/* Per-hit variable status model: quiet and responsive, no animation. */
+.damage-boss-pattern{margin:1.1rem 0 0;padding:1rem;border:1px solid #4c6470;border-radius:12px;background:#19252d}
+.damage-boss-pattern h5{margin:0 0 .55rem;color:#ebcd92;font-size:1.05rem;line-height:1.45}
+.damage-boss-pattern .note{line-height:1.65}
+.damage-boss-pattern-fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(110px,.7fr);gap:.8rem;margin:1rem 0}
+.damage-boss-pattern-fields .field{margin:0;min-width:0}
+.damage-boss-pattern-skill{margin:1rem 0;padding:.9rem;border:1px solid #46545c;border-radius:10px;background:#1c282d}
+.damage-boss-pattern-skill .btn{min-height:44px;white-space:normal;line-height:1.35}
+.damage-boss-pattern-result[hidden]{display:none}
+.damage-boss-pattern-result{padding:.9rem;margin:1rem 0;border:1px solid #776645;border-radius:12px;background:#222c29}
+#damage-boss-pattern-first{display:block;margin:.45rem 0;font-size:clamp(1.2rem,3.2vw,1.7rem);color:#ebcb89}
+.damage-boss-pattern-result .datatable{font-size:.83rem}
+@media(max-width:600px){.damage-boss-pattern{padding:.75rem}.damage-boss-pattern-fields{grid-template-columns:1fr}.damage-boss-pattern .btn{width:100%;white-space:normal}}

@@ -1692,7 +1692,7 @@ try{
  // Sourced innate Blood Loss is not effective per-landed-hit buildup. The
  // real-browser workflow MUST forbid an implicit weapon → Boss estimate.
  await navigate('/damage-calculator/');
- await waitFor("document.getElementById('damage-weapon-blood-source-select')?.options.length===4",
+ await waitFor("document.getElementById('damage-weapon-blood-source-select')?.options.length===12",
   'Three per-weapon community Blood Loss references are rendered');
  assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'',
   'Weapon innate base may not become a fictional default effective hit');
@@ -1725,6 +1725,49 @@ try{
   'Switching reference does not overwrite unrelated player-typed effective buildup');
  assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'55');
  console.log('[SOURCED WEAPON BLEED BROWSER SMOKE] PASS: exact three weapon sources, explicit per-hit confirmation, no auto calculation and stale source copy removal.');
+
+ // Expand the existing actual source list without auto-populating hit status.
+ await navigate('/damage-calculator/');
+ await waitFor("document.getElementById('damage-weapon-blood-source-select')?.options.length===12",
+  'All eleven individually attributed community innate Blood sources loaded');
+ await evaluate("(()=>{const w=document.getElementById('damage-weapon-blood-source-select');w.value='great-stars-base-blood';w.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'55');
+ assert.equal(await evaluate("document.getElementById('damage-boss-hit-buildup').value"),'',
+  'Opening a newly sourced weapon must not guess effective per-hit buildup');
+ await evaluate("(()=>{const w=document.getElementById('damage-weapon-blood-source-select');w.value='scavengers-curved-sword-base-blood';w.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-weapon-blood-source-value').textContent"),'45');
+ assert.match(await evaluate("document.getElementById('damage-weapon-blood-source-link').href"),/Scavenger%27s_Curved_Sword/);
+ // Manual, variable effective buildup: math only, no frames or status values
+ // borrowed from AR. Preset Repeating Thrust requires explicit actual-skill confirmation.
+ await evaluate("(()=>{const b=document.getElementById('damage-boss-bleed-select');b.value='godrick-stormveil-ng';b.dispatchEvent(new Event('change',{bubbles:true}));const v=document.getElementById('damage-boss-pattern-input');v.value='45,22.5,22.5,45';v.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-pattern-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-result').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-first').textContent"),'Attack 3 · landed hit 2');
+ assert.equal(await evaluate("document.querySelectorAll('#damage-boss-pattern-rows tr').length"),10);
+ assert.equal(await evaluate("document.querySelector('#damage-frame-entries [data-frame-field=frames]').value"),'',
+  'Per-hit status quick preview never fabricates measured animation frames');
+ await evaluate("(()=>{const b=document.getElementById('damage-boss-bleed-select');b.value='malenia-phase1-ng';b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-result').hidden"),true);
+ await evaluate("document.getElementById('damage-boss-pattern-calculate').click()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-first').textContent"),'Attack 4 · landed hit 1');
+ await evaluate("(()=>{const e=document.getElementById('damage-boss-pattern-input');e.value='0,0';e.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-pattern-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-result').hidden"),true,
+  'All-zero attack cannot claim proc');
+ assert.match(await evaluate("document.getElementById('damage-boss-pattern-feedback').textContent"),/Pattern preview rejected/);
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-skill').disabled"),true,
+  'No automatic skill-factor generation without real skill confirmation');
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-hit-buildup');x.value='45';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-pattern-skill-confirm').click();document.getElementById('damage-boss-pattern-skill').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-input').value"),'45,22.5,22.5,45');
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-skill-confirm').checked"),false);
+ await evaluate("document.getElementById('damage-boss-pattern-calculate').click()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-first').textContent"),'Attack 4 · landed hit 1');
+ await evaluate("(()=>{const x=document.getElementById('damage-boss-hit-buildup');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-boss-pattern-calculate').click()})()");
+ assert.equal(await evaluate("document.getElementById('damage-boss-pattern-result').hidden"),true,
+  'Changing manually confirmed skill base cannot silently retain a former proposed hit sequence');
+ assert.match(await evaluate("document.getElementById('damage-boss-pattern-feedback').textContent"),/Pattern preview rejected/);
+ assert.equal(await evaluate("document.getElementById('damage-timeline-threshold').value"),'200',
+  'This source research flow never changes the independent experimental damage timeline');
+ console.log('[MULTIHIT BOSS STATUS BROWSER SMOKE] PASS: 11 cited weapons, manual multi-hit exact proc position, skill gating, no ghost frames or damage parity.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){

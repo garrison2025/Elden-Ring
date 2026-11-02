@@ -21,6 +21,46 @@ export const SOURCED_WEAPON_BASE_BLOOD=Object.freeze([
   id:'flamberge-base-blood',name:'Flamberge',category:'Greatsword',
   baseBloodBuildup:55,source:'https://eldenring.wiki.gg/wiki/Flamberge',
   evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"nagakiba-base-blood",name:"Nagakiba",category:"Katana",
+  baseBloodBuildup:45,source:"https://eldenring.wiki.gg/wiki/Nagakiba",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"scavengers-curved-sword-base-blood",name:"Scavenger's Curved Sword",category:"Curved Sword",
+  baseBloodBuildup:45,source:"https://eldenring.wiki.gg/wiki/Scavenger%27s_Curved_Sword",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"great-knife-base-blood",name:"Great Knife",category:"Dagger",
+  baseBloodBuildup:38,source:"https://eldenring.wiki.gg/wiki/Great_Knife",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"spiked-spear-base-blood",name:"Spiked Spear",category:"Spear",
+  baseBloodBuildup:50,source:"https://eldenring.wiki.gg/wiki/Spiked_Spear",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"great-stars-base-blood",name:"Great Stars",category:"Great Hammer",
+  baseBloodBuildup:55,source:"https://eldenring.wiki.gg/wiki/Great_Stars",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"spiked-caestus-base-blood",name:"Spiked Caestus",category:"Fist",
+  baseBloodBuildup:45,source:"https://eldenring.wiki.gg/wiki/Spiked_Caestus",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"bloodhounds-fang-base-blood",name:"Bloodhound's Fang",category:"Curved Greatsword",
+  baseBloodBuildup:55,source:"https://eldenring.wiki.gg/wiki/Bloodhound%27s_Fang",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
+ }),
+ Object.freeze({
+  id:"hand-of-malenia-base-blood",name:"Hand of Malenia",category:"Katana",
+  baseBloodBuildup:50,source:"https://eldenring.wiki.gg/wiki/Hand_of_Malenia",
+  evidence:'INDIVIDUAL_COMMUNITY_WEAPON_PAGE__PASSIVE_BLOOD_BASE'
  })
 ]);
 const byId=new Map(SOURCED_WEAPON_BASE_BLOOD.map(x=>[x.id,x]));
