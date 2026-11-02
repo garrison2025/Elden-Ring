@@ -47,3 +47,9 @@ Ranks 1–8 all have Poise 70 with weights `33.7, 33.3, 33.7, 33.7, 33.7, 33.3, 
 | Night Comet | 80 | 704 | 845 | Both match |
 
 **Now 62/62 exact scenes across seven DISTINCT spell names.** v1.17 site does not expose real enemy-defense controls or spell casting/timing and other buffs, so nonzero targets and arbitrary active effects remain UNVERIFIED.
+
+## Critical correction: historical Rune/Physick selected-only scene is superseded
+
+The old 41368151680 selected-only screenshot claimed Rune/Physick +5/+10 while both Activate toggles were unchecked. Later direct **TWO-BROWSER** actual click evidence [41376804251](https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251) clearly yields OFF/OFF -> original Wretch10 unchanged, OFF/ON -> INT20, ON/OFF -> eight stats15, ON/ON -> seven stats15 plus INT25. Therefore the earlier selected-only reference cannot count as same-input MATCH and has been retired as **SUPERSEDED_CONTRADICTED**; no user-visible Build output continues to present its +5/+10 when both toggles OFF.
+
+Four exact activated reference states (8 stat fields, HP, FP, Stamina, Load and two defenses) are modeled and tested. Arbitrary other equipment, other Runes and Tears, and durations are still not source-certified.

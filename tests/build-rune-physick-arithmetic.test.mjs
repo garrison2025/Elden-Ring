@@ -6,8 +6,9 @@ import {readFileSync} from 'node:fs';
 function selected(){const x=emptyBuildLoadout();x.greatRune="Godrick's Great Rune";x.crystalTears[0]='Intelligence-knot Crystal Tear';return x;}
 test('independent selected-only arithmetic matches the exact real Wretch10 eight-attribute public result',()=>{
  const x=previewSelectedRunePhysickArithmetic(Array(8).fill(10),selected());
- assert.equal(x.status,'EXACT_SELECTED_SCENE_MATH_SITE_MATCH');
- assert.deepEqual(x.final,[15,15,15,15,15,25,15,15]);
+ assert.equal(x.status,'HISTORICAL_SELECTION_CONTRADICTS_REAL_OFF_OFF');
+ assert.equal(x.final,null);
+ assert.match(x.warning,/contradicted/i);
 });
 test('new changed-base preview computes a REAL arithmetic result, but never grants source-site parity',()=>{
  const x=previewSelectedRunePhysickArithmetic([20,20,20,20,20,40,20,20],selected(),{origin:'Astrologer'});
@@ -18,8 +19,8 @@ test('new changed-base preview computes a REAL arithmetic result, but never gran
 });
 test('active effects, stat overflow, other equipment and unmeasured tear must fail closed',()=>{
  const base=Array(8).fill(10),state=selected();
- assert.equal(previewSelectedRunePhysickArithmetic(base,state,{activatedRune:true}).status,'ACTIVE_EFFECT_UNVERIFIED');
- assert.equal(previewSelectedRunePhysickArithmetic(base,state,{activatedPhysick:true}).status,'ACTIVE_EFFECT_UNVERIFIED');
+ assert.equal(previewSelectedRunePhysickArithmetic(base,state,{activatedRune:true}).status,'ACTIVE_EFFECT_VERIFIED_ELSEWHERE');
+ assert.equal(previewSelectedRunePhysickArithmetic(base,state,{activatedPhysick:true}).status,'ACTIVE_EFFECT_VERIFIED_ELSEWHERE');
  assert.equal(previewSelectedRunePhysickArithmetic([95,10,10,10,10,95,10,10],state).status,'STAT_CAP_RULE_UNVERIFIED');
  state.armorSlots[0].name='Different equipment';
  assert.equal(previewSelectedRunePhysickArithmetic(base,state).status,'ADDITIONAL_EQUIPMENT_UNMODELED');

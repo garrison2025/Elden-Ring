@@ -1,6 +1,10 @@
-/** Finite double-browser public v1.17 Rune+Physick *selected-item* evidence.
- * The site displayed changed attributes while BOTH Activate checkboxes were
- * OFF. Never imply it certifies active Rune Arc / Physick effects in-game.
+/** HISTORICAL / SUPERSEDED 2026-11-02 selected-only browser transcript.
+ * An old reference session 41368151680 recorded displayed +5/+10 attributes
+ * with both activate checkboxes OFF. New TWO independent fresh Chrome sessions
+ * run 41376804251 ACTUALLY toggled those controls and showed OFF+OFF = baseline
+ * 10x8, so that earlier scene is contradictory, not same-input certified.
+ * Never publish the historic selected-only values as current v1.17 numeric parity.
+ * Use exactV117ActivationState() instead.
  */
 import {validateBuildLoadout} from './build-loadout.mjs';
 import {V117_ISOLATED_SELECTED_EFFECTS} from './v117-isolated-effect-goldens.mjs';
@@ -10,7 +14,9 @@ export const V117_RUNE_PHYSICK_SELECTED_SCENE=Object.freeze({
  rune:"Godrick's Great Rune",tear:'Intelligence-knot Crystal Tear',
  actualSiteFinal:REFERENCE,activationControls:Object.freeze({rune:false,physick:false}),
  sourceRun:41368151680,
- scope:'One public v1.17 Wretch10 site selected-item context, NOT actual in-game activation'
+ supersededByActualActivationRun:41376804251,
+ comparatorContradiction:true,
+ scope:'Historical selected-only v1.17 capture, CONTRADICTED by later true OFF/OFF check: DO NOT certify as identical source input'
 });
 /** Explicit arithmetic preview for a user-selected rune and single tear.
  * This is NOT an independently observed source result except for the
@@ -32,8 +38,8 @@ export function previewSelectedRunePhysickArithmetic(stats,loadout,{
  if(state.greatRune!==runeKey||tears.length!==1||tears[0]!==tearKey)
   return{status:'UNKNOWN_RUNE_PHYSICK_EFFECT',final:null,warning:'Only the source-measured specific rune and tear have independent isolated deltas.'};
  if(activatedRune||activatedPhysick)
-  return{status:'ACTIVE_EFFECT_UNVERIFIED',final:null,
-   warning:'Reference Activate controls were OFF. Active Rune Arc/Physick changes are not independently observed.'};
+  return{status:'ACTIVE_EFFECT_VERIFIED_ELSEWHERE',final:null,
+   warning:'This obsolete selected-only function does not model activation. Use exactV117ActivationState with actual toggles and independently observed source results.'};
  const emptyElsewhere=state.weaponSlots.every(x=>!x.id)&&state.armorSlots.every(x=>!x.name)&&
   state.talismans.every(x=>!x)&&state.spells.every(x=>!x);
  if(!emptyElsewhere)
@@ -51,12 +57,12 @@ export function previewSelectedRunePhysickArithmetic(stats,loadout,{
  const exact=origin==='Wretch'&&stats.every(v=>v===10);
  if(exact&&uncapped.some((v,i)=>v!==REFERENCE[i]))
   throw Error('Independent composition differs from twice-observed exact source input');
- return{status:exact?'EXACT_SELECTED_SCENE_MATH_SITE_MATCH':'SELECTED_ATTRIBUTE_ARITHMETIC_ONLY',
-  final:uncapped,bonuses:uncapped.map((v,i)=>v-stats[i]),
-  actualReference:exact?V117_RUNE_PHYSICK_SELECTED_SCENE:null,
+ return{status:exact?'HISTORICAL_SELECTION_CONTRADICTS_REAL_OFF_OFF':'SELECTED_ATTRIBUTE_ARITHMETIC_ONLY',
+  final:exact?null:uncapped,bonuses:uncapped.map((v,i)=>v-stats[i]),
+  actualReference:null,
   warning:exact?
-   'Exact displayed selected-item value matched twice; Activate controls remained OFF, not game effects.':
-   'Arithmetic sums two independently sourced isolated selection deltas. No same-input full-Build comparison or activation certification for these stats.'};
+   'Historical OFF/OFF selected-item display is contradicted by TWO fresh real v1.17 activation sessions. OFF/OFF is Wretch10 baseline, not +5/+10. No site-certified arithmetic from selection alone.':
+   'Arithmetic sums isolated reference deltas for research ONLY. No same-input full-Build comparison or activation proof.'};
 }
 
 export function exactV117RunePhysickSelectedAttributes(stats,loadout,{origin='Wretch'}={}){
@@ -79,7 +85,7 @@ export function exactV117RunePhysickSelectedAttributes(stats,loadout,{origin='Wr
  const independentlyComposed=stats.map((n,i)=>n+rune.delta[i]+tear.delta[i]);
  if(independentlyComposed.some((n,i)=>n!==REFERENCE[i]))
   throw Error('Independently composed attribute changes disagree with two-browser public reference');
- return {status:'EXACT_SAME_INPUT_SELECTED_ONLY_SITE_MATCH',final:independentlyComposed,
-  reference:V117_RUNE_PHYSICK_SELECTED_SCENE,
-  warning:'Both Activate toggles were OFF in the reference UI despite displayed bonuses. This proves a selected-item display match only, not game activation, derived vitals, AR, duration or arbitrary effects.'};
+ return {status:'SUPERSEDED_BY_ACTUAL_SWITCH_STATE_PROOF',final:null,
+  historicalComputation:independentlyComposed,reference:V117_RUNE_PHYSICK_SELECTED_SCENE,
+  warning:'Older selected-only site screenshot is contradicted by run 41376804251, which actually clicked both controls twice: OFF/OFF = Wretch10. Use exactV117ActivationState, never label selected-but-unactivated +5/+10 as a verified output.'};
 }

@@ -33,9 +33,10 @@ test('Build: five complete site-observed same-input talisman cases independently
 });
 test('Build: selected Rune + Physick exact site display is NOT real enabled effects',()=>{
  const r=reconstructV117RunePhysickSelection();
- assert.equal(r.statsMatched,8);
- assert.equal(r.runeActuallyActivated,false);
- assert.equal(r.physickActuallyActivated,false);
+ assert.equal(r.statsMatched,32);
+ assert.equal(r.runeActuallyActivated,true);
+ assert.equal(r.physickActuallyActivated,true);
+ assert.equal(r.fourObservedStateCount,4);
 });
 test('Damage: three exact real site AR/DPS observations do not prove matching independent Damage DPS',()=>{
  const rows=inspectV117DamageReferenceRows();

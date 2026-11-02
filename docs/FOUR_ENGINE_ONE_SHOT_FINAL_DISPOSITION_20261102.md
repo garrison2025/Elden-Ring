@@ -68,3 +68,7 @@ Godrick 大卢恩与智力露滴被**选中**时，确实两次记录到 `15/15/
 除非取得了**新的、合法且可独立核对的游戏数据或实机录像/截图黄金样本**，或取得此前尚未检查、但 v1.17 参考站**实际可观察**的新输入/输出组合，今后不再把这四大类作为“下一轮原样重查”的循环任务。补充新能力时仅为**新证据对应的具体功能**提 PR，不修改已封存的旧样本。
 
 项目部署仍遵守零付费 API、纯静态 Cloudflare Pages、未经认证的高级研究页继续 `noindex` 的原则。
+
+## 2026-11-02 CORRECTION / SUPERSEDES SELECTED-ONLY RUNE AND PHYSICK PROOF
+
+The above earlier `OFF/OFF => 15/.../25` **selected-only reading is NOT numerically accepted anymore**. New live double-Chromium run [41376804251](https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251) genuinely clicked and captured all four source-site activation states. OFF/OFF = all base 10, HP414/FP78/Stamina96/Load48.2; ON/OFF = all 15, HP522/FP95/Stamina105/Load56.1; OFF/ON = INT20 with other stats10, and ON/ON = INT25 with other stats15. Source physical and magic defenses also captured; `public/src/v117-build-activation-reference.mjs` independently reproduces all four scenarios. Retire historical run 41368151680 as **CONTRADICTED BY NEW EXACT CONTROLS** rather than counting it as a MATCH. This is reference-site activation, NOT claim of 1.17.3 game-client effects or every Rune/Tear combination.
