@@ -2,6 +2,19 @@ import {calculateManualDamage,DAMAGE_TYPES,ENEMY_TYPES} from './damage-reference
 
 const fail=message=>{throw new RangeError(message)};
 const owned=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
+const strictDecimal=(raw,label,min,max,allowNegative=false)=>{
+ const syntax=allowNegative?
+  /^-?(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/:
+  /^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/;
+ if((typeof raw!=='string'&&typeof raw!=='number')||
+   typeof raw==='string'&&!syntax.test(raw.trim()))
+  fail(label+' requires an explicit decimal with at most three places.');
+ const n=Number(raw);
+ if(!Number.isFinite(n)||n<min||n>max||
+    Math.abs(Math.round(n*1000)/1000-n)>1e-9)
+  fail(label+' must be between '+min+' and '+max+'.');
+ return n;
+};
 
 /**
  * Same weapon/attack context against exactly two manually specified target
@@ -20,6 +33,8 @@ export function compareManualDamageTargets(shared,secondEnemy){
       Array.isArray(enemy[key])||!owned(enemy[key],'defense')||
       !owned(enemy[key],'negation'))
     fail(label+' requires explicit '+key+' defense and negation.');
+   strictDecimal(enemy[key].defense,label+' '+key+' defense',0,100000);
+   strictDecimal(enemy[key].negation,label+' '+key+' negation',-100,100,true);
   }
  }
  const a=calculateManualDamage(shared);
