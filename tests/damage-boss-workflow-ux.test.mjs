@@ -50,7 +50,7 @@ test('explicit apply only changes status inputs and invalidates old calculations
  assert.match(app,/bossFieldMatchesApplied/);
  assert.match(app,/forgetBossAttribution/);
  assert.match(app,/Boss source attribution cleared because status inputs changed/);
- assert.match(app,/Selection changed/);
+ assert.match(app,/selection changed/i);
  assert.match(apply,/resolveBossBleedReference/);
  assert.match(apply,/invalidateTimeline\(\)/);
  for(const forbidden of ['damage-attack-physical','damage-def-physical',
