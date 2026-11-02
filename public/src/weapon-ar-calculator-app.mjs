@@ -1,5 +1,8 @@
 import {POWER_STATS} from './weapon-ar.mjs';
 import {createDamageHandoffUrl,AR_CONTEXT_SOURCE} from './damage-ar-handoff.mjs';
+import {makeBossBloodRouteUrl} from './boss-blood-route.mjs';
+import {BOSS_BLEED_REFERENCES} from './damage-boss-bleed-references.mjs';
+import {suggestSourcedWeaponBaseBlood,resolveSourcedWeaponBaseBlood} from './damage-sourced-weapon-blood.mjs';
 import {rankingToCsv} from './ar-cross-weapon-ranking.mjs';
 import {TARNISHED_V117_AFFINITIES} from './tarnished-same-input.mjs';
 import {makeTarnishedSameInputUrl,compareUserEnteredReferenceAr} from './tarnished-same-input.mjs';
@@ -28,6 +31,17 @@ const feedback=(message,state='ready')=>{
  $('qar-feedback').dataset.state=state;
 };
 const setText=(id,value)=>{$(id).textContent=String(value);};
+const bossDirectLinks=$('qar-boss-direct-links');
+const bossDirectAnchors=new Map();
+for(const target of BOSS_BLEED_REFERENCES){
+ const link=document.createElement('a');
+ link.className='btn alt';
+ link.textContent='Against '+target.name+' · NG solo';
+ link.title='Preview sourced Blood Loss threshold for '+target.name+'; no damage or status buildup is inferred.';
+ link.href='../damage-calculator/#damage-boss-status-reference';
+ bossDirectLinks.append(link);
+ bossDirectAnchors.set(target.id,link);
+}
 let worker=null,sourceKind='',dataLoaded=false,selectedDescription=null,selectedVariant='';
 let searchRevision=0,familyRevision=0,selectRevision=0,compareRevision=0;
 let searchPreference='',userExplicitSelection=false;
@@ -56,6 +70,7 @@ const resetResult=()=>{
  setText('qar-result-name',selectedVariant||'Select an armament');
  $('qar-damage').replaceChildren();
  $('qar-damage-link').hidden=true;
+ $('qar-boss-direct').hidden=true;
  const p=document.createElement('p');
  p.textContent='Choose a weapon, source-supported upgrade and attributes to calculate.';
  $('qar-damage').append(p);
@@ -237,6 +252,7 @@ const renderCompare=result=>{
  const unmet=chosen.missingRequirements||[];
  const damageLink=$('qar-damage-link');
  damageLink.hidden=true;
+ $('qar-boss-direct').hidden=true;
  if(sourceKind==='pinned'&&!unmet.length&&elements.some(x=>x.displayed>0)){
   try{
    // Send all five channels, explicitly zeroing absent types (never keep
@@ -250,6 +266,18 @@ const renderCompare=result=>{
    };
    damageLink.href=createDamageHandoffUrl(location.href,elements,context);
    damageLink.hidden=false;
+   // Source-scoped direct Boss links preserve exactly the same AR context.
+   for(const [id,link] of bossDirectAnchors)
+    link.href=makeBossBloodRouteUrl(damageLink.href,id);
+   const sourceRefId=suggestSourcedWeaponBaseBlood(context.weapon);
+   const sourceRef=sourceRefId?resolveSourcedWeaponBaseBlood(sourceRefId):null;
+   $('qar-boss-source-note').textContent=sourceRef?
+    'This weapon has an individually cited innate base Blood Loss reference ('+
+    sourceRef.baseBloodBuildup+'). It is NOT confirmed as effective per-hit buildup for '+
+    context.variant+' +'+context.upgrade+'. The Boss page requires explicit hit inputs.':
+    'No individually cited innate base Blood Loss reference for '+context.weapon+
+    '. The Boss page requires a manually confirmed effective per-hit value.';
+   $('qar-boss-direct').hidden=false;
    damageLink.title='Continue with '+context.weapon+' · '+context.variant+
     ' · +'+context.upgrade+' · '+context.grip+
     '. Editable URL context is not proof of source accuracy.';
