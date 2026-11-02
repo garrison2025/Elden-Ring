@@ -50,3 +50,17 @@
 .damage-boss-actions{align-items:center;gap:.55rem}
 .damage-boss-actions>.btn{white-space:normal;line-height:1.45;min-height:44px}
 @media(max-width:520px){.damage-boss-source-panel{padding:.8rem}.damage-boss-preview-metrics{grid-template-columns:1fr}.damage-boss-actions>.btn{width:100%;text-align:center;justify-content:center}}
+
+/* Boss first Blood Loss quick estimate: no source guesses, no animated counters. */
+.damage-boss-hit-quick{margin:1.05rem 0 0;padding:1rem;border:1px solid #566553;border-radius:12px;background:#192529}
+.damage-boss-hit-quick h4{margin:0 0 .5rem;font-size:1.05rem;letter-spacing:-.018em;color:#e6c78f}
+.damage-boss-hit-form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(180px,.8fr);gap:.75rem;align-items:end;margin:.9rem 0}
+.damage-boss-hit-form .field{margin:0;min-width:0}
+.damage-boss-hit-form .btn{min-height:45px;white-space:normal;line-height:1.4}
+.damage-boss-hit-result{margin:.8rem 0;padding:.9rem;border:1px solid #706142;border-radius:10px;background:#222b28}
+.damage-boss-hit-result[hidden]{display:none}
+.damage-boss-hit-result p{line-height:1.55;margin:.35rem 0 .55rem}
+.damage-boss-hit-count{font-size:clamp(1.6rem,4vw,2.25rem);color:#ebc784;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.damage-boss-hit-result .btn{white-space:normal;line-height:1.45}
+#damage-boss-hit-feedback[data-state=error]{color:#ffb1a1}
+@media(max-width:680px){.damage-boss-hit-form{grid-template-columns:minmax(0,1fr)}.damage-boss-hit-form .btn,.damage-boss-hit-result .btn{width:100%}}
