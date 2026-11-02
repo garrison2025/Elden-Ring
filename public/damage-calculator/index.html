@@ -20,9 +20,15 @@
 <p>Enter attack rating, enemy defenses and damage negation to see how a hit changes across five independent damage channels. Adjust motion value and attack speed to estimate DPS. Calculations stay in your browser.</p>
 <span class="pill">Free · No account · No API · Research preview / noindex</span>
 </section>
+<nav class="damage-journey" aria-label="Damage workflow steps">
+<a href="#damage-ar-entry"><span>01</span> Weapon AR</a>
+<a href="#damage-enemy-settings"><span>02</span> Enemy defenses</a>
+<a href="#damage-frame-sequence"><span>03</span> Moves &amp; frames</a>
+<a href="#damage-first-proc-timeline"><span>04</span> Status timeline</a>
+</nav>
 <div class="damage-layout">
 <div class="damage-workspace">
-<section class="panel">
+<section class="panel" id="damage-ar-entry">
 <div class="eyebrow">01 / Your attack</div><h2>Attack Rating by damage type</h2>
 <p class="note">Attack Rating is <strong>not</strong> damage. Use values from <a href="../weapon-ar-calculator/">our v1.17 Weapon AR calculator</a> or enter your own. The URL handoff is user-supplied and is not trusted proof of source authenticity.</p>
 <div id="damage-attack-fields" class="damage-field-grid"></div>
@@ -34,6 +40,13 @@
 <option value="pierce">Thrust / Pierce</option>
 </select></label>
 <p id="damage-handoff-status" class="note">Manual values. The weapon's attack animation is not automatically inferred.</p>
+<div id="damage-ar-context" class="damage-ar-context" hidden>
+<div class="eyebrow">Imported weapon context · untrusted shared URL</div>
+<p id="damage-ar-context-summary" class="damage-context-summary"></p>
+<p id="damage-ar-context-stats" class="note"></p>
+<p class="note">These are editable metadata from a browser link. They are NOT authenticated v1.17 source evidence or proof of Regulation 1.17.3 in-game accuracy. Changing AR clears the linked context.</p>
+<a id="damage-ar-context-return" href="../weapon-ar-calculator/" class="btn alt">Edit this weapon in Weapon AR Calculator</a>
+</div>
 </section>
 <section class="panel">
 <div class="eyebrow">02 / Motion & timing</div><h2>Attack conditions</h2>
@@ -45,7 +58,7 @@
 </div>
 <p class="note">Set the motion value for the exact attack yourself. No moveset, buff or talisman effects are guessed; Two explicit stages are separate: pre-defense attack × and post-negation final ×. Enter the actual condition yourself; no automatic game buff mapping.</p>
 </section>
-<section class="panel">
+<section class="panel" id="damage-enemy-settings">
 <div class="eyebrow">03 / Enemy</div><h2>Enemy defenses & negation</h2>
 <p class="note">Enter enemy defense as a flat value and negation as a percent. Defense is applied <strong>before</strong> negation for each channel. Sample values are fictional, not a named enemy or NG+ preset.</p>
 <div class="table-wrap"><table class="datatable damage-enemy-table">
