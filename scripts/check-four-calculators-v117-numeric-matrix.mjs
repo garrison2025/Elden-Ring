@@ -6,7 +6,6 @@
  */
 import {mkdir,writeFile} from 'node:fs/promises';
 import {V117_CROSS_CATALYST_DIRECT} from '../public/src/v117-cross-catalyst-direct.mjs';
-import {V117_TWO_NEW_SORCERIES_DOUBLE_SITE} from '../public/src/v117-two-new-sorceries-direct.mjs';
 import {resolve} from 'node:path';
 import {downloadV117Source} from '../public/src/upstream-regulation-v117.mjs';
 import {calculatePinnedV117SimpleSorceryMagic,
@@ -36,10 +35,7 @@ const scenarios=[
   ...(Number.isInteger(r.chargedMagic)?
     [{spell:g.spell,staff:g.staff,reinforcement:g.reinforcement,int:r.int,magic:r.chargedMagic,charged:true}]:[])
  ])),
- ...V117_TWO_NEW_SORCERIES_DOUBLE_SITE.flatMap(g=>g.rows.flatMap(r=>[
-  {spell:g.spell,staff:"Astrologer's Staff",reinforcement:25,int:r.int,magic:r.magic,charged:false},
-  {spell:g.spell,staff:"Astrologer's Staff",reinforcement:25,int:r.int,magic:r.chargedMagic,charged:true}
- ]))
+ // The 8 new direct-site rows are already included through V117_OTHER_SIMPLE_SORCERY_DIRECT.
 ];
 if(scenarios.length!==62||new Set(scenarios.map(r=>[r.spell,r.staff,r.reinforcement,r.int,r.charged].join('|'))).size!==62)
  throw Error('62 unique v1.17 site Spell rows required');
