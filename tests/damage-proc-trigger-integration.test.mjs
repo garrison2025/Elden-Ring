@@ -17,7 +17,7 @@ test('pvp versus pve, independent blood and poison events and poison hand 30sec 
   poisonedHandInActiveSlot:true,bloodProcConfirmed:true,bloodSecondsElapsed:2,
   poisonOrRotProcConfirmed:true,poisonSecondsElapsed:29,pvp:true});
  assert.equal(x.triggered.active.length,2);
- assert.equal(x.knownMultiplier,1.12*1.05);
+ assert.equal(x.knownMultiplier,1.176);
  assert.equal(effects({talismans:['lord-blood'],headArmor:'white-mask',
   bloodProcConfirmed:true,bloodSecondsElapsed:5,pvp:true}).knownMultiplier,1.1872);
 });
