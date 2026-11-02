@@ -202,7 +202,7 @@ async function main(){
     finalInt:document.getElementById('finalintelligence')?.value,
     smithing:document.getElementById('smithinglevel')?.value,
     somber:document.getElementById('somberlevel')?.value};
-   const version=(text.match(/Elden Ring Version:[^\\n]*/)||[])[0]??null;
+   const version=(text.match(/Elden Ring Version:[^\n]*/)||[])[0]??null;
    return{intelligence,magic:matches.length===1?Number(matches[0][1]):null,
     chargedMagic:charged.length===1?Number(charged[0][1]):null,
     chargedRowCount:charged.length,rowCount:matches.length,
