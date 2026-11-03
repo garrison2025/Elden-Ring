@@ -268,6 +268,19 @@ try{
  assert.equal(guideMobile.gridColumns,1,'Mobile SEO guide must be one readable column');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
+ // Google-facing navigation favors indexed calculators; research remains
+ // one deliberate click from the homepage rather than sitewide tool menus.
+ const navUrls=await evaluate(`[...document.querySelectorAll('.header-more-list a')]
+  .map(a=>a.getAttribute('href'))`);
+ assert.deepEqual(navUrls,[
+  'respec-planner/','soft-caps/','weapon-upgrade-calculator/','#research-title'
+ ]);
+ assert.equal(await evaluate("document.querySelectorAll('.mobile-menu a[href=\"#research-title\"]').length"),1);
+ await navigate('/build-planner/');
+ assert.equal(await evaluate("document.querySelectorAll('#build-stat-calculator-guide').length"),1,
+  'Crawlable stat calculator guide lives on existing verified Build Planner URL');
+ assert.equal(await evaluate("document.querySelectorAll('.header-more-list a[href=\"../#research-title\"]').length"),1);
+ await navigate('/');
  // New scoped Stat Calculator is tested as an actual browser workflow:
  // cite the v1.17 Wretch site values, reject unsupported below-10 values.
  // Real opt-in source, separate 2-card Weapon Compare journey (not a fake
