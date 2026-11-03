@@ -2258,7 +2258,7 @@ try{
  assert.ok(exportedBundle.bytes<20000);
  const beforeCombinedSave=await evaluate("({character:localStorage.getItem('buildlab:local-build:v1'),equipment:localStorage.getItem('buildlab:equipment-loadout:v1')})");
  await evaluate("document.getElementById('build-loadout-clear').click()");
- await evaluate("(()=>{const s=document.querySelector('#stat-grid [data-stat=\\\"0\\\"]');s.value='13';s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await evaluate("(()=>{const s=document.querySelectorAll('#stat-grid [data-stat]')[0];s.value='13';s.dispatchEvent(new Event('input',{bubbles:true}))})()")
  assert.equal(await evaluate("document.getElementById('build-level').textContent"),'4');
  const chosenCombined=await evaluate("(()=>{\n const record=structuredClone(window.__combinedBundleQATemplate);\n \n const f=new File([JSON.stringify(record)],'character-and-equipment.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(f);\n const input=document.getElementById('build-combined-file');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n return{size:f.size,message:document.getElementById('build-combined-status').textContent};\n})()");
  assert.match(chosenCombined.message,/Both character and equipment stay unchanged/);
