@@ -2,6 +2,7 @@
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {V117_FOUR_UCHI_ACTIONS} from '../public/src/v117-four-uchi-real-moves.mjs';
 const fail=m=>{throw Error('Fresh source Slash150 rejected: '+m)};
 const hitArray=x=>Array.isArray(x)&&x.length===4&&
  x.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=10000);
@@ -18,7 +19,7 @@ export function compareFreshSourceSlash150(one,two){
    s.weaponConfirmed!==true||s.stats?.length!==2||
    s.stats.some(x=>x.ok!==true)||
    s.selectedMoves?.length!==4||
-   s.selectedMoves.some(x=>x.ok!==true)||
+   s.selectedMoves.some((x,i)=>x.ok!==true||x.name!==V117_FOUR_UCHI_ACTIONS[i]?.name)||
    !s.inputBeforeFirstTable?.inputs?.some(x=>x.id==='VS Slash'&&x.value==='150'&&
     x.valid===true&&x.label.includes('Slash Def.'))||
    !s.inputBeforeFirstTable?.inputs?.some(x=>x.id==='Physical Defense'&&
@@ -32,7 +33,7 @@ export function compareFreshSourceSlash150(one,two){
  }
  if(JSON.stringify(a.visibleReferenceHits)!==JSON.stringify(b.visibleReferenceHits))
   fail('Two independent FIRST generated Slash150 site result tables disagreed');
- const comparisonBaseline=[294,298,389,526]; // Historical separately double-read v1.17 source records.
+ const comparisonBaseline=V117_FOUR_UCHI_ACTIONS.map(x=>x.site); // Historical independently double-read source table.
  return{
   scope:'Tarnished.dev public v1.17 Wretch STR15 DEX20 Standard Uchigatana +25, 4 actual selected moves',
   status:'TWO_FRESH_PUBLIC_SOURCE_SLASH150_FIRST_TABLES_AGREE',
