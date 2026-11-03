@@ -47,6 +47,18 @@
 <tbody id="material-rows"></tbody></table></div>
 <details class="upgrade-steps"><summary>Show each reinforcement step</summary><ol id="upgrade-steps"></ol></details>
 </section>
+<section class="panel info smithing-missing-copy" id="smithing-missing-guide" aria-labelledby="smithing-missing-title">
+ <div class="eyebrow">Mobile-friendly · Copy only what you need</div>
+ <h2 id="smithing-missing-title">Which Smithing Stones are you still missing?</h2>
+ <p>The material table above includes everything required. The checklist below removes stones already covered by your entered inventory, so you can keep a short shopping/farming note instead of exporting a full CSV.</p>
+ <div class="workbench-actions"><button class="btn alt" id="upgrade-copy-missing" type="button" disabled>Copy missing stones</button></div>
+ <p id="upgrade-copy-feedback" class="note" role="status" aria-live="polite">Choose a valid weapon upgrade range to generate the copy-ready list.</p>
+ <details id="upgrade-missing-details"><summary>Preview / manually select your missing-stone checklist</summary>
+ <label class="field" for="upgrade-missing-preview">Current single-weapon shortages</label>
+ <textarea id="upgrade-missing-preview" readonly rows="7" spellcheck="false" aria-label="Single-weapon missing Smithing Stones, ready to copy"></textarea>
+ </details>
+ <p class="note">Example: a Regular weapon from +0 to +6 requires 12 Smithing Stone [1] and 12 Smithing Stone [2]. If you own 5 of [1] and all 12 of [2], the missing-only list says <strong>7 × Smithing Stone [1]</strong>. Quantities are local and do not estimate smithing rune fees or item locations.</p>
+</section>
 <section class="panel info" aria-labelledby="multi-upgrade-title">
  <div class="eyebrow">Multiple weapons · Shared stone inventory · Manual tracks</div>
  <h2 id="multi-upgrade-title">Plan several weapon upgrades together</h2>
@@ -80,7 +92,14 @@
   <p class="note" id="multi-upgrade-summary"></p>
   <h3>Aggregate material checklist</h3>
   <div class="table-wrap"><table class="datatable"><thead><tr><th>Track</th><th>Material</th><th>Total required</th><th>Owned once</th><th>Still missing</th><th>Left over</th></tr></thead><tbody id="multi-material-rows"></tbody></table></div>
-  <div class="workbench-actions"><button class="btn alt" id="multi-export" type="button" disabled>Download combined plan CSV</button></div>
+  <div class="workbench-actions"><button class="btn alt" id="multi-export" type="button" disabled>Download combined plan CSV</button>
+   <button class="btn alt" id="multi-copy-missing" type="button" disabled>Copy combined missing stones</button></div>
+  <p id="multi-copy-feedback" class="note" role="status" aria-live="polite">Copy all remaining shortages after shared inventory is subtracted once.</p>
+  <details id="multi-missing-details" class="smithing-missing-copy">
+   <summary>Preview combined missing-stone checklist</summary>
+   <label class="field" for="multi-missing-preview">Remaining stones across all planned weapons</label>
+   <textarea id="multi-missing-preview" readonly rows="10" spellcheck="false" aria-label="Combined missing Smithing Stones, ready to copy"></textarea>
+  </details>
  </div>
  <div class="safe-banner"><strong>Manual-only weapon data.</strong> Weapon names are editable labels, not verified identities. No assumed upgrade track or level is treated as a game observation. These quantities do not include smithing rune costs, real attack ratings, weapon eligibility, acquisition locations or special effects.</div>
 </section>
