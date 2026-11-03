@@ -8,11 +8,11 @@ import {spawnSync} from 'node:child_process';
 const WITHHELD=[
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench',
  'weapon-database','weapon-ar-calculator','validation-status','weapon-requirements',
- 'armor-optimizer','weapon-upgrade-calculator'
+ 'armor-optimizer'
 ];
 const INDEXABLE=[
  '/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/',
- '/about/','/privacy/','/respec-planner/','/soft-caps/'
+ '/about/','/privacy/','/respec-planner/','/soft-caps/','/weapon-upgrade-calculator/'
 ];
 const PUBLIC_BUT_WITHHELD=['updates'];
 const strict=new Set([
@@ -94,7 +94,7 @@ test('default research deployment noindexes ALL routes at HTML and Cloudflare he
  }finally{await rm(tmp,{recursive:true,force:true});}
 });
 
-test('Cloudflare production main auto-publishes exactly nine audited wave-five routes without dashboard flags',async()=>{
+test('Cloudflare production main auto-publishes exactly ten audited wave-five routes without dashboard flags',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
@@ -104,7 +104,7 @@ test('Cloudflare production main auto-publishes exactly nine audited wave-five r
    INDEXABLE.map(p=>origin+p).sort());
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
-  assert.equal(info.releaseMode,'cloudflare-main-reviewed-nine-routes');
+  assert.equal(info.releaseMode,'cloudflare-main-reviewed-ten-routes');
   assert.deepEqual(info.indexedRoutes,INDEXABLE.slice().sort());
   assert.ok((await readFile(join(dist,'index.html'),'utf8')).includes(
    '<link rel="canonical" href="'+origin+'/">'));
