@@ -197,14 +197,32 @@ async function damage(){
  if(!observedPhysical||observedPhysical.value!=='150')
   throw Error('Changed generic Physical Defense 150 did not persist');
  let slash150=null,status='NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED';
- if(slashEditable.length===1&&slashEditable[0].id==='Slash Defense'){
-  const input=await keyboard('Slash Defense',150);
-  if(!input.ok)throw Error('Detected Slash Defense but could not change it to 150');
-  await sleep(1500);
+ let slashChange=null,explicitTableReopen=null;
+ const sourceVsSlash=slashEditable.find(x=>x.id==='VS Slash');
+ const sourceSlashNegation=slashEditable.find(x=>x.id==='Slash Dmg Negation');
+ if(sourceVsSlash&&sourceSlashNegation&&sourceVsSlash.value==='100'&&
+    Number(sourceSlashNegation.value)===0){
+  slashChange=await keyboard('VS Slash',150);
+  if(!slashChange.ok)throw Error('Actual VS Slash input could not be changed 100→150');
+  await sleep(1150);
+  // Re-open the table when the source offers a separate UI toggle; merely
+  // changing an input while an old result table remains visible is NOT proof
+  // that the table was recomputed. This is recorded separately from the rows.
+  const hide=await button('Hide Table');
+  if(hide.ok){
+   const show=await button('Show Table');
+   if(!show.ok)throw Error('Source table was hidden but could not be re-opened');
+   explicitTableReopen={hide:hide.ok,show:show.ok};
+   await sleep(1500);
+  }
   slash150=await parseScene();
-  const actual=slash150.details.possibleSlashControls.find(x=>x.id==='Slash Defense');
-  if(!actual||actual.value!=='150')throw Error('Slash 150 source input not actually active');
-  status='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED';
+  const actual=slash150.details.possibleSlashControls.find(x=>x.id==='VS Slash');
+  const neg=slash150.details.possibleSlashControls.find(x=>x.id==='Slash Dmg Negation');
+  const physical=slash150.details.defenseFields.find(x=>x.id==='Physical Defense');
+  if(!actual||actual.value!=='150'||!neg||Number(neg.value)!==0||
+    !physical||physical.value!=='150')
+   throw Error('VS Slash 150 / Slash negation 0 / Physical 150 not all active on the source site');
+  status='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED';
  }else if(slashEditable.length>0){
   status='AMBIGUOUS_SLASH_CONTROL__NO_TRUSTED_SLASH_150_CHANGE';
  }
@@ -219,14 +237,15 @@ async function damage(){
    fiveHitColumns:generic150.originalHits,fields:generic150.details.defenseFields},
   independentSlash150:slash150?{
    actualVisibleSlashControl:slash150.details.possibleSlashControls,
-   fourHitNumbers:slash150.originalHits,fields:slash150.details.defenseFields
+   fourHitNumbers:slash150.originalHits,fields:slash150.details.defenseFields,
+   actualKeyboardEdit:slashChange,explicitTableReopen
   }:null,
   actualMoveSelection:moves,
   sourceVersion:base.version,
   sourceInputObservabilityNotGameClientParity:true,
   resultRowsRecordedFromLiveSite:true,
   rightsAndPublicationApproved:false,
-  note:'Only actual live source DOM inputs and four currently visible hit rows may establish a control and its observed output. Generic Physical 150 is NOT equivalent to Slash 150. A missing separate Slash control or ambiguous source input cannot be called a same-input site calculation.'
+  note:'Only actual live source DOM inputs and four currently visible hit rows may establish a control and its observed output. Generic Physical 150 is NOT equivalent to Slash 150. The separately observed VS Slash control is a candidate source attribute; original hit totals and newly observed Slash150 hit outputs are recorded separately from any proof of game damage or the source website calculation mechanism.'
  };
 }
 async function main(){
