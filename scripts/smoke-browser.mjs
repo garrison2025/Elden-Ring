@@ -273,11 +273,11 @@ try{
   sections:document.querySelectorAll('#which-calculator .home-intent-grid>div').length,
   reviewed:[...document.querySelectorAll('#which-calculator a')].filter(a=>
    ['build-planner/','class-optimizer/','level-rune-calculator/',
-    'weapon-upgrade-calculator/','equip-load-calculator/','respec-planner/','soft-caps/']
+    'weapon-upgrade-calculator/','equip-load-calculator/','respec-planner/','soft-caps/','weapon-requirements/']
     .includes(a.getAttribute('href'))).length
  })`);
  assert.equal(homeGuide.sections,3);
- assert.equal(homeGuide.reviewed,7);
+ assert.equal(homeGuide.reviewed,8);
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const guideMobile=await evaluate(`({
   width:innerWidth,scroll:document.documentElement.scrollWidth,
@@ -2733,8 +2733,8 @@ try{
  // Core reviewed tools remain the first four actionable homepage cards,
  // with non-indexed research available but explicitly distinguished.
  await navigate('/');
- assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),7);
- assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),5);
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),8);
+ assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),4);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
  assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
@@ -2748,7 +2748,7 @@ try{
  assert.equal(await evaluate("document.title"),'Privacy Policy | Elden Ring Calculator');
  await navigate('/class-optimizer/');
  assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer');
- console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: seven reviewed cards including independent Smithing and publisher-sourced soft caps, five separately labelled research previews, readable H1 and trust title, 375px no overflow.');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: eight reviewed cards including manual weapon requirements, four separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 
  // Published Respec task differs from build planning: keep exact current
