@@ -31,7 +31,7 @@ export function compareClassRunePaths(target,{allowExtra=false,sortBy='level'}={
  const cheapest=rows.slice().sort((a,b)=>a.runeTotal-b.runeTotal||
   a.level-b.level||a.className.localeCompare(b.className))[0];
  const sorted=rows.slice().sort(sortBy==='level'?
-  (a,b)=>a.level-b.level||a.runeTotal-b.runeTotal||a.className.localeCompare(b.className):
+  (a,b)=>a.level-b.level||a.className.localeCompare(b.className):
   (a,b)=>a.runeTotal-b.runeTotal||a.level-b.level||a.className.localeCompare(b.className));
  return Object.freeze({
   rows:Object.freeze(sorted),
