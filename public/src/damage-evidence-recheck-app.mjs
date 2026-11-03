@@ -46,7 +46,7 @@ async function run(withFiles){
   // Always recompute original scenario and compare EVERY exported field.
   const check=recheckUnreviewedHitEvidence(record);
   let title='Not checked',gameplay='Not checked',integrity='Consistent';
-  let detail='JSON structure, 1–200 observed hits, model residuals, proc positions, screenshot fingerprints and safety flags match a fresh current-model recomputation.';
+  let detail='Stored model residuals, proc positions and safety flags agree with a fresh current-model recomputation. Imported original values and screenshot hashes are NOT independently authenticated by the JSON itself.';
   if(withFiles){
    const r=await recheckOriginalDamageScreenshots({
     record,titleFile:$('title').files?.[0],
