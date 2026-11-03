@@ -114,7 +114,7 @@ test('four original static examples exactly reuse computation and stay on one al
  assert.throws(()=>injectEquipGoalExamples(html.replace(EQUIP_GOAL_EXAMPLES_MARKER,'')));
  assert.throws(()=>injectEquipGoalExamples(html+EQUIP_GOAL_EXAMPLES_MARKER));
 });
-test('the live Equip tool is separate and never changes a player's status-menu inputs',()=>{
+test('the live Equip tool never changes player status-menu inputs',()=>{
  const app=read('public/src/equip-weight-goals-app.mjs');
  const build=read('scripts/build.mjs');
  const css=read('public/assets/style.css');
