@@ -24,7 +24,7 @@ const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'publ
 const PRODUCTION_ORIGIN='https://eldenringcalculator.com';
 const RELEASE_INDEX_ROUTES=Object.freeze([
  '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
- 'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'
+ 'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'
 ]);
 const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
 const indexApproved=process.env.RELEASE_INDEX_APPROVED==='1';
@@ -53,7 +53,7 @@ const permanentlyWithheld=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
  'weapon-compare',
  'weapon-database','weapon-source-review','game-evidence-queue','validation-status',
- 'weapon-requirements','armor-optimizer'
+ 'armor-optimizer'
 ]);
 const strictResearch=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status','weapon-compare'
@@ -164,7 +164,7 @@ const buildInfo={
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),
- releaseMode:productionDeployment?'cloudflare-main-reviewed-ten-routes':
+ releaseMode:productionDeployment?'cloudflare-main-reviewed-eleven-routes':
   releaseEnabled?'explicit-review-fixture':'research-noindex',catalog:coverage
 };
 await writeFile(path.join(dist,'deployment-info.json'),JSON.stringify(buildInfo,null,2)+'\n','utf8');

@@ -7,7 +7,8 @@
 export const REVIEWED_MORE_NAV=Object.freeze([
  ['respec-planner/','Respec Planner'],
  ['soft-caps/','Soft Caps Guide'],
- ['weapon-upgrade-calculator/','Smithing Stones']
+ ['weapon-upgrade-calculator/','Smithing Stones'],
+ ['weapon-requirements/','Weapon Requirements']
 ]);
 // Keep a single accessible route to the homepage's distinct research section.
 const additional=[...REVIEWED_MORE_NAV,['#research-title','All research tools']];

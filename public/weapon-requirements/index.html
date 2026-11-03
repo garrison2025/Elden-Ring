@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10161d"><meta name="robots" content="noindex,follow">
-<meta name="description" content="Check whether your stats meet user-entered Elden Ring weapon requirements one-handed or standard two-handed, including Strength shortfall.">
-<title>Elden Ring Weapon Requirements Calculator | Elden Ring Calculator</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css">
+<meta name="theme-color" content="#10161d">
+<meta name="description" content="Check one-handed and two-handed Elden Ring weapon stat requirements. Enter STR, DEX, INT, FAI and ARC to find missing attributes and minimum Strength.">
+<title>Elden Ring Weapon Requirements Calculator – 1H &amp; 2H STR</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/weapon-requirements.css">
 </head><body data-page="requirements">
 <header class="site-header"><div class="container header-inner"><a class="brand" href="../" aria-label="Elden Ring Calculator homepage"><span class="brand-mark" aria-hidden="true">✧</span><span><span class="brand-name">ELDEN RING <span class="gold">CALCULATOR</span></span></span></a><nav class="nav" aria-label="Main navigation"><a class="" href="../">Tools</a><a class="active" href="../build-planner/">Build Planner</a><a class="" href="../class-optimizer/">Class Optimizer</a><a class="" href="../level-rune-calculator/">Rune Calculator</a><a class="" href="../equip-load-calculator/">Equip Load</a></nav><details class="mobile-menu"><summary aria-label="Open main navigation">Menu ☰</summary><nav aria-label="Mobile navigation"><a class="" href="../">Tools</a><a class="active" href="../build-planner/">Build Planner</a><a class="" href="../class-optimizer/">Class Optimizer</a><a class="" href="../level-rune-calculator/">Rune Calculator</a><a class="" href="../equip-load-calculator/">Equip Load</a></nav></details><a class="header-status" href="../validation-status/"><span class="status-dot"></span> Accuracy record</a></div></header>
 <main class="container">
 <section class="hero">
 <div class="eyebrow">Player-supplied numbers · Pure browser calculations</div>
-<h1>Weapon Requirements Calculator</h1>
+<h1>Elden Ring Weapon Requirements Calculator</h1>
 <p>Check one-handed and standard two-handed attribute requirements using your current STR, DEX, INT, FAI and ARC. The tool tells you how many points you need before using a weapon effectively.</p>
 <span class="pill">Manual inputs, or browse community weapon requirements · No unverified AR estimates</span>
 </section>
@@ -34,6 +34,22 @@
 <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
 <div class="requirements-actions"><button class="btn" id="copy-requirements" type="button">Copy calculator link</button><button class="btn alt" id="restore-example" type="button">Restore example</button></div>
 <p class="note">Illustrative starting example: 16 STR against a 24 STR requirement. No specific real weapon is being represented.</p>
+</section>
+<section class="panel info" id="two-handing-strength-examples" aria-labelledby="two-handing-strength-heading">
+<h2 id="two-handing-strength-heading">How much Strength do you need to two-hand a weapon?</h2>
+<p>For a weapon with ordinary two-handed handling, the game applies a 1.5× modifier to your Strength. The minimum raw STR required is the smallest whole number that meets the weapon's Strength requirement after that modifier. The table below uses the exact same rounding rule as this calculator; these are hypothetical requirement thresholds, not claims about specific weapons.</p>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Elden Ring two-handing Strength requirement examples">
+<table class="datatable"><caption>Standard two-handed Strength thresholds, without stat-boosting gear</caption><thead><tr><th scope="col">Weapon STR requirement</th><th scope="col">Raw STR needed, 1H</th><th scope="col">Raw STR needed, standard 2H</th><th scope="col">Example effective 2H STR</th></tr></thead><tbody>
+<tr><th scope="row">24</th><td>24</td><td>16</td><td>24</td></tr>
+<tr><th scope="row">30</th><td>30</td><td>20</td><td>30</td></tr>
+<tr><th scope="row">40</th><td>40</td><td>27</td><td>40</td></tr>
+<tr><th scope="row">50</th><td>50</td><td>34</td><td>51</td></tr>
+</tbody></table></div>
+<p>The 24/16 example also appears in the <a href="https://www.bandainamcoent.com/news/elden-ring-introduction-part-2-advanced-stats" target="_blank" rel="noopener noreferrer">publisher's Advanced Stats guide</a>. Exact weapon names, special grip mechanics and extra stat modifiers must be checked in-game. Two-handing does not reduce your required DEX, INT, FAI or ARC.</p>
+<h3>Frequently asked questions</h3>
+<h4>Does two-handing reduce Dexterity or Intelligence requirements?</h4><p>No. The ordinary two-handed modifier applies to Strength only. Enter your actual attributes for the other four requirements.</p>
+<h4>Can I share a specific weapon setup?</h4><p>Yes. The Copy calculator link button creates a numerical parameter link for the current inputs, not a separate search landing page. It does not assert that a real weapon database entry was independently verified.</p>
+<h4>What if a weapon has unusual grip behavior?</h4><p>Turn off the standard two-hand bonus checkbox to compare the unmodified requirement values. This checker does not automatically identify special, paired or unique weapon behavior.</p>
 </section>
 <section class="editorial-grid" aria-label="Method and limitations">
 <article class="panel info"><span class="eyebrow">Rules</span><h2>Why dual-grip Strength matters</h2><p>Standard two-handing boosts effective STR by 50%, rounded down for this calculation. For instance, 16 STR meets a 24 STR weapon requirement. DEX, INT, FAI and ARC never gain the same boost.</p><p>The game publisher's <a href="https://www.bandainamcoent.com/news/elden-ring-introduction-part-2-advanced-stats" target="_blank" rel="noopener noreferrer">Advanced Stats guide</a> confirms the standard 1.5× Strength rule and its 24/16 example. Certain paired and special weapon behaviors are exceptions; disable the boost where appropriate.</p></article>
