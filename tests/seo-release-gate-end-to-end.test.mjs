@@ -99,7 +99,7 @@ test('Cloudflare production main auto-publishes exactly ten audited wave-five ro
  try{
   const dist=join(tmp,'dist');
   const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
-  const origin='https://elden-ring-5i9.pages.dev';
+  const origin='https://eldenringcalculator.com';
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]).sort(),
    INDEXABLE.map(p=>origin+p).sort());
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
