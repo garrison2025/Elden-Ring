@@ -274,6 +274,65 @@ async function damage(){
  }else if(slashEditable.length>0){
   status='AMBIGUOUS_SLASH_CONTROL__NO_TRUSTED_SLASH_150_CHANGE';
  }
+ // CRITICAL experimental control: the prior Slash150 value was typed AFTER
+ // the output table was already open; an unchanged old table is NOT proof
+ // of a recomputed target defense. Freshly navigate and re-select every
+ // real source control, set VS Slash 150 BEFORE THE FIRST Show Table click,
+ // then take the actual first-rendered four hit numbers.
+ const freshPage=await open(task);
+ const freshStat=[await keyboard('strength',15),await keyboard('dexterity',20)];
+ if(freshStat.some(x=>!x.ok))throw Error('Fresh source Slash150 character stats failed');
+ const freshWeapon=await choose({placeholder:'Search weapons...',name:'Uchigatana'});
+ if(!freshWeapon.ok)throw Error('Fresh source Slash150 weapon was not actually selected');
+ const freshMoves=[];
+ for(const name of exactActions){
+  const move=await choose({placeholder:'Select Moveset...',name,type:'single'});
+  if(!move.ok)throw Error('Fresh source Slash150 move selector failed: '+name);
+  freshMoves.push({name,ok:move.ok});
+ }
+ const freshSlashEdit=await keyboard('VS Slash',150);
+ if(!freshSlashEdit.ok)throw Error('Fresh source VS Slash150 input not actually accepted');
+ const freshPreShow=await page(function(){
+  const fields=[...document.querySelectorAll('input')].filter(x=>
+    x.id==='VS Slash'||x.id==='Slash Dmg Negation'||x.id==='Physical Defense')
+   .map(x=>({id:x.id,value:x.value,disabled:x.disabled,
+    valid:x.checkValidity()}));
+  return{fields,buttonLabels:[...document.querySelectorAll('button')]
+   .map(x=>x.innerText.trim()).filter(x=>/Show Table|Hide Table/.test(x))};
+ });
+ if(!freshPreShow.fields.some(x=>x.id==='VS Slash'&&x.value==='150'&&x.valid)||
+  !freshPreShow.fields.some(x=>x.id==='Physical Defense'&&x.value==='100'&&x.valid)||
+  !freshPreShow.fields.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0))
+  throw Error('Fresh Slash150 source was not isolated from generic Physical100 and negation zero');
+ if(!freshPreShow.buttonLabels.includes('Show Table'))
+  throw Error('Fresh Slash150 webpage unexpectedly has no first Show Table action');
+ const freshFirstShow=await button('Show Table');
+ if(!freshFirstShow.ok)throw Error('Fresh Slash150 initial source table was not clicked');
+ await sleep(1400);
+ const freshResults=await parseScene();
+ const afterFresh=await page(function(){
+  const ids=['VS Slash','Slash Dmg Negation','Physical Defense'];
+  return ids.map(id=>({id,value:document.getElementById(id)?.value}));
+ });
+ if(!afterFresh.some(x=>x.id==='VS Slash'&&x.value==='150')||
+  !afterFresh.some(x=>x.id==='Physical Defense'&&x.value==='100'))
+  throw Error('Fresh Slash150 source values did not persist through initial result render');
+ const freshSlash150={
+  status:'SOURCE_NEW_TABLE_CLICKED_AFTER_SLASH_150',
+  sourceVersion:freshPage.version,statChanges:freshStat,
+  weaponConfirmed:freshWeapon.ok,moves:freshMoves,
+  initialTableClick:freshFirstShow.ok,preRenderControls:freshPreShow,
+  confirmedRenderedControls:afterFresh,
+  fourHitNumbers:freshResults.originalHits,
+  existingTableWasAlreadyOpen:false
+ };
+ console.log('[V117 FRESH SLASH150 SOURCE FOUR REAL HITS] '+JSON.stringify({
+  pass,genericPhysical:100,slashDefense:150,slashNegation:0,
+  initialTableClick:true,observedHits:freshSlash150.fourHitNumbers,
+  previousBaselineHits:baseline.originalHits,sourceVersion:freshPage.version
+ }));
+ if(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED')
+  status='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION';
  return{
   status,
   scene:'Public Tarnished.dev v1.17; exact source Wretch STR15 DEX20, Uchigatana Standard +25, four selected 1H moves',
@@ -288,6 +347,7 @@ async function damage(){
    fourHitNumbers:slash150.originalHits,fields:slash150.details.defenseFields,
    actualKeyboardEdit:slashChange,explicitTableReopen
   }:null,
+  independentSlash150FreshFirstRender:freshSlash150,
   actualMoveSelection:moves,
   sourceVersion:base.version,
   sourceInputObservabilityNotGameClientParity:true,
