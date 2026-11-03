@@ -2163,11 +2163,43 @@ try{
   'Loading a sample cannot produce duplicate crawlable parameter URLs');
  assert.match(await evaluate("document.getElementById('build-example-feedback').textContent"),
   /Locally saved builds and pinned A\/B comparisons are unchanged/);
+ // Original, already-indexed Build tool now exposes a separate future
+ // RL budget. It must NEVER reallocate attributes or touch existing shares.
+ assert.equal(await evaluate("document.querySelectorAll('#build-target-level-reference tbody tr').length"),10,
+  'Ten original class level budgets must be built into static HTML');
+ assert.equal(await evaluate("document.getElementById('build-target-level').value"),'150');
+ assert.equal(await evaluate("document.getElementById('build-target-available').textContent"),'141',
+  'Vagabond starts at level9, so RL150 has 141 earned levels');
+ assert.equal(await evaluate("document.getElementById('build-target-allocated').textContent"),'141',
+  'Loaded Vagabond RL150 uses 141 level-up points');
+ assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'Exactly at target');
+ await evaluate("document.getElementById('build-target-125').click()");
+ assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'Over by 25');
+ assert.equal(await evaluate("document.getElementById('build-target-rune-link').hidden"),true,
+  'Over-target allocation must not get a false level-up-rune link');
+ assert.equal(await evaluate("document.getElementById('build-target-runes').textContent"),'Not a level-up calculation');
+ await evaluate("document.getElementById('build-target-200').click()");
+ assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'+50 remaining');
+ const targetBudgetLink=await evaluate("(()=>{const l=document.querySelector('#build-target-rune-link');const u=new URL(l.href);return{hidden:l.hidden,path:u.pathname,from:u.searchParams.get('from'),to:u.searchParams.get('to')}})()");
+ assert.deepEqual(targetBudgetLink,{hidden:false,path:'/level-rune-calculator/',from:'150',to:'200'});
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'150',
+  'RL target planner must not mutate active character stat build');
+ assert.equal(await evaluate("location.search"),'',
+  'Changing target is local and cannot manufacture duplicate indexable query URLs');
+ await evaluate("(()=>{const x=document.getElementById('build-target-level');x.value='';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('build-target-summary').hidden"),true,
+  'Invalid target must discard stale point results');
+ assert.equal(await evaluate("document.getElementById('build-target-rune-link').hidden"),true,
+  'Invalid target cannot leave working stale rune link');
+ await evaluate("document.getElementById('build-target-150').click()");
+ assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'Exactly at target');
+
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const sampleMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,cards:document.querySelectorAll('.build-seo-sample').length,gridColumns:getComputedStyle(document.querySelector('.build-seo-examples-grid')).gridTemplateColumns})");
  assert.ok(sampleMobile.documentWidth<=sampleMobile.viewport+5,
   'Build sample cards overflow mobile page: '+JSON.stringify(sampleMobile));
  assert.equal(sampleMobile.cards,3);
+ assert.equal(await evaluate("document.querySelector('.build-target-budget-scroll').scrollWidth>document.querySelector('.build-target-budget-scroll').clientWidth"),true,'Original ten-class RL table must horizontally scroll inside 375px layout');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[BUILD SEO EXAMPLES BROWSER SMOKE] PASS: 3 crawlable class/stat builds, exact levels, no invented weapon, no duplicate URLs, 375px mobile.');
 
