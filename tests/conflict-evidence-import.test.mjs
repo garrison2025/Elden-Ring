@@ -139,7 +139,7 @@ test('pending records and missing files cannot be rechecked as game evidence',as
 test('accuracy UI has explicit, user-action-only file import and original image comparison',()=>{
  const html=read('validation-status/index.html');
  const app=read('src/conflict-evidence-import-app.mjs');
- const css=read('assets/style.css');
+ const css=read('assets/research-tools.css');
  for(const id of ['conflict-evidence-recheck','conflict-recheck-json',
   'conflict-recheck-import','conflict-recheck-clear','conflict-recheck-results',
   'conflict-recheck-case','conflict-recheck-title-file',
@@ -157,4 +157,6 @@ test('accuracy UI has explicit, user-action-only file import and original image 
  assert.ok(!app.includes('localStorage'));
  assert.ok(!app.includes('XMLHttpRequest'));
  assert.ok(css.includes('#conflict-evidence-recheck'));
+ assert.ok(!read('assets/style.css').includes('#conflict-evidence-recheck'),
+  'Research form styles should no longer be part of reviewed-page CSS');
 });

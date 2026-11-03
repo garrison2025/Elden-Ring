@@ -288,6 +288,32 @@ try{
  assert.equal(guideMobile.gridColumns,1,'Mobile SEO guide must be one readable column');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
+ // Research-only layout CSS is no longer downloaded by indexed pages.
+ // Render it in actual Chromium to detect missing CSS or cascade regression.
+ assert.equal(await evaluate(`document.querySelectorAll('link[href*="research-tools.css"]').length`),0);
+ for(const [route,selector] of [
+  ['/weapon-requirements/','.requirements-layout'],
+  ['/armor-optimizer/','.armor-layout'],
+  ['/weapon-ar-validation/','.verification-layout']
+ ]){
+  await navigate(route);
+  const researchCss=await evaluate(`(selector=>{
+   const element=document.querySelector(selector);
+   return {
+    loaded:document.querySelectorAll('link[href="../assets/research-tools.css"]').length,
+    count:element?1:0,
+    display:element?getComputedStyle(element).display:'missing',
+    columns:element?getComputedStyle(element).gridTemplateColumns:'missing',
+    robots:document.querySelector('meta[name="robots"]')?.content
+   };
+  })(${JSON.stringify(selector)})`);
+  assert.equal(researchCss.loaded,1,'Research CSS must load exactly once '+route);
+  assert.equal(researchCss.count,1,'Research layout exists '+route);
+  assert.equal(researchCss.display,'grid','Research grid styles survived split '+route);
+  assert.match(researchCss.robots,/^noindex/,'Research page remains noindex '+route);
+ }
+ await navigate('/');
+ console.log('[RESEARCH CSS BROWSER] Three research layouts render with their dedicated stylesheet; indexed homepage does not load it.');
  // Google-facing navigation favors indexed calculators; research remains
  // one deliberate click from the homepage rather than sitewide tool menus.
  const navUrls=await evaluate(`[...document.querySelectorAll('.header-more-list a')]
