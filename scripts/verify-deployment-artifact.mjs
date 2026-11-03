@@ -181,7 +181,7 @@ const main=async()=>{
    'level-rune-calculator/index.html','equip-load-calculator/index.html',
    'about/index.html','privacy/index.html'];
   const sitemap=await read('sitemap.xml');
-  const domain=prod?'https://elden-ring-5i9.pages.dev':process.env.SITE_URL.trim().replace(/\/$/,'');
+  const domain=prod?'https://eldenringcalculator.com':process.env.SITE_URL.trim().replace(/\/$/,'');
   const published=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort();
   assert(JSON.stringify(published)===JSON.stringify(approvedPaths.map(p=>domain+p).sort()),
    'Sitemap must contain exactly the approved first-wave routes');
