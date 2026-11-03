@@ -502,3 +502,22 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .soft-caps-notes h3{margin:0 0 .55rem;color:#efd19b;font-size:1rem}
 .soft-caps-notes p{margin:0;line-height:1.7}
 @media(max-width:760px){.soft-caps-notes{grid-template-columns:1fr}.soft-caps-interactive .soft-caps-form{flex-direction:column;align-items:stretch}.soft-caps-interactive .soft-caps-form .field{width:100%;min-width:0;flex:auto}.soft-caps-table td:last-child{min-width:220px}}
+
+
+/* Reviewed Smithing Stone page: original static examples, accessible on
+   no-JavaScript/crawler views. All motion is user-triggered and optional. */
+.smithing-seo{margin-block:24px}
+.smithing-seo>.eyebrow,.smithing-seo-faq>h2{margin-bottom:14px}
+.smithing-seo-grid,.smithing-example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}
+.smithing-example-grid article{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.smithing-example-grid h3{font-family:Georgia,serif;font-size:clamp(18px,2vw,22px);line-height:1.3;margin:0 0 12px;color:var(--text)}
+.smithing-example-grid article p{line-height:1.65;font-size:14px;margin:0 0 14px}
+.smithing-example-grid article strong{color:#f5dda7}
+.smithing-example-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.smithing-example-table{min-width:355px;font-variant-numeric:tabular-nums}
+.smithing-example-table caption{text-align:left;color:var(--muted);font-size:12px;padding:6px 0 12px}
+.smithing-example-table th,.smithing-example-table td{padding:9px 10px}
+.smithing-example-table th:first-child{text-align:left;min-width:155px}
+.smithing-seo-faq h3{margin:24px 0 8px;font-size:17px}
+.smithing-seo-faq p{line-height:1.7;margin:0 0 12px}
+@media(max-width:740px){.smithing-example-grid{grid-template-columns:1fr}.smithing-example-grid article{padding:16px}}
