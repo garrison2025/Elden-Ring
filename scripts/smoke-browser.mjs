@@ -181,8 +181,12 @@ try{
   orbit:getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName,
   cardBorder:getComputedStyle(document.querySelector('.tool-card')).borderTopColor,
   mainH1:document.querySelector('h1')?.textContent,
-  cards:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length
+  cards:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length,
+  executableScripts:document.querySelectorAll('script[src],script[type="module"]').length,
+  htmlLinks:document.querySelectorAll('a[href="build-planner/"],a[href="level-rune-calculator/"]').length
  })`);
+ assert.equal(uiHome.executableScripts,0,'Static homepage must not load calculator JS modules');
+ assert.ok(uiHome.htmlLinks>=2,'Homepage reviewed tool links remain crawlable HTML');
  assert.equal(uiHome.orbit,'ui-orbit-outer');
  assert.match(uiHome.mainH1,/Make every level count/);
  assert.equal(uiHome.cards,7,'Seven reviewed tools still visible after visual-only changes');

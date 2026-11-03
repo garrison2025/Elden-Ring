@@ -124,6 +124,14 @@ export async function auditSearchBuild(directory='dist'){
     /<link[^>]+rel="canonical"/i.test(notFound))
   throw Error('[SEO AUDIT] Custom 404 page could be indexed or misrepresented');
  const home=await load('index.html');
+ // The homepage is a crawlable, content-first tool directory, not a
+ // calculator screen. Loading app.mjs here would parse every calculator's
+ // build/weapon dependency graph without any corresponding home controls.
+ // Allow static JSON-LD but reject executable script entries in the index.
+ if(/<script\b[^>]*\bsrc\s*=/.test(home)||
+    /<script\b[^>]*type=["']module["']/i.test(home)||
+    /<link\b[^>]*rel=["']modulepreload["']/i.test(home))
+  throw Error('[SEO AUDIT] Homepage loads unused executable JS/module preloads');
  const reviewed=home.match(/<div class="tool-cards">([\s\S]*?)<\/div>/);
  const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/);
  const cardLinks=part=>[...part.matchAll(/<a\b([^>]+)>/g)].filter(x=>/class="panel tool-card"/.test(x[1])).map(x=>x[1].match(/\bhref="([^"]+)"/)?.[1]);
