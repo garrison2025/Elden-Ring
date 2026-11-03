@@ -80,11 +80,35 @@ export async function auditSearchBuild(directory='dist'){
      throw Error('[SEO AUDIT] Visible breadcrumb does not match JSON-LD '+key);
    }
   }
+  // Global navigation is intentionally compact: only fully reviewed routes
+  // plus a clearly labeled homepage research hub. Research tool cards remain
+  // discoverable in their own separate homepage section, not sitewide menus.
+  const headerMore=html.match(/<details class="header-more">([\s\S]*?)<\/details>/)?.[1];
+  const mobileMenu=html.match(/<details class="mobile-menu">([\s\S]*?)<\/details>/)?.[1];
+  const prefix=slug?'../':'';
+  const extraDestinations=['respec-planner/','soft-caps/',
+   'weapon-upgrade-calculator/','#research-title'].map(dest=>prefix+dest);
+  if(!headerMore||!mobileMenu)
+   throw Error('[SEO AUDIT] Missing reviewed-tool menus '+key);
+  const extraMenuLinks=[...headerMore.matchAll(/<a href="([^"]+)">/g)].map(m=>m[1]);
+  if(JSON.stringify(extraMenuLinks)!==JSON.stringify(extraDestinations)||
+     extraDestinations.some(dest=>!mobileMenu.includes('href="'+dest+'"')))
+   throw Error('[SEO AUDIT] Global menu promotes unreviewed tools or drops reviewed links '+key);
   const contact='<a href="mailto:contact@eldenringcalculator.com">Contact</a>';
   if(!html.includes('<div class="footer-links">')||!html.includes(contact))
    throw Error('[SEO AUDIT] Missing standard support contact on '+key);
   result.reviewedPages.push({path:key,title,h1,descriptionLength:desc.length,robots});
  }
+ // Cloudflare Pages serves the root index as a 200 SPA fallback when
+ // top-level 404.html is absent. Explicit static 404 prevents soft-404
+ // duplicate URLs; runtime HTTP response still requires live verification.
+ if(!await exists('404.html'))throw Error('[SEO AUDIT] Missing Cloudflare 404.html fallback');
+ const notFound=await load('404.html');
+ if(!/<meta name="robots" content="noindex,nofollow">/.test(notFound)||
+    !/<title>Page not found \(404\)/.test(notFound)||
+    !notFound.includes('<meta name="theme-color" content="#0D1015">')||
+    /<link[^>]+rel="canonical"/i.test(notFound))
+  throw Error('[SEO AUDIT] Custom 404 page could be indexed or misrepresented');
  const home=await load('index.html');
  const reviewed=home.match(/<div class="tool-cards">([\s\S]*?)<\/div>/);
  const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/);
