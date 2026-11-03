@@ -65,6 +65,11 @@ export async function auditSearchBuild(directory='dist'){
    // visible content. Reject divergent metadata names at release time.
    const ogTitle=exact(html,/<meta\s+property="og:title"\s+content="([^"]+)"/gi,'og:title '+key);
    const ogSiteName=exact(html,/<meta\s+property="og:site_name"\s+content="([^"]+)"/gi,'og:site_name '+key);
+   const ogDescription=exact(html,/<meta\s+property="og:description"\s+content="([^"]+)"/gi,'og:description '+key);
+   const toolDescription=graph.find(x=>x['@type']==='WebApplication')?.description;
+   if(ogDescription!==desc||webPage.description!==desc||
+      (toolDescription!==undefined&&toolDescription!==desc))
+    throw Error('[SEO AUDIT] HTML, Open Graph and page/tool schema descriptions differ '+key);
    if(ogTitle!==title||webPage.name!==title||
       ogSiteName!=='Elden Ring Calculator'||
       graph.find(x=>x['@type']==='WebSite')?.name!==ogSiteName)
