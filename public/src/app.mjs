@@ -867,9 +867,14 @@ function initEquip(){
  d.tier==='Heavy'?`Heavy roll active. Reduce weight below ${d.mediumBelow.toFixed(2)} to return to medium load.`:
  `Overloaded. Reduce weight below ${d.heavyBelow.toFixed(2)} to be able to roll, or below ${d.mediumBelow.toFixed(2)} for medium load.`;
  $('#load-guidance').textContent=guidance;
- status('Uses your displayed in-game maximum load; no inferred equipment data.');
+ status(['#gear-weight','#max-load'].some(id=>$(id).dataset.source==='build-draft')?
+  'DRAFT FROM BUILD, not confirmed game-menu values. Recheck both displayed in-game weight and maximum before relying on this tier.':
+  'Uses your displayed in-game maximum load; no inferred equipment data.');
  }catch(e){clearValues(['#load-percent','#load-tier','#medium-limit','#light-limit','#load-guidance']);$('#load-bar').style.width='0';status(e.message,true)}};
- ['#gear-weight','#max-load'].forEach(id=>$(id).addEventListener('input',update));
+ ['#gear-weight','#max-load'].forEach(id=>$(id).addEventListener('input',event=>{
+  if(event.isTrusted)delete $(id).dataset.source;
+  update();
+ }));
  const chart=$('#equip-load-safe-weights');
  if(chart)chart.addEventListener('click',event=>{
   const button=event.target.closest('button[data-equip-max][data-equip-weight]');
