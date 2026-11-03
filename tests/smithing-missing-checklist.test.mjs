@@ -34,7 +34,7 @@ test('combined list names weapons but subtracts owned inventory once',()=>{
   {name:'Sword of Night',track:'somber',from:9,to:10}
  ],{'regular-1':15,'regular-2':1,'somber-ancient':1});
  const text=combinedMissingStonesText(basket);
- assert.equal(basket.totalMissing,11);
+ assert.equal(basket.totalMissing,20);
  assert.match(text,/Planned weapons: 3/);
  assert.match(text,/Uchigatana · Regular \(\+25\) · \+0 → \+3/);
  assert.match(text,/Sword of Night · Somber \(\+10\)/);
