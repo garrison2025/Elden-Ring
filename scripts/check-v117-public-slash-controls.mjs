@@ -58,7 +58,7 @@ export function comparePublicSlashSourceSnapshots(one,two){
      b.sourceBaseline.slashEditableControls?.length!==0||
      a.independentSlash150!==null||b.independentSlash150!==null)
    fail('Cannot call Slash control absent when an input or Slash150 run was recorded');
- }else if(status==='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'){
+ }else if(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'){
   for(const r of [a,b]){
    if(r.sourceBaseline.slashEditableControls?.filter(x=>x.id==='VS Slash'&&x.value==='100').length!==1||
       !r.sourceBaseline.slashEditableControls?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
@@ -82,8 +82,11 @@ export function comparePublicSlashSourceSnapshots(one,two){
   observedBaselineHits:a.sourceBaseline.fiveHitColumns,
   observedGenericPhysical150Hits:a.sourceGenericPhysical150.fiveHitColumns,
   sourceDefenseFieldNames:a.sourceBaseline.fields.map(x=>x.id),
-  editableSlashControlPresent:status==='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED',
-  observedSlash150Hits:status==='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?
+  editableSlashControlPresent:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED',
+  exactSourceInputId:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?'VS Slash':null,
+  sourceTableExplicitlyReopened:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?
+   Boolean(a.independentSlash150.explicitTableReopen?.show&&b.independentSlash150.explicitTableReopen?.show):false,
+  observedSlash150Hits:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?
    a.independentSlash150.fourHitNumbers:null,
   sameInputSlash150ParityEstablished:false,
   actualGameClientValidation:false,
