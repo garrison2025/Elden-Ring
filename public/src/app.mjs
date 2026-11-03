@@ -12,6 +12,8 @@ import {getBuildExampleById} from './build-seo-examples.mjs';
 import {planBuildTargetLevel,BUILD_TARGET_MILESTONES} from './build-target-level-budget.mjs';
 import {BUILD_PORTABLE_KIND,MAX_BUILD_PORTABLE_JSON_BYTES,
  makePortableBuildJson,parsePortableBuildJson} from './build-portable-json.mjs';
+import {BUILD_BUNDLE_KIND,BUILD_BUNDLE_SCOPE,MAX_BUILD_BUNDLE_JSON_BYTES,
+ encodeCombinedBuildBundle,decodeCombinedBuildBundle} from './build-combined-bundle.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 const $=s=>document.querySelector(s);const page=document.body.dataset.page;const fmt=commas;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -589,6 +591,145 @@ function initBuild(){
       $('#build-import-apply').disabled=false;
     }
   });
+  // Existing equipment panel is a second local module. This synchronous
+  // same-page message exposes a narrow, explicit adapter, never global state
+  // or a server. All combined fields are validated before either UI changes.
+  const combinedFile=$('#build-combined-file');
+  const combinedStatus=$('#build-combined-status');
+  const combinedMessage=(message,error=false)=>{
+    combinedStatus.textContent=message;
+    combinedStatus.dataset.state=error?'error':'draft';
+  };
+  const equipmentDraftBridge=()=>{
+    let api=null;
+    document.dispatchEvent(new CustomEvent('buildlab:equipment-draft-bridge-request',{
+      detail:{accept:adapter=>{api=adapter;}}
+    }));
+    if(!api)throw new RangeError('Equipment module is unavailable. Open or reload Build Planner.');
+    return api;
+  };
+  const currentPortableCharacter=()=>{
+    const target=$('#build-target-level').value.trim();
+    if(!/^\d{1,3}$/.test(target))
+      throw new RangeError('Enter a valid whole target RL (1–713).');
+    return {
+      schemaVersion:1,kind:BUILD_PORTABLE_KIND,
+      scope:'CLASS_STATS_OPTIONAL_WEAPON_TARGET_ONLY',
+      origin:current.name,stats:read(),weaponId:selectedWeaponId,
+      ownsTarnishedPack:extra.checked,ownsSote:sote.checked,
+      targetLevel:Number(target)
+    };
+  };
+  $('#build-combined-export').addEventListener('click',()=>{
+    try{
+      const bridge=equipmentDraftBridge();
+      if(!bridge.isReady())
+        throw new RangeError('Open the equipment planner further down this page and configure your actual slots before exporting both parts.');
+      const json=encodeCombinedBuildBundle({
+        schemaVersion:1,kind:BUILD_BUNDLE_KIND,scope:BUILD_BUNDLE_SCOPE,
+        character:currentPortableCharacter(),equipment:bridge.read()
+      },weaponCatalog?.weapons??null);
+      const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      try{
+        const a=document.createElement('a');
+        a.href=url;
+        a.download='elden-ring-character-and-equipment.json';
+        document.body.append(a);a.click();a.remove();
+        combinedMessage('Combined character + equipment draft JSON download requested. Both existing modules were validated and included. No complete game save or activation settings are implied.');
+      }finally{setTimeout(()=>URL.revokeObjectURL(url),1200);}
+    }catch(error){combinedMessage('Cannot export combined Build: '+error.message,true);}
+  });
+  combinedFile.addEventListener('change',()=>{
+    const f=combinedFile.files?.[0];
+    combinedMessage(f?'Selected '+f.name+'. Both character and equipment stay unchanged until you click Validate and load BOTH parts.':
+      'Selection cleared. Neither current character nor equipment was modified.');
+  });
+  let combinedBusy=false;
+  $('#build-combined-clear').addEventListener('click',()=>{
+    if(combinedBusy)return;
+    combinedFile.value='';
+    combinedMessage('Selection cleared. Both character and equipment remain unchanged.');
+  });
+  $('#build-combined-apply').addEventListener('click',async()=>{
+    if(combinedBusy)return;
+    combinedBusy=true;
+    $('#build-combined-apply').disabled=true;
+    try{
+      const file=combinedFile.files?.[0];
+      if(!file||!file.name.toLowerCase().endsWith('.json')||
+        !Number.isSafeInteger(file.size)||file.size<12||
+        file.size>MAX_BUILD_BUNDLE_JSON_BYTES)
+        throw new RangeError('Choose a combined Build .json file no larger than 20 KiB.');
+      // Strict v1 schema, whole class, numeric stats, every equipment slot,
+      // selected weapon ID and independent DLC gates validated as one unit.
+      const record=decodeCombinedBuildBundle(
+        await file.text(),weaponCatalog?.weapons??null);
+      const bridge=equipmentDraftBridge();
+      await bridge.ensureReady();
+      bridge.preflight(record.equipment,{
+        allowSote:record.character.ownsSote,
+        allowTarnishedPack:record.character.ownsTarnishedPack
+      });
+      const cls=CLASSES.find(x=>x.name===record.character.origin);
+      if(!cls)throw new RangeError('Unknown starting class.');
+      // Preserve a rollback snapshot even when current stat fields are
+      // temporarily invalid. No localStorage save or URL replacement occurs.
+      const before={
+        current,selectedWeaponId,requestedWeapon,sharedProblem,
+        extra:extra.checked,sote:sote.checked,target:$('#build-target-level').value,
+        statText:[...grid.querySelectorAll('[data-stat]')].map(x=>x.value),
+        search:search.value,shortlist:[...smithingIds],
+        pinnedBuild,gear:bridge.read()
+      };
+      try{
+        extra.checked=record.character.ownsTarnishedPack;
+        sote.checked=record.character.ownsSote;
+        current=cls;
+        selectedWeaponId=record.character.weaponId;
+        requestedWeapon=null;
+        sharedProblem=null;
+        smithingIds=[];
+        pinnedBuild=null;
+        classOptions(sel,extra.checked);sel.value=cls.name;
+        statInputs(grid,record.character.stats);
+        $('#build-target-level').value=String(record.character.targetLevel);
+        search.value='';
+        refreshWeaponChoices();
+        bridge.apply(record.equipment);
+        render();
+      }catch(error){
+        // Roll back both local editors if a DOM/render failure interrupts
+        // applying the already-validated draft.
+        extra.checked=before.extra;
+        sote.checked=before.sote;
+        current=before.current;
+        selectedWeaponId=before.selectedWeaponId;
+        requestedWeapon=before.requestedWeapon;
+        sharedProblem=before.sharedProblem;
+        smithingIds=before.shortlist;
+        pinnedBuild=before.pinnedBuild;
+        classOptions(sel,extra.checked);sel.value=current.name;
+        statInputs(grid,current.stats);
+        for(const [i,x] of [...grid.querySelectorAll('[data-stat]')].entries())
+          x.value=before.statText[i];
+        $('#build-target-level').value=before.target;
+        search.value=before.search;
+        refreshWeaponChoices();
+        bridge.apply(before.gear);
+        render();
+        throw error;
+      }
+      combinedMessage('Combined character and equipment loaded: '+cls.name+
+        ' · RL '+buildLevel(cls,record.character.stats)+
+        ' · target '+record.character.targetLevel+
+        '. All six weapon slots, four armor pieces and other entered items were restored. Unavailable armor source references may still produce UNKNOWN weights. Temporary Smithing/A-B states cleared; previously saved character and equipment drafts untouched.');
+    }catch(error){
+      combinedMessage('Combined Build rejected; neither part was replaced: '+error.message,true);
+    }finally{
+      combinedBusy=false;$('#build-combined-apply').disabled=false;
+    }
+  });
+
   const savedKey='buildlab:local-build:v1';
   $('#save-build').addEventListener('click',()=>{try{
     const stats=read();
