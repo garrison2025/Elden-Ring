@@ -253,6 +253,14 @@ function renderSpecial(base){
 }
 function render(){
  invalidateTargetComparison();
+ const type=$('damage-physical-type').value;
+ const selected=type==='physical'?'generic Physical':labels[type];
+ $('damage-physical-defense-routing').textContent='Physical AR uses the '+selected+
+  ' defense and negation inputs for the selected attack style (manually entered '+
+  $('damage-def-'+type).value+' / '+$('damage-neg-'+type).value+'%). '+
+  (type==='physical'?'':'Changing generic Physical defense does NOT change this '+labels[type]+' attack while its own defense stays fixed. ')+
+  'Magic, Fire, Lightning and Holy AR use their own independent channels. '+
+  'The attack type is NOT inferred from a weapon name or AR handoff.';
  $('damage-results').replaceChildren();
  try{
   const r=calculateManualDamage(config());
@@ -700,27 +708,34 @@ const invalidateRoundingAudit=()=>{
  if(!roundingAuditReady)return;
  $('damage-rounding-results').hidden=true;
  $('damage-rounding-rows').replaceChildren();
- $('damage-rounding-status').textContent='Reference display selection changed. Run the audit again; old rows were cleared.';
+ $('damage-rounding-source-count').textContent='—';
+ $('damage-rounding-continuous-count').textContent='—';
+ $('damage-rounding-staged-count').textContent='—';
+ $('damage-rounding-status').textContent='Physical/Slash defense selection changed. Run the audit again; stale reference matches were cleared.';
  $('damage-rounding-status').dataset.state='unverified';
 };
-$('damage-rounding-display-defense').addEventListener('change',invalidateRoundingAudit);
+for(const id of ['damage-rounding-display-defense','damage-rounding-slash-defense'])
+ $(id).addEventListener('change',invalidateRoundingAudit);
 $('damage-rounding-run').addEventListener('click',()=>{
  const status=$('damage-rounding-status');
  $('damage-rounding-results').hidden=true;
  $('damage-rounding-rows').replaceChildren();
  try{
   const profile=auditV117FourActionRounding({
-   displayedPhysicalDefense:Number($('damage-rounding-display-defense').value)
+   displayedPhysicalDefense:Number($('damage-rounding-display-defense').value),
+   modelSlashDefense:Number($('damage-rounding-slash-defense').value)
   });
   const target=$('damage-rounding-rows');
   for(const row of profile.rows){
    const tr=make('tr',target);
-   if(row.stagedDeltaVsSite!==0)tr.className='damage-rounding-unresolved';
+   if(profile.sourceComparable&&row.stagedDeltaVsSite!==0)
+    tr.className='damage-rounding-unresolved';
    for(const [i,txt] of [
     row.action,row.motionValue,row.attackBeforeDefense,
-    row.stagedIntegerAttack,row.publishedSiteHit,
+    row.stagedIntegerAttack,
+    row.publishedSiteHit===null?'— (not observed)':row.publishedSiteHit,
     row.manualModelDisplayedInteger,row.stagedModelDisplayedInteger,
-    (row.stagedDeltaVsSite>0?'+':'')+row.stagedDeltaVsSite
+    row.stagedDeltaVsSite===null?'— (no site match)':(row.stagedDeltaVsSite>0?'+':'')+row.stagedDeltaVsSite
    ].entries()){
     const cell=make(i===0?'th':'td',tr);
     if(i===0)cell.scope='row';
@@ -728,20 +743,32 @@ $('damage-rounding-run').addEventListener('click',()=>{
    }
   }
   $('damage-rounding-source-count').textContent=String(profile.numberOfRecordedActions);
-  $('damage-rounding-continuous-count').textContent=profile.continuousRoundedMatches+'/'+profile.numberOfRecordedActions;
-  $('damage-rounding-staged-count').textContent=profile.stagedRoundedMatches+'/'+profile.numberOfRecordedActions;
-  $('damage-rounding-scene').textContent='Original site scene only: Wretch STR '+
+  $('damage-rounding-continuous-count').textContent=profile.sourceComparable?
+   profile.continuousRoundedMatches+'/'+profile.numberOfRecordedActions:'N/A · not observed';
+  $('damage-rounding-staged-count').textContent=profile.sourceComparable?
+   profile.stagedRoundedMatches+'/'+profile.numberOfRecordedActions:'N/A · not observed';
+  $('damage-rounding-scene').textContent='Original site scene: Wretch STR '+
    profile.scene.str+' / DEX '+profile.scene.dex+' · '+profile.scene.weapon+
    ' '+profile.scene.affinity+' +'+profile.scene.upgrade+' · physical AR '+
-   profile.scene.ar+' · Default enemy · NG · displayed defense '+profile.displayedPhysicalDefense+
-   '. Neither observed DPS nor current in-game hit damage is reproduced here.';
+   profile.scene.ar+' · Default enemy · NG. No animation-frame or current-game hit proof.';
+  $('damage-rounding-routing').textContent='LOCAL damage type: Slash → effective Slash defense '+
+   profile.modelSlashDefense+'. Source GENERIC Physical Defense readout: '+
+   profile.displayedPhysicalDefense+'. These are DIFFERENT enemy input fields. '+
+   (profile.sourceComparable?
+    'The previous source table can be compared under the archived Slash 100 baseline.':
+    'Slash 150 is hypothetical: no equal-input site hit values exist; comparison withheld.');
   $('damage-rounding-note').textContent=profile.note;
   $('damage-rounding-proof').href=profile.evidenceLink;
-  $('damage-rounding-results').hidden=false;roundingAuditReady=true;
-  status.dataset.state='ready';
-  status.textContent=profile.displayedPhysicalDefense===100?
-   'Reference-scope check complete: '+profile.stagedRoundedMatches+'/4 stage-rounded hits match previously recorded site integers. No new live observation occurred.':
-   'READOUT MAPPING UNRESOLVED: the public site kept all four old hit results at displayed defense 150, while local actual-defense=150 formulas change them. This is not a verified equal-input damage test.';
+  $('damage-rounding-r1-proof').href=profile.separateR1EvidenceLink;
+  $('damage-rounding-results').hidden=false;
+  roundingAuditReady=true;
+  status.dataset.state=profile.sourceComparable?'ready':'unverified';
+  status.textContent=profile.sourceComparable?
+   'Archived reference display comparison: continuous '+profile.continuousRoundedMatches+
+   '/4, staged '+profile.stagedRoundedMatches+
+   '/4, using SLASH 100 at generic Physical '+profile.displayedPhysicalDefense+
+   '. Only independent first-R1 source explicitly documents Slash attack routing; no new live observation occurred.':
+   'NO SOURCE PARITY CLAIM: Slash 150 has no matching observed four-action site results. Local sensitivity only; previous source output comparisons are withheld.';
  }catch(error){
   status.dataset.state='error';
   status.textContent='Numerical audit blocked: '+error.message;

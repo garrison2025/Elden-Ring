@@ -1,3 +1,5 @@
+> **Clarification added 2026-11-03:** The apparent unchanged hits after changing the public site's **generic Physical Defense** to 150 are consistent with the **different Slash Defense remaining 100**. The independent earlier R1 browser scene explicitly recorded Physical 150, Slash 100, and hit 294 (workflow 41376804251). Do not treat Physical 150 as proof that effective Slash defense became 150. The website now has a source-bounded test separating these fields; testing **Slash 150** remains an unobserved local hypothetical with site-golden comparisons withheld. The prior discussion below predates this distinction and remains as historical context, not current conclusion.
+
 # Four REAL reference moves v1.17 double-browser numeric comparison (2026-11-02)
 
 Source: [Actual two independent Chromium actions](https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818) and [earlier single R1 study](https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251).

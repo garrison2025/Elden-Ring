@@ -1,6 +1,10 @@
 /** Real v1.17 four-action source hit damage; independent ratio + MVs.
  * Two *different Chrome* sessions: workflow 41379244818.
  * BOTH physical defense UI 100 and 150 yielded unchanged source rows.
+ * Do not assume generic Physical is the effective attack-type defense:
+ * independent R1 source shows generic Physical 150, Slash defense 100.
+ * This remains a plausible explanation for the unchanged four-action hits,
+ * not proof of source website causality for every attack move.
  * This does NOT certify nondefault enemy defense, target semantics,
  * timing frames, DPS or whole-game accuracy.
  * Community katana 1H MVs App 1.16.1:
