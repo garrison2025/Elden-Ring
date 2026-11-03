@@ -58,6 +58,25 @@ export async function auditSearchBuild(directory='dist'){
    const graph=JSON.parse(schemas[0][1])['@graph'];
    if(graph?.find(x=>x['@type']==='WebPage')?.url!==origin+key)
     throw Error('[SEO AUDIT] WebPage schema canonical mismatch '+key);
+   // BreadcrumbList is permitted only when a corresponding visible,
+   // crawlable and keyboard-accessible breadcrumb is in main content.
+   const visible=[...html.matchAll(/<nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="\.\.\/">([^<]+)<\/a><\/li><li aria-current="page">([^<]+)<\/li><\/ol><\/nav>/g)];
+   const structured=graph.filter(x=>x['@type']==='BreadcrumbList');
+   const pageGraph=graph.find(x=>x['@type']==='WebPage');
+   if(!slug){
+    if(visible.length||structured.length||pageGraph?.breadcrumb)
+     throw Error('[SEO AUDIT] Homepage must not claim a breadcrumb trail');
+   }else{
+    const items=structured[0]?.itemListElement??[];
+    if(visible.length!==1||structured.length!==1||items.length!==2||
+      items[0].position!==1||items[1].position!==2||
+      items[0].name!=='Build Lab'||items[0].item!==origin+'/'||
+      items[1].name!==pageGraph.name||items[1].item!==origin+key||
+      pageGraph.breadcrumb?.['@id']!==origin+key+'#breadcrumbs'||
+      decode(visible[0][1])!==items[0].name||
+      decode(visible[0][2])!==items[1].name)
+     throw Error('[SEO AUDIT] Visible breadcrumb does not match JSON-LD '+key);
+   }
   }
   result.reviewedPages.push({path:key,title,h1,descriptionLength:desc.length,robots});
  }
