@@ -2458,6 +2458,32 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('#origin option').length"),12);
  await evaluate("document.getElementById('respec-allow-extra').click()");
  assert.equal(await evaluate("document.querySelectorAll('#origin option').length"),10);
+ // Interactive point helpers: reject an impossible minimum reduction, then
+ // fix the exact one-point overage without modifying current attributes.
+ await evaluate("(()=>{document.getElementById('respec-balance-stat').value='2';document.getElementById('respec-balance-apply').click()})()");
+ assert.match(await evaluate("document.getElementById('respec-helper-feedback').textContent"),/minimum/);
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'51');
+ await evaluate("(()=>{document.getElementById('respec-balance-stat').value='0';document.getElementById('respec-balance-apply').click()})()");
+ assert.equal(await evaluate("document.getElementById('current-level').textContent"),'50');
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'50');
+ assert.equal(await evaluate("document.getElementById('remaining-points').textContent"),'0');
+ assert.equal(await evaluate("document.getElementById('respec-build-link').hidden"),false);
+ assert.match(await evaluate("document.getElementById('respec-helper-feedback').textContent"),/Removed 1 point/);
+ // Move exactly two points across the proposed build, leaving level unchanged.
+ await evaluate("(()=>{document.getElementById('respec-transfer-from').value='3';document.getElementById('respec-transfer-to').value='4';document.getElementById('respec-transfer-count').value='2';document.getElementById('respec-transfer-apply').click()})()");
+ assert.equal(await evaluate("document.querySelector('#after-grid [data-stat=\"3\"]').value"),'18');
+ assert.equal(await evaluate("document.querySelector('#after-grid [data-stat=\"4\"]').value"),'33');
+ assert.equal(await evaluate("document.getElementById('remaining-points').textContent"),'0');
+ assert.equal(await evaluate("document.querySelector('#before-grid [data-stat=\"3\"]').value"),'12');
+ await evaluate("(()=>{document.getElementById('respec-transfer-count').value='0';document.getElementById('respec-transfer-apply').click()})()");
+ assert.match(await evaluate("document.getElementById('respec-helper-feedback').textContent"),/1–99/);
+ assert.equal(await evaluate("document.querySelector('#after-grid [data-stat=\"3\"]').value"),'18');
+ // From a class-base proposal, the helper must add exactly the missing
+ // earned levels to one stat, with an exact-level result.
+ await evaluate("(()=>{document.getElementById('reset-proposed').click();document.getElementById('respec-balance-stat').value='0';document.getElementById('respec-balance-apply').click()})()");
+ assert.equal(await evaluate("document.getElementById('proposed-level').textContent"),'50');
+ assert.equal(await evaluate("document.querySelector('#after-grid [data-stat=\"0\"]').value"),'53');
+ assert.equal(await evaluate("document.getElementById('remaining-points').textContent"),'0');
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const respecMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,examples:document.querySelectorAll('.respec-seo-example').length})");
  assert.ok(respecMobile.scroll<=respecMobile.width+5,'Respec page mobile overflow: '+JSON.stringify(respecMobile));
