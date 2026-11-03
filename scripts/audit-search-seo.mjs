@@ -72,7 +72,7 @@ export async function auditSearchBuild(directory='dist'){
     const items=structured[0]?.itemListElement??[];
     if(visible.length!==1||structured.length!==1||items.length!==2||
       items[0].position!==1||items[1].position!==2||
-      items[0].name!=='Build Lab'||items[0].item!==origin+'/'||
+      items[0].name!=='Elden Ring Calculator'||items[0].item!==origin+'/'||
       items[1].name!==pageGraph.name||items[1].item!==origin+key||
       pageGraph.breadcrumb?.['@id']!==origin+key+'#breadcrumbs'||
       decode(visible[0][1])!==items[0].name||
