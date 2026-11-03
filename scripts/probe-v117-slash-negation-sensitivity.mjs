@@ -147,7 +147,7 @@ async function damage(){
  // (Slash Dmg Negation raw 0.5) before the first ever result-table render.
  // The source UI's 0.5 units must NOT be assumed to mean 50% without evidence.
  const negationChanged=await keyboard('Slash Dmg Negation',0.5);
- if(!negationChanged.ok||Number(negationChanged.old)!==0||Number(negationChanged.value)!==0.5)
+ if(!negationChanged.found||negationChanged.valid!==true||Number(negationChanged.old)!==0||Number(negationChanged.value)!==0.5)
   throw Error('Fresh source Slash Dmg Negation raw 0→0.5 not actually accepted via trusted keyboard: '+JSON.stringify(negationChanged));
  const pre=await page(function(){
   const ids=['Physical Defense','VS Slash','Slash Dmg Negation'];
