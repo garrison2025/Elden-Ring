@@ -1,21 +1,17 @@
 /**
- * Build-time navigation enhancement: avoids maintaining 14 near-identical
- * headers. Every static HTML page receives links to all calculators and weapon references.
- * The public/ source files remain simple and the output is crawlable HTML.
+ * Build-time Google-facing navigation. Put reviewed, fully usable tools first.
+ * Research/limited-data tools remain discoverable in the clearly labeled
+ * homepage section and their relevant contextual links, not on every page's
+ * main mobile/desktop navigation. This is NOT a change in noindex policy.
  */
-const additional=[
+export const REVIEWED_MORE_NAV=Object.freeze([
  ['respec-planner/','Respec Planner'],
  ['soft-caps/','Soft Caps Guide'],
- ['stat-calculator/','Stat Calculator (limited preview)'],
- ['weapon-requirements/','Weapon Requirements'],
- ['armor-optimizer/','Armor Optimizer'],
- ['weapon-upgrade-calculator/','Smithing Stones'],
- ['weapon-database/','Weapon Database'],
- ['weapon-ar-calculator/','Weapon AR Calculator'],
- ['weapon-compare/','Weapon Compare (research)'],
- ['damage-calculator/','Damage Calculator'],
- ['updates/','Recent Updates']
-];
+ ['weapon-upgrade-calculator/','Smithing Stones']
+]);
+// Keep a single accessible route to the homepage's distinct research section.
+const additional=[...REVIEWED_MORE_NAV,['#research-title','All research tools']];
+
 export function injectToolNavigation(html,uri=''){
  if(typeof html!=='string')throw new TypeError('Expected HTML string.');
  if(html.includes('class="header-more"'))return html;
@@ -23,7 +19,9 @@ export function injectToolNavigation(html,uri=''){
  if(start<0||end<0)return html;
  let header=html.slice(start,end+9);
  const prefix=uri?'../':'';
- const links=additional.map(([href,label])=>'<a href="'+prefix+href+'">'+label+'</a>').join('');
+ const links=additional.map(([href,label])=>{
+  return '<a href="'+prefix+href+'">'+label+'</a>';
+ }).join('');
  const marker='</nav><details class="mobile-menu">';
  if(!header.includes(marker))return html;
  header=header.replace(marker,
