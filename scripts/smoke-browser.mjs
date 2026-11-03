@@ -490,6 +490,35 @@ try{
  // Visit without handoff: saved data must never silently load into live rows.
  await navigate('/weapon-upgrade-calculator/');
  await waitFor('document.querySelector("#multi-save-local")!==null','Smithing reload');
+ // A mobile-ready, missing-only list must reflect the actual single weapon
+ // and owned stones; no hidden state or fabricated supplier/rune estimates.
+ await evaluate(`(()=>{
+  const to=document.querySelector('#upgrade-to');to.value='6';
+  to.dispatchEvent(new Event('input',{bubbles:true}));
+  const one=document.querySelector('[data-key="regular-1"]');
+  const two=document.querySelector('[data-key="regular-2"]');
+  one.value='5';one.dispatchEvent(new Event('input',{bubbles:true}));
+  two.value='12';two.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ assert.equal(await evaluate("document.querySelector('#upgrade-missing').textContent"),'7');
+ assert.equal(await evaluate("document.querySelector('#upgrade-copy-missing').disabled"),false);
+ await evaluate("document.querySelector('#upgrade-copy-missing').click()");
+ const singleNeeded=await evaluate("document.querySelector('#upgrade-missing-preview').value");
+ assert.match(singleNeeded,/Smithing Stone \[1\]: 7 missing \(12 required/);
+ assert.equal(singleNeeded.includes('Smithing Stone [2]:'),false,
+  'Materials already in inventory must not appear in missing-only list');
+ assert.match(singleNeeded,/Total missing: 7 stone/);
+ await evaluate(`(()=>{
+  const to=document.querySelector('#upgrade-to');to.value='-1';
+  to.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ assert.equal(await evaluate("document.querySelector('#upgrade-copy-missing').disabled"),true,
+  'Invalid plan cannot copy a stale shopping list');
+ assert.equal(await evaluate("document.querySelector('#upgrade-missing-preview').value"),'');
+ await evaluate(`(()=>{
+  const to=document.querySelector('#upgrade-to');to.value='6';
+  to.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
 
   // No-JS, source-grounded Smithing examples must remain in the built HTML.
   const seoSmithing=await evaluate("({heading:document.querySelector('#smithing-worked-examples h2')?.textContent,examples:document.querySelectorAll('#smithing-worked-examples .smithing-example-table').length,faq:document.querySelector('#smithing-stone-questions')?.textContent,allText:document.querySelector('#smithing-worked-examples')?.textContent})");
@@ -505,6 +534,15 @@ try{
   'Explicit local restore');
  assert.equal(await evaluate('document.querySelector("#multi-total").textContent'),'36');
  assert.equal(await evaluate('document.querySelector("#multi-missing").textContent'),'31');
+ assert.equal(await evaluate("document.querySelector('#multi-copy-missing').disabled"),false);
+ await evaluate("document.querySelector('#multi-copy-missing').click()");
+ const combinedNeeded=await evaluate("document.querySelector('#multi-missing-preview').value");
+ assert.match(combinedNeeded,/Planned weapons: 2/);
+ assert.match(combinedNeeded,/Uchigatana/);
+ assert.match(combinedNeeded,/Greatsword/);
+ assert.match(combinedNeeded,/Smithing Stone \[1\]: 19 missing \(24 required − 5 owned\)/);
+ assert.match(combinedNeeded,/Smithing Stone \[2\]: 12 missing/);
+ assert.match(combinedNeeded,/Total missing: 31 stone/);
  await send('Emulation.setDeviceMetricsOverride',{
   width:375,height:812,deviceScaleFactor:1,mobile:true
  });
@@ -517,6 +555,12 @@ try{
  assert.ok(mobile.documentWidth<=mobile.viewport+5,
   'Mobile page overflows viewport: '+JSON.stringify(mobile));
  assert.equal(mobile.scrollableTables,true,'Mobile table scroll container missing');
+ const missingMobile=await evaluate(`({
+  copyWidth:document.querySelector('#upgrade-missing-preview').getBoundingClientRect().width,
+  availableWidth:document.querySelector('#upgrade-missing-preview').parentElement.getBoundingClientRect().width
+ })`);
+ assert.ok(missingMobile.copyWidth<=missingMobile.availableWidth+1,
+  'Missing-only text field must not overflow its 375px container');
  assert.equal(await evaluate("document.querySelectorAll('#smithing-worked-examples .smithing-example-table').length"),4,'Smithing static examples must render at 375px');
  await evaluate('document.querySelector("#multi-delete-local").click()');
  assert.equal(await evaluate(`localStorage.getItem('buildlab:smithing-basket:v1')`),null);
