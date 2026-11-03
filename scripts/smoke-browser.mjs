@@ -287,12 +287,11 @@ try{
  assert.ok(guideMobile.scroll<=guideMobile.width+5,'SEO answer guide mobile horizontal overflow '+JSON.stringify(guideMobile));
  assert.equal(guideMobile.gridColumns,1,'Mobile SEO guide must be one readable column');
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
+ console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, eight reviewed tool links, mobile 375px PASS.');
  // Research-only layout CSS is no longer downloaded by indexed pages.
  // Render it in actual Chromium to detect missing CSS or cascade regression.
  assert.equal(await evaluate(`document.querySelectorAll('link[href*="research-tools.css"]').length`),0);
  for(const [route,selector] of [
-  ['/weapon-requirements/','.requirements-layout'],
   ['/armor-optimizer/','.armor-layout'],
   ['/weapon-ar-validation/','.verification-layout']
  ]){
@@ -312,14 +311,26 @@ try{
   assert.equal(researchCss.display,'grid','Research grid styles survived split '+route);
   assert.match(researchCss.robots,/^noindex/,'Research page remains noindex '+route);
  }
+ await navigate('/weapon-requirements/');
+ const requirementsCss=await evaluate(`({
+  dedicated:document.querySelectorAll('link[href="../assets/weapon-requirements.css"]').length,
+  research:document.querySelectorAll('link[href="../assets/research-tools.css"]').length,
+  grid:getComputedStyle(document.querySelector('.requirements-layout')).display,
+  title:document.querySelector('h1')?.textContent
+ })`);
+ assert.equal(requirementsCss.dedicated,1,'Manual Weapon Requirements loads one route-specific CSS file');
+ assert.equal(requirementsCss.research,0,'Reviewed Weapon Requirements must not load research CSS');
+ assert.equal(requirementsCss.grid,'grid','Weapon Requirements grid layout remains visible');
+ assert.match(requirementsCss.title,/Elden Ring Weapon Requirements Calculator/);
  await navigate('/');
- console.log('[RESEARCH CSS BROWSER] Three research layouts render with their dedicated stylesheet; indexed homepage does not load it.');
+ console.log('[RESEARCH CSS BROWSER] Research routes and independently published requirements keep the correct styles.');
+ Three research layouts render with their dedicated stylesheet; indexed homepage does not load it.');
  // Google-facing navigation favors indexed calculators; research remains
  // one deliberate click from the homepage rather than sitewide tool menus.
  const navUrls=await evaluate(`[...document.querySelectorAll('.header-more-list a')]
   .map(a=>a.getAttribute('href'))`);
  assert.deepEqual(navUrls,[
-  'respec-planner/','soft-caps/','weapon-upgrade-calculator/','#research-title'
+  'respec-planner/','soft-caps/','weapon-upgrade-calculator/','weapon-requirements/','#research-title'
  ]);
  assert.equal(await evaluate("document.querySelectorAll('.mobile-menu a[href=\"#research-title\"]').length"),1);
  await navigate('/build-planner/');
