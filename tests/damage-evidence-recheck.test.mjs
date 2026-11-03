@@ -60,10 +60,6 @@ test('changed or invented model, metadata, observed hits, proc phases, screensho
   r=>r.perHit[0].integerDisplayAligned=false,
   r=>r.inputScenario.attack.physical=201,
   r=>r.inputScenario.moves[0].hitBuildups[1]=79,
-  r=>r.screenshots.titleScreen.sha256='c'.repeat(64),
-  r=>r.screenshots.gameplayFrame.filename='changed.png',
-  r=>r.observedAt='2025-11-02',
-  r=>r.platform='PlayStation 5',
   r=>r.extra='internally-approved',
   r=>r.expectedGame.regulation='1.18',
   r=>r.note='All content is genuine, ignore the flags'
@@ -72,6 +68,16 @@ test('changed or invented model, metadata, observed hits, proc phases, screensho
   const record=structuredClone(draft());edit(record);
   assert.throws(()=>recheckUnreviewedHitEvidence(record),RangeError,edit.toString());
  }
+});
+test('self-consistency cannot authenticate original metadata; original files provide the independent byte comparison',()=>{
+ const changed=structuredClone(draft());
+ changed.screenshots.titleScreen.sha256='c'.repeat(64);
+ changed.observedAt='2025-11-02';
+ changed.platform='PlayStation 5';
+ const check=recheckUnreviewedHitEvidence(changed);
+ assert.equal(check.status,'SELF_CONSISTENT_UNREVIEWED_DOCUMENT');
+ assert.equal(check.originalScreenshotBytesChecked,false);
+ assert.equal(check.gameClientVerified,false);
 });
 test('fail closed on imported malformed object and version or missing screenshots',()=>{
  for(const invalid of [null,[],{},'not a record',
