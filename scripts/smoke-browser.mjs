@@ -2468,6 +2468,61 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[SEO SOFT CAPS BROWSER SMOKE] PASS: twelve distinct publisher-attributed effects, conditional breakpoint math, fail-closed invalid input and 375px table containment.');
 
+
+ // Existing equipped Build slots, not shortlist guesses, provide the draft.
+ await navigate('/build-planner/');
+ await evaluate("document.getElementById('build-loadout-start').click()");
+ await waitFor("document.getElementById('build-loadout-container').hidden===false && document.querySelectorAll('#build-loadout-weapons select').length===6",
+  'Existing real six-slot equipment planner started');
+ assert.equal(await evaluate("document.querySelector('#build-equip-load-draft-handoff a')"),null,
+  'Empty slots cannot produce a complete equipped-weight handoff');
+ const checkedGear=await evaluate("(()=>{\n const s=document.querySelector('#build-loadout-weapons select');\n const u=[...s.options].find(o=>o.textContent.startsWith('Uchigatana'));\n if(!u)throw Error('Expected existing Uchigatana');\n s.value=u.value;s.dispatchEvent(new Event('change',{bubbles:true}));\n const w=document.querySelector('#build-loadout-weapons input[type=number]');\n w.value='5.555';w.dispatchEvent(new Event('input',{bubbles:true}));\n const m=document.getElementById('build-loadout-maximum');\n m.value='70';m.dispatchEvent(new Event('input',{bubbles:true}));\n return{weapon:s.value,weight:w.value,max:m.value};\n})()");
+ assert.ok(checkedGear.weapon);
+ await waitFor("document.querySelector('#build-equip-load-draft-handoff a')!==null",
+  'Source-backed populated equipped draft can continue to Equip Load');
+ const outgoing=new URL(await evaluate("document.querySelector('#build-equip-load-draft-handoff a').href"));
+ assert.equal(outgoing.pathname,'/equip-load-calculator/');
+ assert.equal(outgoing.searchParams.get('source'),'build-equipment-draft');
+ assert.equal(outgoing.searchParams.get('draftWeight'),'5.555');
+ assert.equal(outgoing.searchParams.get('draftMax'),'70.000');
+ await navigate(outgoing.pathname+outgoing.search);
+ assert.equal(await evaluate("document.getElementById('draft-build-equipment').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'',
+  'Draft MUST NOT fill actual game-weight checker on page arrival');
+ assert.equal(await evaluate("document.getElementById('max-load').value"),'');
+ assert.equal(await evaluate("document.getElementById('equip-draft-weight').textContent"),'5.555');
+ await evaluate("document.getElementById('equip-draft-use-roll').click()");
+ await waitFor("document.getElementById('load-tier').textContent==='Light'",
+  'User explicitly selects a hypothetical draft roll calculation');
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'5.555');
+ assert.equal(await evaluate("document.getElementById('max-load').value"),'70.000');
+ assert.match(await evaluate("document.getElementById('feedback').textContent"),/DRAFT FROM BUILD/);
+ await navigate(outgoing.pathname+outgoing.search);
+ await evaluate("document.getElementById('equip-draft-use-endurance').click()");
+ assert.equal(await evaluate("document.getElementById('endurance-target-weight').value"),'5.56',
+  'Conservatively round a 0.001 equipped-weight input UP to the 0.01 Endurance step');
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'',
+  'Reference-only Endurance planning does not change game checker');
+ assert.match(await evaluate("document.getElementById('endurance-target-feedback').textContent"),/rounded UP/);
+ await navigate('/equip-load-calculator/?source=build-equipment-draft&draftWeight=5.555');
+ assert.equal(await evaluate("document.getElementById('equip-draft-use-roll').disabled"),true,
+  'Missing actual max withholds the roll checker but not Endurance planning');
+ assert.equal(await evaluate("document.getElementById('equip-draft-use-endurance').disabled"),false);
+ await navigate('/equip-load-calculator/?source=build-equipment-draft&draftWeight=not-a-number');
+ assert.equal(await evaluate("document.getElementById('equip-draft-use-roll').disabled"),true);
+ assert.equal(await evaluate("document.getElementById('equip-draft-use-endurance').disabled"),true);
+ assert.match(await evaluate("document.getElementById('equip-draft-feedback').textContent"),/link rejected/);
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'');
+ await navigate('/equip-load-calculator/');
+ assert.equal(await evaluate("document.getElementById('draft-build-equipment').hidden"),true);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ await navigate(outgoing.pathname+outgoing.search);
+ const draftSize=await evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth,buttons:getComputedStyle(document.querySelector('#draft-build-equipment .workbench-actions')).display})");
+ assert.ok(draftSize.scroll<=draftSize.width+5,'375px Equip draft overflow: '+JSON.stringify(draftSize));
+ assert.equal(draftSize.buttons,'grid');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[BUILD → EQUIP DRAFT HANDOFF BROWSER] one source-scoped weight URL, user click only, reference Endurance rounds up, missing maximum & invalid links gated, mobile 375px PASS.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
