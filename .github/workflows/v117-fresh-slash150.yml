@@ -1,0 +1,60 @@
+name: Real v1.17 fresh Slash150 first-table hits (2 Chrome sessions)
+on:
+  pull_request:
+    paths:
+      - 'scripts/probe-v117-slash150-first-table.mjs'
+      - 'scripts/check-v117-fresh-slash150.mjs'
+      - '.github/workflows/v117-fresh-slash150.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  first-table:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set actual Enemy Def/Neg VS Slash150 before first Show Table in fresh browser
+        env:
+          V117_SLASH_FRESH_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-slash150-first-table.mjs
+      - name: Retain actual pre-click field snapshots and first-rendered source hit rows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-fresh-slash150-${{ matrix.pass }}
+          path: .audit/v117-fresh-slash150-damage-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
+  consensus:
+    runs-on: ubuntu-latest
+    needs: first-table
+    if: always()
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: source-fresh-slash150-*
+          path: .audit
+          merge-multiple: true
+      - name: Fail closed unless two first-render Slash150 UI results agree exactly
+        run: node scripts/check-v117-fresh-slash150.mjs
+      - name: Retain source-only comparison artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v117-source-fresh-slash150-consensus
+          path: .audit/v117-fresh-slash150-consensus.json
+          if-no-files-found: warn
+          retention-days: 30
