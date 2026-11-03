@@ -922,3 +922,20 @@ body[data-page="build"] .build-result-nav a:hover{background:#344139;color:#fff0
  .seo-breadcrumb li{font-size:11px}
  .seo-breadcrumb+.hero{padding-top:20px}
 }
+
+
+/* Answer-first homepage tool selection: real use cases, no extra routes or scripts. */
+body[data-page="home"] .home-intent-guide{margin:0 0 68px;padding:27px 29px}
+body[data-page="home"] .home-intent-guide>h2{font:500 clamp(24px,2.9vw,35px)/1.19 Georgia,serif;letter-spacing:-.025em;margin:11px 0 12px}
+body[data-page="home"] .home-intent-guide>p{max-width:870px;line-height:1.65}
+body[data-page="home"] .home-intent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+body[data-page="home"] .home-intent-grid>div{border:1px solid #45554d;background:#142125;border-radius:12px;padding:18px 17px;min-width:0}
+body[data-page="home"] .home-intent-grid h3{font-size:17px;line-height:1.3;margin:0 0 9px;color:#f3dbb1}
+body[data-page="home"] .home-intent-grid p{line-height:1.7;font-size:13px;margin:0}
+body[data-page="home"] .home-intent-grid a{color:#efd09b;text-decoration:underline;text-decoration-color:#aa956e;text-underline-offset:3px}
+body[data-page="home"] .home-intent-grid a:hover{color:#fff1c9}
+@media(max-width:900px){body[data-page="home"] .home-intent-grid{grid-template-columns:1fr}}
+@media(max-width:570px){
+ body[data-page="home"] .home-intent-guide{padding:20px 18px;margin-bottom:45px}
+ body[data-page="home"] .home-intent-grid>div{padding:15px}
+}
