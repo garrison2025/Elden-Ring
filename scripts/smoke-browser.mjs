@@ -386,6 +386,17 @@ try{
  assert.match(await evaluate("document.getElementById('stat-feedback').textContent"),/10–99/,
   'Refuse unsupported below-10 source range without guessing');
  assert.equal(await evaluate("document.getElementById('after-hp').textContent"),'—');
+ // Concrete interactive P1 source-data acceptance: 40->60 preset uses the
+ // SAME pinned observed Wretch curves as the static SEO table.
+ assert.equal(await evaluate("document.querySelectorAll('#stat-milestones [data-observed-stat]').length"),8,
+  'Stat static table must publish eight directly observed attribute milestones');
+ await evaluate("document.getElementById('stat-vigor60').click()");
+ await waitFor("document.getElementById('change-hp')?.textContent==='+450'",
+  'VIG 40->60 preset must show exactly +450 observed base HP');
+ assert.equal(await evaluate("document.getElementById('before-hp').textContent"),'1450');
+ assert.equal(await evaluate("document.getElementById('after-hp').textContent"),'1900');
+ assert.equal(await evaluate("document.getElementById('stat-level-change').textContent"),'+20',
+  '20 VIG points consume exactly 20 Wretch levels');
  assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow',
   'Preview stat page cannot silently index before source and legal review');
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});

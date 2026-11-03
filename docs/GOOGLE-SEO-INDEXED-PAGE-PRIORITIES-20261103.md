@@ -1,5 +1,7 @@
 # Google SEO — indexed-page priorities and pre-GSC checklist
 
+> **2026-11-03 revision:** The earlier 11-route allowlist and noindex conclusions recorded below are historical. Production now permits all **25** existing HTML routes via [PR #250](https://github.com/garrison2025/Elden-Ring/pull/250). Follow-up code and source auditing: [SEO P1/P2 remediation](SEO-P1-P2-REMEDIATION_20261103.md). This update does not add real GSC or rank evidence.
+
 2026-11-03 · Production site: https://eldenringcalculator.com/ · Scope: Google Search organic results.
 
 This is an engineering audit and keyword-to-page mapping. It is **not** a Google Search Console report, a new Semrush crawl, evidence of Google indexing, confirmed rankings, or evidence that a redirect rule is active.
