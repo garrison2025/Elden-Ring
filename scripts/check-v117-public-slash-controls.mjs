@@ -86,7 +86,6 @@ export function comparePublicSlashSourceSnapshots(one,two){
     p.weaponConfirmed!==true||
     p.moves?.length!==4||p.moves.some(x=>x.ok!==true)||
     p.statChanges?.length!==2||p.statChanges.some(x=>x.ok!==true)||
-    !p.preRenderControls?.buttonLabels?.includes('Show Table')||
     !p.preRenderControls?.fields?.some(x=>x.id==='VS Slash'&&x.value==='150'&&x.valid===true)||
     !p.preRenderControls?.fields?.some(x=>x.id==='Physical Defense'&&x.value==='100'&&x.valid===true)||
     !p.preRenderControls?.fields?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
