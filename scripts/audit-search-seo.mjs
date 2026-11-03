@@ -58,8 +58,17 @@ export async function auditSearchBuild(directory='dist'){
      og.length!==1||og[0][1]!==origin+key||schemas.length!==1)
     throw Error('[SEO AUDIT] Canonical/robots/social/schema discrepancy '+key);
    const graph=JSON.parse(schemas[0][1])['@graph'];
-   if(graph?.find(x=>x['@type']==='WebPage')?.url!==origin+key)
+   const webPage=graph?.find(x=>x['@type']==='WebPage');
+   if(webPage?.url!==origin+key)
     throw Error('[SEO AUDIT] WebPage schema canonical mismatch '+key);
+   // Google's title links can draw from the HTML title, Open Graph, and
+   // visible content. Reject divergent metadata names at release time.
+   const ogTitle=exact(html,/<meta\s+property="og:title"\s+content="([^"]+)"/gi,'og:title '+key);
+   const ogSiteName=exact(html,/<meta\s+property="og:site_name"\s+content="([^"]+)"/gi,'og:site_name '+key);
+   if(ogTitle!==title||webPage.name!==title||
+      ogSiteName!=='Elden Ring Calculator'||
+      graph.find(x=>x['@type']==='WebSite')?.name!==ogSiteName)
+    throw Error('[SEO AUDIT] HTML title, Open Graph and WebPage/WebSite names differ '+key);
    // BreadcrumbList is permitted only when a corresponding visible,
    // crawlable and keyboard-accessible breadcrumb is in main content.
    const visible=[...html.matchAll(/<nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="\.\.\/">([^<]+)<\/a><\/li><li aria-current="page">([^<]+)<\/li><\/ol><\/nav>/g)];

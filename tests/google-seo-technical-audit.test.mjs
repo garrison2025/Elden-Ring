@@ -59,3 +59,16 @@ test('research and Cloudflare preview builds have no leaked public canonical or 
   assert.deepEqual(r.sections,{reviewedCards:7,researchCards:5});
  }finally{await rm(root,{force:true,recursive:true})}
 });
+
+test('audit rejects HTML title drift from OG and schema on an otherwise valid indexed page',async()=>{
+ const root=await fixture(true);
+ const page=join(root,'dist','about','index.html');
+ try{
+  const original=await readFile(page,'utf8');
+  const old='<title>About Elden Ring Calculator</title>';
+  assert.ok(original.includes(old),'Canonical title is generated as expected');
+  await writeFile(page,original.replace(old,'<title>About Elden Ring Calculator - Test Drift</title>'));
+  await assert.rejects(()=>auditSearchBuild(join(root,'dist')),
+   /HTML title, Open Graph and WebPage\/WebSite names differ/);
+ }finally{await rm(root,{force:true,recursive:true})}
+});

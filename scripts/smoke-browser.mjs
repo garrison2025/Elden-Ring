@@ -2697,9 +2697,9 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  await navigate('/privacy/');
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Privacy & Browser Data');
- assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
+ assert.equal(await evaluate("document.title"),'Privacy Policy | Elden Ring Calculator');
  await navigate('/class-optimizer/');
- assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Elden Ring Calculator');
+ assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer');
  console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: seven reviewed cards including independent Smithing and publisher-sourced soft caps, five separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 

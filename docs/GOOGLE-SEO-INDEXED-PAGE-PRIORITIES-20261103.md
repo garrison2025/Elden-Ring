@@ -31,6 +31,32 @@ The V2 historical auxiliary set lists `elden ring soft caps` as **3,600**, KD **
 3. Build audit now guards both navigation lists against promoted unreviewed paths and requires a real root `404.html`. Cloudflare Pages otherwise treats missing routes as SPA paths; Google recommends serving meaningful HTTP status codes for missing pages. Live custom-domain HTTP 404 status still needs a direct check.
 4. No new keyword routes, altered game formulas, newly published research model, or changed ten-route sitemap index permissions.
 
+## 2026-11-03: Google title-link and schema consistency release
+
+The full-domain site identity is **Elden Ring Calculator**. Search snippets on individual tool pages should instead describe the **distinct task**, avoiding boilerplate `| Elden Ring Calculator` suffixes that duplicate the already-visible game and calculator words. Google can derive title links from HTML title, H1, Open Graph title and other on-page text; this release makes HTML title, `og:title`, `WebPage.name` and visible breadcrumb label agree on the same descriptive page title.
+
+| Reviewed destination | Approved search title |
+| --- | --- |
+| `/` | Elden Ring Calculators – Build, Rune & Equip Load Tools |
+| `/build-planner/` | Elden Ring Build Calculator & Character Planner |
+| `/class-optimizer/` | Elden Ring Starting Class Calculator & Optimizer |
+| `/level-rune-calculator/` | Elden Ring Level & Rune Calculator – Costs by Level |
+| `/equip-load-calculator/` | Elden Ring Equip Load Calculator – Roll Thresholds |
+| `/respec-planner/` | Elden Ring Respec Calculator – Reallocate Stats |
+| `/soft-caps/` | Elden Ring Soft Caps – All Stat Breakpoints |
+| `/weapon-upgrade-calculator/` | Elden Ring Smithing Stone Calculator – Regular & Somber |
+| `/about/` | About Elden Ring Calculator |
+| `/privacy/` | Privacy Policy \| Elden Ring Calculator |
+
+The homepage brand, `WebSite.name`, `og:site_name`, canonical origin, and other user-facing logo text **remain** Elden Ring Calculator. This is a one-to-one change to **existing** 10-route metadata, not new pages. Page source HTML and build-generated social/schema data must not diverge; the production search audit now fails the release when they do.
+
+After Google re-crawls, compare GSC page/query impressions and CTR. A simpler title is **not** a guaranteed ranking, indexing or click improvement.
+
+Google references:
+- https://developers.google.com/search/docs/appearance/title-link
+- https://developers.google.com/search/docs/appearance/site-names
+- https://developers.google.com/search/docs/appearance/snippet
+
 ## GSC and publishing follow-up (must be verified, not guessed)
 
 - Inspect `https://eldenringcalculator.com/`, `/build-planner/`, `/level-rune-calculator/`, `/equip-load-calculator/`, `/soft-caps/` in Search Console's **URL Inspection**. Record *User-declared canonical* and *Google-selected canonical* separately.

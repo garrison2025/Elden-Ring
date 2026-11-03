@@ -67,7 +67,7 @@ test('quick sample actions are explicit, not a stored or assumed weapon/combat r
  assert.ok(!renderBuildSeoExamples().includes('aggregateRating'));
 });
 test('21 user-source Build Planner keywords remain mapped to one existing URL and metadata matches',()=>{
- assert.match(source,/<title>Elden Ring Build Calculator &amp; Planner \| Elden Ring Calculator<\/title>/);
+ assert.match(source,/<title>Elden Ring Build Calculator &amp; Character Planner<\/title>/);
  assert.match(source,/<h1>Elden Ring Build Calculator &amp; Character Planner<\/h1>/);
  assert.match(SEO_PAGE_INTENT['build-planner'].name,/Elden Ring Build Calculator/);
  assert.equal(Object.keys(SEO_PAGE_INTENT).length,10,'Individually reviewed Respec and Soft Caps routes added');

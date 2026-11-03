@@ -67,8 +67,8 @@ test('static HTML is available before client JavaScript, no new keyword doorway 
  assert.ok(cls.includes('<input type="checkbox" id="include-dlc" style='),
    'Optional extra class access must NOT be on by default');
  assert.ok(!cls.includes('id="include-dlc" checked'));
- assert.match(cls,/<title>Elden Ring Starting Class Calculator &amp; Optimizer \| Elden Ring Calculator<\/title>/);
- assert.match(equip,/<title>Elden Ring Equip Load Calculator – Light &amp; Medium Roll<\/title>/);
+ assert.match(cls,/<title>Elden Ring Starting Class Calculator &amp; Optimizer<\/title>/);
+ assert.match(equip,/<title>Elden Ring Equip Load Calculator – Roll Thresholds<\/title>/);
  assert.equal(Object.keys(SEO_PAGE_INTENT).length,10);
  assert.match(build,/injectClassEquipTables\(await readFile\(file,'utf8'\),slug\)/);
  for(const invalid of ['weapon-ar-calculator','damage-calculator','not-existing'])
