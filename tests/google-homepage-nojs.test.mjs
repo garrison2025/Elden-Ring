@@ -25,20 +25,21 @@ test('Google-facing homepage content and seven core tool links work without Java
  assert.equal((reviewed.match(/class="panel tool-card"/g)||[]).length,7);
 });
 
-test('three complex calculators retain shared entrypoint; Rune uses a smaller dedicated module',()=>{
- for(const slug of ['build-planner','class-optimizer','equip-load-calculator']){
+test('Build, Class, Equip and Rune each use the matching route-specific module entrypoint',()=>{
+ for(const [slug,entry] of [
+  ['build-planner','app'],['class-optimizer','class-app'],
+  ['equip-load-calculator','equip-app'],['level-rune-calculator','rune-app']
+ ]){
   const html=source('public/'+slug+'/index.html');
-  assert.match(html,/<script type="module" src="\.\.\/src\/app\.mjs"><\/script>/,
-   'Interactive calculator must still initialize '+slug);
+  assert.ok(html.includes('src="../src/'+entry+'.mjs"'),
+   'Interactive calculator must initialize '+slug);
  }
- const runePage=source('public/level-rune-calculator/index.html');
- assert.match(runePage,/<script type="module" src="\.\.\/src\/rune-app\.mjs"><\/script>/);
  const runeEntry=source('public/src/rune-app.mjs');
  assert.match(runeEntry,/if\(document\.body\.dataset\.page==='rune'\)/);
  const app=source('public/src/app.mjs');
  assert.match(app,/if\(page==='build'\)initBuild\(\)/);
- assert.match(app,/else if\(page==='class'\)initClass\(\)/);
- assert.match(app,/else if\(page==='equip'\)initEquip\(\)/);
+ assert.match(source('public/src/class-app.mjs'),/initClass\(\)/);
+ assert.match(source('public/src/equip-app.mjs'),/initEquip\(\)/);
  const motion=source('public/src/ui-motion.mjs');
  assert.match(motion,/const outputIds=OUTPUTS\[document\.body\?\.dataset\?\.page\]\?\?\[\]/,
   'Home has no result animation target to lose');
