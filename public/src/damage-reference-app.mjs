@@ -252,6 +252,7 @@ function renderSpecial(base){
  }
 }
 function render(){
+ invalidateTargetComparison();
  const type=$('damage-physical-type').value;
  const selected=type==='physical'?'generic Physical':labels[type];
  $('damage-physical-defense-routing').textContent='Physical AR uses the '+selected+
@@ -260,7 +261,6 @@ function render(){
   (type==='physical'?'':'Changing generic Physical defense does NOT change this '+labels[type]+' attack while its own defense stays fixed. ')+
   'Magic, Fire, Lightning and Holy AR use their own independent channels. '+
   'The attack type is NOT inferred from a weapon name or AR handoff.';
- invalidateTargetComparison();
  $('damage-results').replaceChildren();
  try{
   const r=calculateManualDamage(config());
