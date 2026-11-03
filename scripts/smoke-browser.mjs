@@ -2194,11 +2194,57 @@ try{
  await evaluate("document.getElementById('build-target-150').click()");
  assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'Exactly at target');
 
+
+ // Portable character file workflow: actual local downloadable Blob, user
+ // selected JSON, fail-closed imported stats/catalog. Synthetic QA only.
+ const beforePortableSave=await evaluate("localStorage.getItem('buildlab:local-build:v1')");
+ const exported=await evaluate("(async()=>{\n let blob=null;\n const original=URL.createObjectURL;\n URL.createObjectURL=function(file){blob=file;return original.call(URL,file)};\n try{\n  document.getElementById('build-export-json').click();\n  if(!blob)return {error:'no downloadable Blob created'};\n  return {size:blob.size,type:blob.type,record:JSON.parse(await blob.text()),\n   status:document.getElementById('build-portable-feedback').textContent};\n }finally{URL.createObjectURL=original}\n})()");
+ assert.equal(exported.record.kind,'BUILD_LAB_CHARACTER_DRAFT');
+ assert.equal(exported.record.scope,'CLASS_STATS_OPTIONAL_WEAPON_TARGET_ONLY');
+ assert.equal(exported.record.origin,'Vagabond');
+ assert.equal(exported.record.stats[0],60);
+ assert.equal(exported.record.targetLevel,150);
+ assert.equal(exported.record.weaponId,null);
+ assert.ok(exported.size<8192);
+ assert.match(exported.status,/download requested/);
+ const chosen=await evaluate("(async()=>{\n const mod=await import('/src/build-portable-json.mjs');\n const record={schemaVersion:1,kind:mod.BUILD_PORTABLE_KIND,\n  scope:mod.BUILD_PORTABLE_SCOPE,origin:'Wretch',\n  stats:[12,10,10,10,10,10,10,10],weaponId:null,\n  ownsTarnishedPack:false,ownsSote:false,targetLevel:125};\n window.__portableQARecord=record;\n const json=mod.makePortableBuildJson(record);\n const file=new File([json],'portable-build.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(file);\n const input=document.getElementById('build-import-json');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n return {fileSize:file.size,status:document.getElementById('build-portable-feedback').textContent}\n})()");
+ assert.match(chosen.status,/No character fields have changed yet/);
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Vagabond',
+  'Choosing a JSON must not apply it without explicit click');
+ await evaluate("document.getElementById('build-import-apply').click()");
+ await waitFor("document.getElementById('build-portable-feedback').textContent.includes('Loaded Wretch')",
+  'Validated portable character imported locally');
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ assert.equal(await evaluate("document.getElementById('build-target-level').value"),'125');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>Number(x.value))"),
+  [12,10,10,10,10,10,10,10]);
+ assert.equal(await evaluate("document.getElementById('build-target-difference').textContent"),'+122 remaining');
+ assert.equal(await evaluate("localStorage.getItem('buildlab:local-build:v1')"),beforePortableSave,
+  'Portability import must never overwrite local saved character');
+ await evaluate("(()=>{\n const record=structuredClone(window.__portableQARecord);\n record.stats[0]=0;\n const file=new File([JSON.stringify(record)],'bad-build.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(file);\n const input=document.getElementById('build-import-json');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n})()");
+ await evaluate("document.getElementById('build-import-apply').click()");
+ await waitFor("document.getElementById('build-portable-feedback').textContent.includes('Import rejected')",
+  'Malformed origin stats must fail before editing active Build');
+ assert.equal(await evaluate("document.getElementById('origin').value"),'Wretch');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ assert.equal(await evaluate("document.getElementById('build-target-level').value"),'125');
+ await evaluate("(()=>{\n const record=structuredClone(window.__portableQARecord);\n record.weaponId='missing-weapon-no-data';\n const file=new File([JSON.stringify(record)],'unknown-weapon.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(file);\n const input=document.getElementById('build-import-json');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n})()");
+ await evaluate("document.getElementById('build-import-apply').click()");
+ await waitFor("document.getElementById('build-portable-feedback').textContent.includes('Import rejected')",
+  'Unknown local weapon ID is not silently dropped or accepted');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ await evaluate("document.getElementById('build-import-clear').click()");
+ assert.equal(await evaluate("document.getElementById('build-import-json').files.length"),0);
+ assert.equal(await evaluate("localStorage.getItem('buildlab:local-build:v1')"),beforePortableSave);
+ console.log('[BUILD PORTABLE JSON BROWSER] actual Blob download, explicit local import, RL125 target restoration, invalid stats and missing source weapon rejected, saved local Build untouched PASS.');
+
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const sampleMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,cards:document.querySelectorAll('.build-seo-sample').length,gridColumns:getComputedStyle(document.querySelector('.build-seo-examples-grid')).gridTemplateColumns})");
  assert.ok(sampleMobile.documentWidth<=sampleMobile.viewport+5,
   'Build sample cards overflow mobile page: '+JSON.stringify(sampleMobile));
  assert.equal(sampleMobile.cards,3);
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.build-portable-json .workbench-actions')).gridTemplateColumns.split(' ').length>=1"),true,'Portable JSON buttons remain visible at 375px');
  assert.equal(await evaluate("document.querySelector('.build-target-budget-scroll').scrollWidth>document.querySelector('.build-target-budget-scroll').clientWidth"),true,'Original ten-class RL table must horizontally scroll inside 375px layout');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[BUILD SEO EXAMPLES BROWSER SMOKE] PASS: 3 crawlable class/stat builds, exact levels, no invented weapon, no duplicate URLs, 375px mobile.');
