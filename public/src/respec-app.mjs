@@ -1,5 +1,6 @@
 import {STATS,CLASSES,validateStats,compareRespec,parseSharedStats} from './core.mjs';
 import {findRespecExample} from './respec-seo-examples.mjs';
+import {installResultMicrofeedback} from './ui-motion.mjs';
 import {balanceRespecDifference,moveRespecPoints} from './respec-allocations.mjs';
 const $=selector=>document.querySelector(selector);
 const origin=$('#origin'),before=$('#before-grid'),after=$('#after-grid'),extra=$('#respec-allow-extra');
@@ -126,3 +127,4 @@ if(sampleBox)sampleBox.addEventListener('click',event=>{
  $('#respec-result-title').scrollIntoView({behavior:'auto',block:'nearest'});
 });
 render();
+installResultMicrofeedback();

@@ -1,5 +1,6 @@
 import {STATS,CLASSES,classForName,validateStats,buildLevel,optimizeClasses,runeCostForLevel,runeRange,targetFromRunes,loadTier,commas,farmingRunsNeeded,parseSharedStats} from './core.mjs';
 import {compareClassRunePaths,CLASS_RUNE_PRESETS} from './class-rune-compare.mjs';
+import {installResultMicrofeedback} from './ui-motion.mjs';
 import {verifiedV117BaseVitals} from './v117-base-vitals-direct.mjs';
 import {observedV117WretchDefense} from './v117-wretch-derived-defense.mjs';
 import {validateCommunityCatalog} from './community-weapons.mjs';
@@ -957,3 +958,4 @@ function initEquip(){
 }
 
 if(page==='rune')initRune();else if(page==='build')initBuild();else if(page==='class')initClass();else if(page==='equip')initEquip();
+installResultMicrofeedback();

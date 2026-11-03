@@ -164,6 +164,40 @@ async function selectWeapon(name){
 try{
  await connect();
  await send('Page.enable');await send('Runtime.enable');
+ // CSS-led visual polish is separate from game calculations and must honor
+ // reduced-motion preference, while remaining responsive at 375px.
+ await send('Emulation.setEmulatedMedia',{media:'screen',
+  features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await navigate('/');
+ const uiHome=await evaluate(`({
+  orbit:getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName,
+  cardBorder:getComputedStyle(document.querySelector('.tool-card')).borderTopColor,
+  mainH1:document.querySelector('h1')?.textContent,
+  cards:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length
+ })`);
+ assert.equal(uiHome.orbit,'ui-orbit-outer');
+ assert.match(uiHome.mainH1,/Make every level count/);
+ assert.equal(uiHome.cards,7,'Seven reviewed tools still visible after visual-only changes');
+ await send('Emulation.setEmulatedMedia',{media:'screen',
+  features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName"),
+  'none','The hero orbit must stop immediately when reduced motion is enabled');
+ await send('Emulation.setEmulatedMedia',{media:'screen',
+  features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const uiHomeMobile=await evaluate(`({
+  viewport:innerWidth,scroll:document.documentElement.scrollWidth,
+  cta:getComputedStyle(document.querySelector('.hero-actions')).display,
+  orbit:getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName,
+  tools:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length
+ })`);
+ assert.ok(uiHomeMobile.scroll<=uiHomeMobile.viewport+5,
+  'Polished home must fit 375px without page-level horizontal overflow: '+JSON.stringify(uiHomeMobile));
+ assert.equal(uiHomeMobile.cta,'grid','Mobile CTAs must stack and remain easy to tap');
+ assert.equal(uiHomeMobile.orbit,'none','Continuous decorative orbit must stop on narrow phones');
+ assert.equal(uiHomeMobile.tools,7);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 7 reviewed cards and 375px CTA layout PASS.');
  // New scoped Stat Calculator is tested as an actual browser workflow:
  // cite the v1.17 Wretch site values, reject unsupported below-10 values.
  // Real opt-in source, separate 2-card Weapon Compare journey (not a fake
@@ -2164,6 +2198,37 @@ try{
   'Milestone selection must drive real calculator formula, not a copied static result');
  assert.match(await evaluate("document.getElementById('rune-formula').textContent"),/From Lv 1 to Lv 150/);
  assert.equal(await evaluate("location.search"),'','Selecting a chart milestone cannot generate duplicate crawlable parameter URLs');
+ // Confirm live result feedback is visual only. A spy records .animate calls;
+ // exact numbers still come from the original rune formula.
+ await evaluate(`(()=>{
+  window.__runeUiMotion=0;window.__runeUiDuration=null;
+  const result=document.getElementById('rune-total');
+  result.animate=(frames,opts)=>{
+   window.__runeUiMotion++;window.__runeUiDuration=opts.duration;return {};
+  };
+  const field=document.getElementById('to');
+  field.value='151';field.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ await waitFor("window.__runeUiMotion===1",'One short visual feedback for an actual rune result change');
+ assert.equal(await evaluate("window.__runeUiDuration"),210);
+ assert.match(await evaluate("document.getElementById('rune-formula').textContent"),/Lv 151/);
+ await send('Emulation.setEmulatedMedia',{media:'screen',
+  features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await evaluate(`(()=>{
+  const field=document.getElementById('to');
+  field.value='152';field.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ assert.match(await evaluate("document.getElementById('rune-formula').textContent"),/Lv 152/);
+ assert.equal(await evaluate("window.__runeUiMotion"),1,
+  'Reducing motion must stop result animation without stopping the calculation');
+ await send('Emulation.setEmulatedMedia',{media:'screen',
+  features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await evaluate(`(()=>{
+  const field=document.getElementById('to');
+  field.value='150';field.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ assert.equal(await evaluate("document.getElementById('rune-total').textContent"),'7,112,459',
+  'Visual-only changes cannot alter any verified rune cost');
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const runeMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,tableOverflow:document.querySelector('.rune-chart-scroller').scrollWidth>document.querySelector('.rune-chart-scroller').clientWidth,chartRows:document.querySelectorAll('.rune-chart-table tbody tr').length})");
  assert.ok(runeMobile.documentWidth<=runeMobile.viewport+5,

@@ -1,5 +1,6 @@
 import {materialCatalog,planUpgradeMaterials,materialsCsv} from './upgrade-materials.mjs';
 import {singleMissingStonesText,combinedMissingStonesText} from './smithing-missing-checklist.mjs';
+import {installResultMicrofeedback} from './ui-motion.mjs';
 import {parseCatalogSmithingHandoff} from './upgrade-catalog-handoff.mjs';
 import {planWeaponUpgradeBasket,weaponUpgradeBasketCsv} from './upgrade-multi-weapon.mjs';
 import {parseBuildSmithingIds,resolveBuildSmithingWeapons} from './build-smithing-handoff.mjs';
@@ -366,3 +367,4 @@ try{
 }catch(error){
  multiFeedback('Invalid Build Planner shortlist link: '+error.message,true);
 }
+installResultMicrofeedback();
