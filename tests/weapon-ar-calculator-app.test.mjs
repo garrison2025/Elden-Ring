@@ -61,7 +61,9 @@ test('homepage, catalog and source navigation expose the simple AR mode without 
  assert.match(home,/href="weapon-data-workbench\/"/);
  assert.match(catalog,/id="catalog-ar-source-link" href="\.\.\/weapon-ar-calculator\/"/);
  assert.match(catalogScript,/makeQuickArCalculatorUrl\(chosen\.name,arStats/);
- assert.match(navigation,/\['weapon-ar-calculator\/','Weapon AR Calculator'\]/);
+ assert.match(navigation,/\['#research-title','All research tools'\]/);
+ assert.doesNotMatch(navigation,/\['weapon-ar-calculator\/','Weapon AR Calculator'\]/,
+  'Research tool remains reachable from the homepage and catalog, not promoted as indexed navigation');
 });
 test('new browser tool is withheld from SEO until relevant data rights/current-patch release gate is approved',()=>{
  const build=read('scripts/build.mjs');
