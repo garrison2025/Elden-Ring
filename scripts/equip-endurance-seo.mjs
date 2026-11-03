@@ -49,7 +49,7 @@ export function renderEnduranceSeoExamples(){
  '<p>The source stores one-decimal displayed base load, not hidden internal precision. The deliberately added 0.1 margin reduces boundary optimism but is <strong>not an exact in-game guarantee</strong>. Your real maximum can include passive modifiers; enter the actual displayed numbers into <a href="#load-tier">the original roll calculator</a> for a separate current-state check.</p>'+
  '<h3>Can I calculate Endurance below 10?</h3>'+
  '<p>No. The existing observation series only covers an unbuffed Wretch at 10–99 Endurance. Lower Endurance values and arbitrary multi-attribute builds are not supplied or guessed. If this search returns no candidate, it only means <em>no value in the sampled range meets the buffered planning goal</em>, not that a player with special equipment can never achieve it.</p>'+
- '<p class="note">Numeric source: <a href="https://github.com/garrison2025/Elden-Ring/actions/runs/41281685407" rel="noopener noreferrer" target="_blank">earlier two-browser public v1.17 Wretch baseline sweep</a>. The present feature reuses that prior source record and does not create new measurements, claim the current game client was verified, or add a separate search page.</p>'+
+ '<p class="note">Numeric source: <a href="https://github.com/garrison2025/Elden-Ring/actions/runs/41281685407" rel="noopener noreferrer" target="_blank">earlier public v1.17 Wretch baseline stat sweep</a>. The present feature reuses that prior source record and does not create new measurements, claim the current game client was verified, or add a separate search page.</p>'+
  '</section>';
 }
 export function injectEnduranceSeoExamples(html){
