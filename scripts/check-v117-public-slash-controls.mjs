@@ -46,7 +46,7 @@ export function comparePublicSlashSourceSnapshots(one,two){
  const status=a.status;
  const valid=['NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED',
   'AMBIGUOUS_SLASH_CONTROL__NO_TRUSTED_SLASH_150_CHANGE',
-  'INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'];
+  'INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'];
  if(!valid.includes(status))fail('Unrecognized source control status: '+status);
  if(JSON.stringify(a.sourceBaseline.fiveHitColumns)!==
     JSON.stringify(b.sourceBaseline.fiveHitColumns)||
@@ -60,9 +60,11 @@ export function comparePublicSlashSourceSnapshots(one,two){
    fail('Cannot call Slash control absent when an input or Slash150 run was recorded');
  }else if(status==='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'){
   for(const r of [a,b]){
-   if(r.sourceBaseline.slashEditableControls?.length!==1||
-      r.sourceBaseline.slashEditableControls[0].id!=='Slash Defense'||
-      !r.independentSlash150?.actualVisibleSlashControl?.some(x=>x.id==='Slash Defense'&&x.value==='150')||
+   if(r.sourceBaseline.slashEditableControls?.filter(x=>x.id==='VS Slash'&&x.value==='100').length!==1||
+      !r.sourceBaseline.slashEditableControls?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
+      !r.independentSlash150?.actualVisibleSlashControl?.some(x=>x.id==='VS Slash'&&x.value==='150')||
+      !r.independentSlash150?.actualVisibleSlashControl?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
+      r.independentSlash150?.actualKeyboardEdit?.ok!==true||
       !finiteHits(r.independentSlash150?.fourHitNumbers))
     fail('Attempted Slash150 result missing actual editable source control/row evidence');
   }
