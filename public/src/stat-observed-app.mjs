@@ -23,7 +23,7 @@ renderInputs(before,initial);
 renderInputs(after,[40,10,10,10,10,10,10,10]);
 const raw=element=>[...element.querySelectorAll('input')].map(x=>x.value.trim());
 const printValue=(name,value)=>$(name).textContent=String(value);
-const clear=()=>{for(const name of [...fields.map(x=>'before-'+x),...fields.map(x=>'after-'+x),...fields.map(x=>'change-'+x),'stat-level-before','stat-level-after','stat-confidence'])printValue(name,'—');};
+const clear=()=>{for(const name of [...fields.map(x=>'before-'+x),...fields.map(x=>'after-'+x),...fields.map(x=>'change-'+x),'stat-level-before','stat-level-after','stat-level-change','stat-confidence'])printValue(name,'—');};
 const fmtDelta=(n,digits=0)=>n>0?'+'+n.toFixed(digits):n.toFixed(digits);
 function calculate(){
  try{
@@ -36,6 +36,7 @@ function calculate(){
   }
   printValue('stat-level-before',results.before.level);
   printValue('stat-level-after',results.after.level);
+  printValue('stat-level-change',fmtDelta(results.levelDelta));
   printValue('stat-confidence',results.status==='SAMPLED_ONE_AXIS'?'Direct Wretch single-axis snapshots':'Per-stat source curves combined; not independently verified as this full build');
   $('stat-feedback').textContent='Calculated from the captured v1.17 reference-site numeric tables. No network lookup or interpolation.';
   $('stat-feedback').className='feedback';
@@ -65,6 +66,11 @@ $('stat-copy').addEventListener('click',()=>{
 $('stat-reset').addEventListener('click',()=>{
  [...before.querySelectorAll('input')].forEach(x=>x.value=10);
  [...after.querySelectorAll('input')].forEach((x,i)=>x.value=i===0?40:10);
+ calculate();
+});
+$('stat-vigor60').addEventListener('click',()=>{
+ [...before.querySelectorAll('input')].forEach((x,i)=>x.value=i===0?'40':'10');
+ [...after.querySelectorAll('input')].forEach((x,i)=>x.value=i===0?'60':'10');
  calculate();
 });
 $('stat-source-link').href=STAT_OBSERVATION_SOURCE;

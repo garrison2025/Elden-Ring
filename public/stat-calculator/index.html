@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10161d">
 <meta name="robots" content="noindex,follow">
-<title>Elden Ring Stat Calculator – HP, FP &amp; Stamina | Elden Ring Calculator</title>
+<title>Elden Ring Stat Calculator – HP, FP, Stamina &amp; Load</title>
 <meta name="description" content="Explore observed Elden Ring HP, FP, stamina and maximum equip load values from the Tarnished.dev v1.17 Wretch baseline. Compare eight stat allocations and see exact source limitations.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
@@ -20,6 +20,7 @@
 .stat-confidence{margin:14px 0;padding:12px;border:1px solid #695831;border-radius:10px}
 .stat-reference{overflow-x:auto}
 .stat-reference table{width:100%;border-collapse:collapse;min-width:420px}
+.stat-source-milestones .stat-report{min-width:620px}.stat-source-milestones caption{caption-side:bottom;text-align:left;color:var(--muted);padding:9px 4px}.stat-source-milestones h3{margin-top:20px}
 .stat-reference th,.stat-reference td{padding:10px;text-align:left;border-bottom:1px solid #39444c}
 @media(max-width:760px){.stat-compare{grid-template-columns:1fr}.stat-report th,.stat-report td{padding:9px 5px;font-size:.88rem}.stat-compare .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body data-page="stat-calculator">
@@ -40,7 +41,7 @@
 <section class="panel" aria-labelledby="stat-before-title"><h2 id="stat-before-title">Snapshot A: before</h2><p>All eight Wretch baseline stats start at 10.</p><div class="stat-grid" id="stat-before"></div></section>
 <section class="panel" aria-labelledby="stat-after-title"><h2 id="stat-after-title">Snapshot B: after</h2><p>Try 40 Vigor against 10 Vigor, or enter your own 10–99 values.</p><div class="stat-grid" id="stat-after"></div></section>
 </div>
-<div class="stat-compare-actions"><button class="btn alt" type="button" id="stat-copy">Copy A to B</button><button class="btn alt" type="button" id="stat-reset">Reset to 10 → 40 Vigor example</button></div>
+<div class="stat-compare-actions"><button class="btn alt" type="button" id="stat-copy">Copy A to B</button><button class="btn alt" type="button" id="stat-reset">Reset to 10 → 40 Vigor example</button><button class="btn alt" type="button" id="stat-vigor60">Compare VIG 40 → 60</button></div>
 <section class="panel results" aria-labelledby="stat-results-title">
 <h2 id="stat-results-title">Derived base vitals comparison</h2>
 <div class="stat-reference"><table class="stat-report"><thead><tr><th scope="col">Observed metric</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Difference</th></tr></thead><tbody>
@@ -48,7 +49,7 @@
 <tr><th scope="row">FP (Mind)</th><td id="before-fp">—</td><td id="after-fp">—</td><td id="change-fp">—</td></tr>
 <tr><th scope="row">Stamina (Endurance)</th><td id="before-stamina">—</td><td id="after-stamina">—</td><td id="change-stamina">—</td></tr>
 <tr><th scope="row">Max equip load (displayed)</th><td id="before-maxEquipLoadDisplay">—</td><td id="after-maxEquipLoadDisplay">—</td><td id="change-maxEquipLoadDisplay">—</td></tr>
-<tr><th scope="row">Wretch-equivalent character level</th><td id="stat-level-before">—</td><td id="stat-level-after">—</td><td>—</td></tr>
+<tr><th scope="row">Wretch-equivalent character level</th><td id="stat-level-before">—</td><td id="stat-level-after">—</td><td id="stat-level-change">—</td></tr>
 </tbody></table></div>
 <p class="note">The character-level row applies only to the Wretch starting-class baseline; do not use it for a different origin. Maximum equip load here is a <strong>one-decimal displayed value</strong>, not the hidden exact threshold input for roll-tier precision.</p>
 <p class="stat-confidence"><strong>Evidence scope:</strong> <span id="stat-confidence" aria-live="polite">—</span></p>
@@ -60,11 +61,12 @@
 <p id="stat-step-summary" role="status" aria-live="polite">—</p>
 <p>Steps stop at 99, and a step crossing a curve breakpoint is computed from actual saved numeric observations rather than linearly extrapolated. This is distinct from the <a href="../soft-caps/">general soft-cap explanation</a>.</p>
 </section>
+<!-- BUILD_STAT_SOURCE_MILESTONES -->
 <section class="panel info" id="stat-source">
 <h2>Sourced reference values, not fitted guesses</h2>
 <div class="stat-reference"><table><thead><tr><th>Vigor</th><th>Observed base HP</th><th>Context</th></tr></thead><tbody><tr><td>10</td><td>414</td><td>Wretch, no buffs</td></tr><tr><td>40</td><td>1,450</td><td>Same single-attribute source sweep</td></tr><tr><td>60</td><td>1,900</td><td>Same single-attribute source sweep</td></tr><tr><td>99</td><td>2,100</td><td>Same single-attribute source sweep</td></tr></tbody></table></div>
 <p><strong>Evidence:</strong> <a href="https://github.com/garrison2025/Elden-Ring/actions/runs/41281685407" target="_blank" rel="noopener noreferrer" id="stat-source-link">Captured v1.17 Chromium browser run</a>; <a href="https://github.com/garrison2025/Elden-Ring/blob/main/public/src/v117-base-vitals-direct.mjs" target="_blank" rel="noopener noreferrer">underlying pinned numeric arrays</a>. These are prior public reference-site observations, not an official developer-provided dataset or current in-game screenshots. <a href="https://www.bandainamcoent.com/news/elden-ring-introduction-part-2-advanced-stats" target="_blank" rel="noopener noreferrer">Publisher's 2023 guide</a> independently illustrates 40/60/99 Vigor, but does not supply the full 10–99 calculation table.</p>
-<p><strong>Missing validation:</strong> primary stats 1–9, arbitrary mixed-build exact source-site parity, buffs, equipment, Defense/Resistance/Discovery, current game-client parity and data-reuse/legal review. None are silently filled or implied to be zero. Until separately reviewed, this URL is excluded from the production sitemap and remains <code>noindex</code>.</p>
+<p><strong>Missing validation:</strong> primary stats 1–9, arbitrary mixed-build exact source-site parity, buffs, equipment, Defense/Resistance/Discovery, current game-client parity and data-reuse/legal review. None are silently filled or implied to be zero. The production page is publicly indexable. Search eligibility does not establish any of the missing game-client or mixed-build validations.</p>
 </section>
 <nav class="related-tools" aria-label="Related tools"><span class="eyebrow">Next step</span><a href="../soft-caps/">Soft Caps Guide</a><a href="../respec-planner/">Respec Planner</a><a href="../equip-load-calculator/">Equip Load</a><a href="../build-planner/">Build Planner</a><a href="../validation-status/">Accuracy Record</a></nav>
 </main>
