@@ -16,7 +16,7 @@ function fixture(pass){
   stats:[{ok:true},{ok:true}],
   selectedMoves:['1-Handed R1 1','1-Handed R1 2','1-Handed R2 1',
    '1-Handed Charged R2 1'].map(name=>({name,ok:true})),
-  negationInputChange:{ok:true,old:'0.000',value:'0.5'},
+  negationInputChange:{found:true,valid:true,old:'0.000',value:'0.500'},
   inputBeforeFirstTable:{
    renderedOutputBeforeClick:false,
    inputs:[
@@ -52,7 +52,7 @@ test('two browser sessions must be distinct and sample the same version and exac
 });
 test('invalid or missing source UI negation input prevents any displayed-site conclusion',()=>{
  for(const change of [
-  x=>x.analysis.negationInputChange.ok=false,
+  x=>x.analysis.negationInputChange.found=false,
   x=>x.analysis.negationInputChange.old='0.5',
   x=>x.analysis.inputBeforeFirstTable.inputs[2].value='50',
   x=>x.analysis.inputBeforeFirstTable.inputs[2].valid=false,
