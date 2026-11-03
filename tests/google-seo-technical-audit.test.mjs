@@ -12,7 +12,7 @@ async function fixture(approved){
  await cp(new URL('../scripts/',import.meta.url),join(dir,'scripts'),{recursive:true});
  const result=spawnSync(process.execPath,['scripts/build.mjs'],{
   cwd:dir,encoding:'utf8',env:{...process.env,
-   RELEASE_INDEX_APPROVED:approved?'1':'',SITE_URL:approved?'https://elden-ring-5i9.pages.dev':'',
+   RELEASE_INDEX_APPROVED:approved?'1':'',SITE_URL:approved?'https://eldenringcalculator.com':'',
    CF_PAGES:'',CF_PAGES_BRANCH:'',CF_PAGES_COMMIT_SHA:'',GITHUB_SHA:''}
  });
  assert.equal(result.status,0,result.stdout+'\n'+result.stderr);
