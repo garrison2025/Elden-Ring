@@ -7,6 +7,7 @@ const css=read('public/assets/style.css');
 const home=read('public/index.html');
 const core=read('public/src/core.mjs');
 const app=read('public/src/app.mjs');
+const rune=read('public/src/rune-app.mjs');
 const respec=read('public/src/respec-app.mjs');
 const upgrade=read('public/src/upgrade-materials-app.mjs');
 const ui=read('public/src/ui-motion.mjs');
@@ -38,10 +39,12 @@ test('visual module does not participate in math, stored state, URLs or network 
   assert.equal(ui.includes(token),false,'Visual module must not use '+token);
  for(const [source,anchor] of [
   [app,"installResultMicrofeedback();"],
+  [rune,"installResultMicrofeedback();"],
   [respec,"installResultMicrofeedback();"],
   [upgrade,"installResultMicrofeedback();"]
  ])assert.equal(source.split(anchor).length-1,1);
- assert.match(app,/if\(page==='rune'\)initRune\(\);else if\(page==='build'\)/);
+ assert.match(app,/if\(page==='build'\)initBuild\(\)/);
+ assert.match(rune,/if\(document\.body\.dataset\.page==='rune'\)/);
  assert.match(respec,/render\(\);\s*installResultMicrofeedback\(\);\s*$/);
  assert.match(upgrade,/installResultMicrofeedback\(\);\s*$/);
  assert.match(core,/export function runeRange\(start,target\)/);
