@@ -54,7 +54,7 @@ test('soft cap guide is a substantive, static, attributed HTML page with one can
  assert.match(rendered,/Spell scaling is not automatically the same as weapon scaling/);
  assert.ok(!rendered.includes('href="?'));
  assert.equal(SEO_PAGE_INTENT['soft-caps'].kind,'editorial');
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,9);
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,10);
  assert.ok(build.includes('injectSoftCapsReference(await readFile(softFile'));
  assert.throws(()=>injectSoftCapsReference(html.replace(SOFT_CAPS_MARKER,'')));
  assert.throws(()=>injectSoftCapsReference(html+SOFT_CAPS_MARKER));

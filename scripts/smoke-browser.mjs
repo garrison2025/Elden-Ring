@@ -490,6 +490,14 @@ try{
  // Visit without handoff: saved data must never silently load into live rows.
  await navigate('/weapon-upgrade-calculator/');
  await waitFor('document.querySelector("#multi-save-local")!==null','Smithing reload');
+
+  // No-JS, source-grounded Smithing examples must remain in the built HTML.
+  const seoSmithing=await evaluate("({heading:document.querySelector('#smithing-worked-examples h2')?.textContent,examples:document.querySelectorAll('#smithing-worked-examples .smithing-example-table').length,faq:document.querySelector('#smithing-stone-questions')?.textContent,allText:document.querySelector('#smithing-worked-examples')?.textContent})");
+  assert.match(seoSmithing.heading,/Smithing Stone requirements: four practical examples/);
+  assert.equal(seoSmithing.examples,4);
+  assert.match(seoSmithing.allText,/Six reinforcement steps need/);
+  assert.match(seoSmithing.faq,/How many Smithing Stones do you need from \+0 to \+25/);
+
  assert.equal(await evaluate('document.querySelectorAll("#multi-weapon-rows tr").length'),0,
   'Saved plans are not auto-restored');
  await evaluate('document.querySelector("#multi-load-local").click()');
@@ -509,6 +517,7 @@ try{
  assert.ok(mobile.documentWidth<=mobile.viewport+5,
   'Mobile page overflows viewport: '+JSON.stringify(mobile));
  assert.equal(mobile.scrollableTables,true,'Mobile table scroll container missing');
+ assert.equal(await evaluate("document.querySelectorAll('#smithing-worked-examples .smithing-example-table').length"),4,'Smithing static examples must render at 375px');
  await evaluate('document.querySelector("#multi-delete-local").click()');
  assert.equal(await evaluate(`localStorage.getItem('buildlab:smithing-basket:v1')`),null);
  assert.equal(await evaluate('document.querySelectorAll("#multi-weapon-rows tr").length'),2,
@@ -2220,8 +2229,8 @@ try{
  // Core reviewed tools remain the first four actionable homepage cards,
  // with non-indexed research available but explicitly distinguished.
  await navigate('/');
- assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),6);
- assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),6);
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),7);
+ assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),5);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
  assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
@@ -2235,7 +2244,7 @@ try{
  assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
  await navigate('/class-optimizer/');
  assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Build Lab');
- console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: six reviewed cards including a publisher-sourced soft cap guide, six separately labelled research previews, readable H1 and trust title, 375px no overflow.');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: seven reviewed cards including independent Smithing and publisher-sourced soft caps, five separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 
  // Published Respec task differs from build planning: keep exact current

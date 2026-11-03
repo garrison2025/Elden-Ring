@@ -7,6 +7,7 @@ import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
 import {injectSoftCapsReference} from './soft-caps-seo-page.mjs';
+import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
@@ -18,7 +19,7 @@ const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'publ
 const PRODUCTION_ORIGIN='https://elden-ring-5i9.pages.dev';
 const RELEASE_INDEX_ROUTES=Object.freeze([
  '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
- 'about','privacy','respec-planner','soft-caps'
+ 'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'
 ]);
 const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
 const indexApproved=process.env.RELEASE_INDEX_APPROVED==='1';
@@ -47,7 +48,7 @@ const permanentlyWithheld=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
  'weapon-compare',
  'weapon-database','weapon-source-review','game-evidence-queue','validation-status',
- 'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'
+ 'weapon-requirements','armor-optimizer'
 ]);
 const strictResearch=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status','weapon-compare'
@@ -67,6 +68,10 @@ const respecFile=path.join(dist,'respec-planner','index.html');
 await writeFile(respecFile,injectRespecSeoContent(await readFile(respecFile,'utf8')),'utf8');
 const softFile=path.join(dist,'soft-caps','index.html');
 await writeFile(softFile,injectSoftCapsReference(await readFile(softFile,'utf8')),'utf8');
+// Crawlable, standalone Smithing examples use the exact same independent
+// material math as the visitor tool; no duplicated per-keyword URLs.
+const smithingFile=path.join(dist,'weapon-upgrade-calculator','index.html');
+await writeFile(smithingFile,injectSmithingSeoContent(await readFile(smithingFile,'utf8')),'utf8');
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
@@ -126,7 +131,7 @@ const buildInfo={
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),
- releaseMode:productionDeployment?'cloudflare-main-reviewed-nine-routes':
+ releaseMode:productionDeployment?'cloudflare-main-reviewed-ten-routes':
   releaseEnabled?'explicit-review-fixture':'research-noindex',catalog:coverage
 };
 await writeFile(path.join(dist,'deployment-info.json'),JSON.stringify(buildInfo,null,2)+'\n','utf8');
