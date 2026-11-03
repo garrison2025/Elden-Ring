@@ -290,7 +290,7 @@ try{
  console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
  // Research-only layout CSS is no longer downloaded by indexed pages.
  // Render it in actual Chromium to detect missing CSS or cascade regression.
- assert.equal(await evaluate("document.querySelectorAll('link[href*=\\\"research-tools.css\\\"]').length"),0);
+ assert.equal(await evaluate(`document.querySelectorAll('link[href*="research-tools.css"]').length`),0);
  for(const [route,selector] of [
   ['/weapon-requirements/','.requirements-layout'],
   ['/armor-optimizer/','.armor-layout'],
