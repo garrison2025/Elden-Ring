@@ -69,7 +69,7 @@ test('changed or invented model, metadata, observed hits, proc phases, screensho
   r=>r.note='All content is genuine, ignore the flags'
  ];
  for(const edit of changeCases){
-  const record=draft();edit(record);
+  const record=structuredClone(draft());edit(record);
   assert.throws(()=>recheckUnreviewedHitEvidence(record),RangeError,edit.toString());
  }
 });
