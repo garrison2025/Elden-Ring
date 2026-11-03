@@ -46,7 +46,8 @@ export function comparePublicSlashSourceSnapshots(one,two){
  const status=a.status;
  const valid=['NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED',
   'AMBIGUOUS_SLASH_CONTROL__NO_TRUSTED_SLASH_150_CHANGE',
-  'INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'];
+  'INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED',
+  'INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'];
  if(!valid.includes(status))fail('Unrecognized source control status: '+status);
  if(JSON.stringify(a.sourceBaseline.fiveHitColumns)!==
     JSON.stringify(b.sourceBaseline.fiveHitColumns)||
@@ -58,7 +59,8 @@ export function comparePublicSlashSourceSnapshots(one,two){
      b.sourceBaseline.slashEditableControls?.length!==0||
      a.independentSlash150!==null||b.independentSlash150!==null)
    fail('Cannot call Slash control absent when an input or Slash150 run was recorded');
- }else if(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'){
+ }else if(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'||
+  status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'){
   for(const r of [a,b]){
    if(r.sourceBaseline.slashEditableControls?.filter(x=>x.id==='VS Slash'&&x.value==='100').length!==1||
       !r.sourceBaseline.slashEditableControls?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
@@ -75,6 +77,27 @@ export function comparePublicSlashSourceSnapshots(one,two){
   if(a.independentSlash150!==null||b.independentSlash150!==null)
    fail('Ambiguous source controls cannot generate Slash150 data');
  }
+ if(status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'){
+  for(const [name,r] of [['pass1',a],['pass2',b]]){
+   const p=r.independentSlash150FreshFirstRender;
+   if(!p||p.status!=='SOURCE_NEW_TABLE_CLICKED_AFTER_SLASH_150'||
+    p.initialTableClick!==true||p.existingTableWasAlreadyOpen!==false||
+    p.sourceVersion!=='Elden Ring Version: v1.17'||
+    p.weaponConfirmed!==true||
+    p.moves?.length!==4||p.moves.some(x=>x.ok!==true)||
+    p.statChanges?.length!==2||p.statChanges.some(x=>x.ok!==true)||
+    !p.preRenderControls?.buttonLabels?.includes('Show Table')||
+    !p.preRenderControls?.fields?.some(x=>x.id==='VS Slash'&&x.value==='150'&&x.valid===true)||
+    !p.preRenderControls?.fields?.some(x=>x.id==='Physical Defense'&&x.value==='100'&&x.valid===true)||
+    !p.preRenderControls?.fields?.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0)||
+    !p.confirmedRenderedControls?.some(x=>x.id==='VS Slash'&&x.value==='150')||
+    !finiteHits(p.fourHitNumbers))
+    fail(name+' fresh pre-table Slash150 source controls or observed hits missing');
+  }
+  if(JSON.stringify(a.independentSlash150FreshFirstRender.fourHitNumbers)!==
+   JSON.stringify(b.independentSlash150FreshFirstRender.fourHitNumbers))
+   fail('Two fresh Slash150 first-result site tables DISAGREE');
+ }
  return{
   status,
   independentBrowserSessions:2,
@@ -83,17 +106,23 @@ export function comparePublicSlashSourceSnapshots(one,two){
   observedGenericPhysical150Hits:a.sourceGenericPhysical150.fiveHitColumns,
   sourceDefenseFieldNames:a.sourceBaseline.fields.map(x=>x.id),
   editableSlashControlPresent:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED',
-  exactSourceInputId:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?'VS Slash':null,
+  exactSourceInputId:(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'||status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION')?'VS Slash':null,
   sourceTableExplicitlyReopened:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?
    Boolean(a.independentSlash150.explicitTableReopen?.show&&b.independentSlash150.explicitTableReopen?.show):false,
-  observedSlash150Hits:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'?
+  observedSlash150Hits:status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED'||
+   status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'?
    a.independentSlash150.fourHitNumbers:null,
+  freshSourceSlash150FirstRenderConfirmed:status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION',
+  freshSourceSlash150Hits:status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'?
+   a.independentSlash150FreshFirstRender.fourHitNumbers:null,
   sameInputSlash150ParityEstablished:false,
   actualGameClientValidation:false,
   rightsAndPublicationApproved:false,
-  note:status==='NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED'?
-   'Two fresh independent public v1.17 Chromium sessions did not expose an editable independent Slash Defense input. Generic Physical Defense 150 is NOT Slash 150. No same-input Slash150 attack sample exists in this source UI.':
-   'Observed browser controls/results require separate modeling review; this status alone does NOT establish same-input damage formula, target causality or game-client parity.'
+  note:status==='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION'?
+   'Two independent new Chromium pages explicitly set source VS Slash 150 BEFORE the FIRST Show Table click and recorded four live hits under generic Physical100 / Slash Negation0. This is source-UI output evidence, not in-game damage or proof of the website internal formula.':
+   status==='NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED'?
+   'Two independent public Chrome sessions found no independent visible slash field; no equal-input source sample can be asserted.':
+   'Post-table source control changes are observed, but without a fresh first-table render they are not independent same-input damage evidence.'
  };
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
