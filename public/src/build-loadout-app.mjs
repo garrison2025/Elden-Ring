@@ -374,6 +374,10 @@ function render(){
 }
 function fill(stateInput){
  const v=validateBuildLoadout(stateInput);
+ // Before writing ANY equipped slot, verify source IDs and DLC availability.
+ // Incompatible talismans/unknown weights remain explicitly PARTIAL and are
+ // not silently interpreted as a valid equip-load number.
+ evaluateBuildLoadout(v,catalog,{...contentOpts(),armorReference:armorReference?.armors??null});
  for(let i=0;i<6;i++){
   const id=v.weaponSlots[i].id;
   if(id&&!catalog.weapons.some(w=>w.id===id))
@@ -590,3 +594,36 @@ byId('build-loadout-share').addEventListener('click',async()=>{
  }catch(e){status('Cannot create combined URL: '+e.message,true);}
 });
 if(new URLSearchParams(location.search).has('loadout'))activate();
+
+// One-page integration API for the COMBINED offline character + equipment
+// backup. No global mutable state, remote sync or new source data. The other
+// Build module can validate BOTH snapshots before applying either one.
+document.addEventListener('buildlab:equipment-draft-bridge-request',event=>{
+ const accept=event.detail?.accept;
+ if(typeof accept!=='function')return;
+ accept(Object.freeze({
+  isReady:()=>active&&Array.isArray(catalog?.weapons),
+  ensureReady:async()=>{
+   if(!active)await activate();
+   if(!active||!Array.isArray(catalog?.weapons))
+    throw new RangeError('Open the equipment planner and wait for bundled weapon names before loading the combined draft.');
+  },
+  read:()=>{
+   if(!active)throw new RangeError('Open equipment planner first to export actual configured slots; empty gear is never guessed.');
+   return validateBuildLoadout(state());
+  },
+  preflight:(input,options)=>{
+   if(!active)throw new RangeError('Equipment planner is not ready.');
+   if(!options||typeof options.allowSote!=='boolean'||typeof options.allowTarnishedPack!=='boolean')
+    throw new RangeError('Explicit DLC switches are required for equipment preflight.');
+   return evaluateBuildLoadout(input,catalog,{
+    ...options,armorReference:armorReference?.armors??null
+   }).state;
+  },
+  apply:input=>{
+   if(!active)throw new RangeError('Equipment planner must be ready to restore chosen slots.');
+   fill(input);
+  }
+ }));
+});
+
