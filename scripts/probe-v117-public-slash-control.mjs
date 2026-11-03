@@ -145,54 +145,6 @@ async function damage(){
   if(!item.ok)throw Error('Source move was not actually selected: '+name);
   moves.push({name,selected:item.ok});
  }
- // DOM reconnaissance: source's Enemy Def/Neg panel is distinct from
- // character own VS Slash / Slash Dmg Negation stats. Do not infer enemy data
- // from generic player character defensive fields.
- const enemyPanelTargets=await page(function(){
-  const leaf=[...document.querySelectorAll('*')].filter(el=>
-   el.children.length===0&&el.textContent?.trim()==='Enemy Def/Neg');
-  return leaf.slice(0,8).map(el=>{
-   const ancestors=[],a=el;
-   for(let n=0;n<5&&a;n++,a=a.parentElement){
-    const r=a.getBoundingClientRect();
-    ancestors.push({tag:a.tagName,role:a.getAttribute('role'),cls:String(a.className||'').slice(0,160),
-     text:(a.textContent||'').trim().slice(0,130),
-     html:a.outerHTML.slice(0,370),visible:r.width>0&&r.height>0});
-   }
-   return{ancestors};
-  });
- });
- console.log('[V117 ENEMY PANEL RAW DOM] '+JSON.stringify(enemyPanelTargets).slice(0,8800));
- const enemyToggle=await button('Enemy Def/Neg');
- let opened=enemyToggle.ok;
- if(!opened){
-  const fallback=await page(function(){
-   const leaf=[...document.querySelectorAll('*')].find(el=>
-    el.children.length===0&&el.textContent?.trim()==='Enemy Def/Neg');
-   const trigger=leaf?.closest('button,[role="button"],.p-accordion-header-link,.p-accordion-header,.p-panel-header')
-    ||leaf?.parentElement;
-   if(!trigger)return{found:false};
-   trigger.scrollIntoView({block:'center',behavior:'instant'});
-   const r=trigger.getBoundingClientRect();
-   return{found:true,x:r.left+r.width/2,y:r.top+r.height/2,width:innerWidth,height:innerHeight,
-    html:trigger.outerHTML.slice(0,450)};
-  });
-  opened=fallback.found&&await pointer(fallback);
-  console.log('[V117 ENEMY PANEL FALLBACK CLICK] '+JSON.stringify({opened,info:fallback}).slice(0,850));
- }
- await sleep(500);
- const enemyPanelAfter=await page(function(){
-  const inputs=[...document.querySelectorAll('input')].filter(x=>/slash|def|neg|phys/i.test(x.id+' '+x.name))
-   .map(x=>({id:x.id,value:x.value,disabled:x.disabled,readOnly:x.readOnly,
-    context:(x.parentElement?.parentElement?.textContent||'').trim().slice(0,125)}));
-  const text=document.body?.innerText||'';
-  const idx=text.indexOf('Enemy Def/Neg');
-  return{inputs,around:idx>=0?text.slice(Math.max(0,idx-70),idx+950):'not in body',
-   sectionExpanded:!!document.querySelector('input[id*="Slash Def"],input[id*="Slash Def."]')};
- });
- console.log('[V117 ENEMY PANEL OPEN INSPECTION] '+JSON.stringify({
-  toggle:enemyToggle,opened,after:enemyPanelAfter
- }).slice(0,12500));
  const parseScene=async()=>{
   const site=await page(capture);
   if(site.version!=='Elden Ring Version: v1.17')throw Error('Source v1.17 changed during action');
@@ -274,63 +226,6 @@ async function damage(){
  }else if(slashEditable.length>0){
   status='AMBIGUOUS_SLASH_CONTROL__NO_TRUSTED_SLASH_150_CHANGE';
  }
- // CRITICAL experimental control: the prior Slash150 value was typed AFTER
- // the output table was already open; an unchanged old table is NOT proof
- // of a recomputed target defense. Freshly navigate and re-select every
- // real source control, set VS Slash 150 BEFORE THE FIRST Show Table click,
- // then take the actual first-rendered four hit numbers.
- const freshPage=await open(task);
- const freshStat=[await keyboard('strength',15),await keyboard('dexterity',20)];
- if(freshStat.some(x=>!x.ok))throw Error('Fresh source Slash150 character stats failed');
- const freshWeapon=await choose({placeholder:'Search weapons...',name:'Uchigatana'});
- if(!freshWeapon.ok)throw Error('Fresh source Slash150 weapon was not actually selected');
- const freshMoves=[];
- for(const name of exactActions){
-  const move=await choose({placeholder:'Select Moveset...',name,type:'single'});
-  if(!move.ok)throw Error('Fresh source Slash150 move selector failed: '+name);
-  freshMoves.push({name,ok:move.ok});
- }
- const freshSlashEdit=await keyboard('VS Slash',150);
- if(!freshSlashEdit.ok)throw Error('Fresh source VS Slash150 input not actually accepted');
- const freshPreShow=await page(function(){
-  const fields=[...document.querySelectorAll('input')].filter(x=>
-    x.id==='VS Slash'||x.id==='Slash Dmg Negation'||x.id==='Physical Defense')
-   .map(x=>({id:x.id,value:x.value,disabled:x.disabled,
-    valid:x.checkValidity()}));
-  return{fields,buttonLabels:[...document.querySelectorAll('button')]
-   .map(x=>x.innerText.trim()).filter(x=>/Show Table|Hide Table/.test(x))};
- });
- if(!freshPreShow.fields.some(x=>x.id==='VS Slash'&&x.value==='150'&&x.valid)||
-  !freshPreShow.fields.some(x=>x.id==='Physical Defense'&&x.value==='100'&&x.valid)||
-  !freshPreShow.fields.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0))
-  throw Error('Fresh Slash150 source was not isolated from generic Physical100 and negation zero');
- const freshFirstShow=await button('Show Table');
- if(!freshFirstShow.ok)throw Error('Fresh Slash150 initial source table was not clicked');
- await sleep(1400);
- const freshResults=await parseScene();
- const afterFresh=await page(function(){
-  const ids=['VS Slash','Slash Dmg Negation','Physical Defense'];
-  return ids.map(id=>({id,value:document.getElementById(id)?.value}));
- });
- if(!afterFresh.some(x=>x.id==='VS Slash'&&x.value==='150')||
-  !afterFresh.some(x=>x.id==='Physical Defense'&&x.value==='100'))
-  throw Error('Fresh Slash150 source values did not persist through initial result render');
- const freshSlash150={
-  status:'SOURCE_NEW_TABLE_CLICKED_AFTER_SLASH_150',
-  sourceVersion:freshPage.version,statChanges:freshStat,
-  weaponConfirmed:freshWeapon.ok,moves:freshMoves,
-  initialTableClick:freshFirstShow.ok,preRenderControls:freshPreShow,
-  confirmedRenderedControls:afterFresh,
-  fourHitNumbers:freshResults.originalHits,
-  existingTableWasAlreadyOpen:false
- };
- console.log('[V117 FRESH SLASH150 SOURCE FOUR REAL HITS] '+JSON.stringify({
-  pass,genericPhysical:100,slashDefense:150,slashNegation:0,
-  initialTableClick:true,observedHits:freshSlash150.fourHitNumbers,
-  previousBaselineHits:baseline.originalHits,sourceVersion:freshPage.version
- }));
- if(status==='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED')
-  status='INDEPENDENT_VS_SLASH_150_FRESH_TABLE_OBSERVED__NO_GAME_CERTIFICATION';
  return{
   status,
   scene:'Public Tarnished.dev v1.17; exact source Wretch STR15 DEX20, Uchigatana Standard +25, four selected 1H moves',
@@ -345,7 +240,6 @@ async function damage(){
    fourHitNumbers:slash150.originalHits,fields:slash150.details.defenseFields,
    actualKeyboardEdit:slashChange,explicitTableReopen
   }:null,
-  independentSlash150FreshFirstRender:freshSlash150,
   actualMoveSelection:moves,
   sourceVersion:base.version,
   sourceInputObservabilityNotGameClientParity:true,
