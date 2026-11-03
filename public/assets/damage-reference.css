@@ -169,3 +169,17 @@
 .damage-reactivity-table tbody td:nth-child(2){min-width:260px;line-height:1.55}
 .damage-reactivity-table a{color:#e4ca94;white-space:nowrap}
 #damage-reactivity-status[data-state=error]{color:#ffb4a9}
+
+
+/* Local, independent evidence recheck (JSON + two original screenshot hashes).
+   No animations, storage, API, dynamic source fetch, or new URL routes. */
+.damage-evidence-recheck{margin:1.5rem 0;min-width:0}
+.damage-evidence-recheck p{line-height:1.65}
+.damage-evidence-recheck .damage-field-grid>.field{min-width:0}
+.damage-evidence-recheck input[type=file]{display:block;width:100%;max-width:100%;min-height:42px;margin-top:.45rem;overflow:hidden;font-size:.86rem}
+.damage-evidence-recheck .workbench-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.damage-evidence-recheck .workbench-actions button{min-height:44px}
+.damage-evidence-recheck .damage-rounding-metrics strong{font-size:clamp(1rem,1.8vw,1.4rem);overflow-wrap:anywhere;line-height:1.4}
+#damage-recheck-results[hidden]{display:none!important}
+#damage-recheck-feedback[data-state=error]{color:#ffb4a9}
+@media(max-width:740px){.damage-evidence-recheck .workbench-actions{display:grid;grid-template-columns:1fr}.damage-evidence-recheck .workbench-actions button{width:100%}}
