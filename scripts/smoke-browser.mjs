@@ -1762,27 +1762,43 @@ try{
  assert.deepEqual(physical150.source,['294','298','389','526']);
  assert.match(physical150.routing,/Source GENERIC Physical Defense readout: 150/);
  assert.match(physical150.routing,/effective Slash defense 100/);
- assert.match(physical150.message,/Only independent first-R1 source explicitly documents Slash attack routing/);
+ assert.match(physical150.message,/ARCHIVED SOURCE-SITE baseline/);
+ // Source-comparable fresh-first-table Slash150 exists ONLY at generic Physical100.
+ await evaluate("(()=>{const x=document.getElementById('damage-rounding-display-defense');x.value='100';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
  await evaluate("(()=>{const x=document.getElementById('damage-rounding-slash-defense');x.value='150';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
  assert.equal(await evaluate("document.querySelector('#damage-rounding-results').hidden"),true,
-  'Switching actual Slash defense invalidates existing source comparison');
+  'Switching to real v1.17 Slash150 site case invalidates old Slash100 rows');
  await evaluate("document.getElementById('damage-rounding-run').click()");
  await waitFor("document.querySelectorAll('#damage-rounding-rows tr').length===4",
-  'Explicit local hypothetical Slash150 still models numeric hit sensitivity');
- const slash150=await evaluate("({staged:document.getElementById('damage-rounding-staged-count').textContent,continuous:document.getElementById('damage-rounding-continuous-count').textContent,actual:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[6].textContent),source:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[4].textContent),deltas:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[7].textContent),message:document.querySelector('#damage-rounding-status').textContent})");
- assert.equal(slash150.staged,'N/A · not observed');
- assert.equal(slash150.continuous,'N/A · not observed');
- assert.deepEqual(slash150.actual,['263','267','349','479']);
- assert.ok(slash150.source.every(x=>x==='— (not observed)'));
- assert.ok(slash150.deltas.every(x=>x==='— (no site match)'));
- assert.match(slash150.message,/NO SOURCE PARITY CLAIM/);
+  'Four new source-site Slash150 first-render observations are compared');
+ const observedSlash150=await evaluate("({staged:document.getElementById('damage-rounding-staged-count').textContent,continuous:document.getElementById('damage-rounding-continuous-count').textContent,model:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[6].textContent),site:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[4].textContent),deltas:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[7].textContent),message:document.querySelector('#damage-rounding-status').textContent,sourceHref:document.getElementById('damage-rounding-proof').href})");
+ assert.equal(observedSlash150.staged,'0/4');
+ assert.equal(observedSlash150.continuous,'0/4');
+ assert.deepEqual(observedSlash150.model,['263','267','349','479']);
+ assert.deepEqual(observedSlash150.site,['294','298','389','526']);
+ assert.deepEqual(observedSlash150.deltas,['-31','-31','-40','-47']);
+ assert.match(observedSlash150.message,/NEW PUBLIC-SITE NUMERIC EVIDENCE/);
+ assert.match(observedSlash150.message,/SITE DISPLAY DOES NOT EQUAL IN-GAME DAMAGE CERTIFICATION/);
+ assert.match(observedSlash150.sourceHref,/41553272189/);
+ // The OTHER combination generic Physical150/Slash150 remains unobserved:
+ // it MUST NOT borrow the newly verified Physical100/Slash150 source hits.
+ await evaluate("(()=>{const x=document.getElementById('damage-rounding-display-defense');x.value='150';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#damage-rounding-results').hidden"),true);
+ await evaluate("document.getElementById('damage-rounding-run').click()");
+ await waitFor("document.querySelectorAll('#damage-rounding-rows tr').length===4");
+ const withheldSlash150=await evaluate("({staged:document.getElementById('damage-rounding-staged-count').textContent,continuous:document.getElementById('damage-rounding-continuous-count').textContent,site:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[4].textContent),deltas:[...document.querySelectorAll('#damage-rounding-rows tr')].map(x=>x.children[7].textContent),message:document.querySelector('#damage-rounding-status').textContent})");
+ assert.equal(withheldSlash150.staged,'N/A · not observed');
+ assert.equal(withheldSlash150.continuous,'N/A · not observed');
+ assert.ok(withheldSlash150.site.every(x=>x==='— (not observed)'));
+ assert.ok(withheldSlash150.deltas.every(x=>x==='— (no site match)'));
+ assert.match(withheldSlash150.message,/NO EQUIVALENT WEBSITE SAMPLE/);
  const afterAudit=await evaluate("({weaponAR:document.getElementById('damage-attack-physical').value,mv:document.getElementById('damage-mv').value,type:document.getElementById('damage-physical-type').value,generic:document.getElementById('damage-def-physical').value,slash:document.getElementById('damage-def-slash').value})");
  assert.deepEqual(afterAudit,{weaponAR:auditBefore.weaponAR,mv:auditBefore.mv,type:auditBefore.type,generic:auditBefore.generic,slash:auditBefore.slash},
   'Read-only source audit must never mutate current player damage profile');
  const audit375=await evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth})");
  assert.ok(audit375.scroll<=audit375.width+5,
   '375px audit and routing guide must not cause document overflow: '+JSON.stringify(audit375));
- console.log('[DAMAGE SLASH DEFENSE SOURCE CORRECTION] generic Physical150/Slash100 -> source display 4/4; hypothetical Slash150 -> 0 fabricated site rows; manual type routing, isolation, 375px PASS.');
+ console.log('[DAMAGE FRESH SLASH150 SOURCE BROWSER] source Physical100+Slash150 0/4 website-display numeric agreement (294/298/389/526 versus 263/267/349/479), Physical150+Slash150 withheld, manual routing and 375px PASS.');
 
  // Integrated AR -> Damage -> AR context roundtrip on real Chromium.
  // URL metadata is USER-EDITABLE DISPLAY CONTEXT, never source certification.
