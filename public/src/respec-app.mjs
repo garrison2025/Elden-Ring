@@ -1,5 +1,6 @@
 import {STATS,CLASSES,validateStats,compareRespec,parseSharedStats} from './core.mjs';
 import {findRespecExample} from './respec-seo-examples.mjs';
+import {balanceRespecDifference,moveRespecPoints} from './respec-allocations.mjs';
 const $=selector=>document.querySelector(selector);
 const origin=$('#origin'),before=$('#before-grid'),after=$('#after-grid'),extra=$('#respec-allow-extra');
 const statAbbr=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];
@@ -39,6 +40,43 @@ function render(){
    info('Your comparison runs locally. Respec does not change class or character level.');
  }catch(e){clear();info(e.message,true)}
 }
+// Optional, explicit point-editing shortcuts. Current attributes never change.
+const attributeOptions=STATS.map((name,index)=>
+ '<option value="'+index+'">'+name+'</option>').join('');
+for(const [id,initial] of [
+ ['#respec-balance-stat',0],['#respec-transfer-from',3],['#respec-transfer-to',4]
+]){
+ $(id).innerHTML=attributeOptions;$(id).value=String(initial);
+}
+const helperMessage=(message,bad=false)=>{
+ const node=$('#respec-helper-feedback');
+ node.textContent=message;node.className=bad?'feedback bad':'feedback';
+};
+$('#respec-balance-apply').addEventListener('click',()=>{
+ try{
+  const beforeStats=validateStats(read(before),selected);
+  const afterStats=validateStats(read(after),selected);
+  const difference=compareRespec(selected,beforeStats,afterStats).remainingPoints;
+  const index=Number($('#respec-balance-stat').value);
+  const next=balanceRespecDifference(selected,beforeStats,afterStats,index);
+  display(after,next);render();
+  helperMessage((difference>0?'Added ':'Removed ')+Math.abs(difference)+
+   ' point(s) '+(difference>0?'to ':'from ')+STATS[index]+'. Proposed level now matches current level.');
+ }catch(error){helperMessage(error.message,true);}
+});
+$('#respec-transfer-apply').addEventListener('click',()=>{
+ try{
+  const countRaw=$('#respec-transfer-count').value.trim();
+  if(!/^[1-9][0-9]?$/.test(countRaw))throw new RangeError('Enter 1–99 whole points to transfer.');
+  const source=Number($('#respec-transfer-from').value);
+  const target=Number($('#respec-transfer-to').value);
+  const count=Number(countRaw);
+  const next=moveRespecPoints(selected,read(before),read(after),source,target,count);
+  display(after,next);render();
+  helperMessage('Moved '+count+' point(s) from '+STATS[source]+' to '+STATS[target]+
+   '. The proposed level and remaining budget did not change.');
+ }catch(error){helperMessage(error.message,true);}
+});
 origin.addEventListener('change',()=>{
  const choice=CLASSES.find(c=>c.name===origin.value&&(!c.dlc||extra.checked));
  if(!choice)return;
