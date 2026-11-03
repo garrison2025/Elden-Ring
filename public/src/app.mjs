@@ -9,6 +9,7 @@ import {makeEquipCandidatesUrl} from './equipment-loadout.mjs';
 import {planShortlistWielding} from './build-shortlist-feasibility.mjs';
 import {compareBuildSnapshots,normalizeBuildComparisonSnapshot} from './build-compare.mjs';
 import {getBuildExampleById} from './build-seo-examples.mjs';
+import {planBuildTargetLevel,BUILD_TARGET_MILESTONES} from './build-target-level-budget.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 const $=s=>document.querySelector(s);const page=document.body.dataset.page;const fmt=commas;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -299,10 +300,55 @@ function initBuild(){
       $('#build-ab-status').textContent='Comparison unavailable: '+error.message;
     }
   }
+  function renderTargetBudget(){
+    const area=$('#build-target-summary'),link=$('#build-target-rune-link');
+    const feedback=$('#build-target-feedback');
+    const fields=['#build-target-available','#build-target-allocated',
+      '#build-target-difference','#build-target-runes'];
+    area.hidden=true;link.hidden=true;clearValues(fields);
+    try{
+      const targetText=$('#build-target-level').value.trim();
+      if(!/^\d{1,3}$/.test(targetText))
+        throw new RangeError('Enter a whole target character level from 1 to 713.');
+      const result=planBuildTargetLevel(current,read(),Number(targetText));
+      area.hidden=false;
+      $('#build-target-allocated').textContent=fmt(result.allocatedPoints);
+      if(result.status==='TARGET_BELOW_CLASS_START'){
+        $('#build-target-available').textContent='Not available';
+        $('#build-target-difference').textContent='Below class start';
+        $('#build-target-runes').textContent='—';
+      }else{
+        $('#build-target-available').textContent=fmt(result.availableAtTarget);
+        $('#build-target-difference').textContent=result.status==='OVER_TARGET'?
+          'Over by '+fmt(result.pointsOverTarget):
+          result.status==='AT_TARGET'?'Exactly at target':'+'+fmt(result.remainingPoints)+' remaining';
+        $('#build-target-runes').textContent=result.additionalRunes===null?
+          'Not a level-up calculation':fmt(result.additionalRunes);
+        if(result.linkable){
+          link.href=queryURL('../level-rune-calculator/',{
+            from:result.currentLevel,to:result.targetLevel
+          });
+          link.hidden=false;
+        }
+      }
+      feedback.textContent=result.note;
+    }catch(error){
+      feedback.textContent='Target budget unavailable: '+error.message+
+        ' Correct the target and all eight attributes to continue.';
+    }
+  }
+  for(const target of BUILD_TARGET_MILESTONES){
+    $('#build-target-'+target).addEventListener('click',()=>{
+      $('#build-target-level').value=String(target);
+      renderTargetBudget();
+    });
+  }
+  $('#build-target-level').addEventListener('input',renderTargetBudget);
   function render(){try{
     const v=read(),level=buildLevel(current,v);
     $('#build-level').textContent=level;$('#spent-points').textContent=level-current.level;
     $('#build-runecost').textContent=fmt(runeRange(current.level,level));
+    renderTargetBudget();
     $('#build-summary').textContent=current.name+' · Lv '+level+' · '+v.join(' / ');
     const base=verifiedV117BaseVitals(v,{origin:current.name});
     const values={'#base-hp':base.hp,'#base-fp':base.fp,
@@ -337,6 +383,7 @@ function initBuild(){
     status(sharedProblem||'Plan valid. Attribute level is calculated locally; selected weapons are community references only.');
   }catch(e){
     clearValues(['#build-level','#spent-points','#build-runecost','#build-summary']);
+    renderTargetBudget(); // Fail-closed: no stale point totals or rune links when stats are invalid.
     for(const id of ['#base-hp','#base-fp','#base-stamina','#base-equip-load'])
       $(id).textContent='Unverified';
     $('#base-vitals-note').textContent='Correct the eight character attributes; no previous derived vitals are carried forward.';
