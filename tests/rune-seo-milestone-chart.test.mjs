@@ -8,7 +8,7 @@ import {SEO_PAGE_INTENT} from '../scripts/seo-reviewed-metadata.mjs';
 const page=readFileSync(new URL('../public/level-rune-calculator/index.html',import.meta.url),'utf8');
 const home=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const buildScript=readFileSync(new URL('../scripts/build.mjs',import.meta.url),'utf8');
-const app=readFileSync(new URL('../public/src/app.mjs',import.meta.url),'utf8');
+const app=readFileSync(new URL('../public/src/rune-app.mjs',import.meta.url),'utf8');
 
 test('crawlers can read original rune reference data in static build HTML before JavaScript',()=>{
  assert.equal(page.split(RUNE_CHART_ANCHOR).length-1,1);
