@@ -42,6 +42,8 @@ export async function auditSearchBuild(directory='dist'){
   const robots=exact(html,/<meta\s+name="robots"\s+content="([^"]+)"/gi,'robots '+key);
   const browserTheme=exact(html,/<meta\s+name="theme-color"\s+content="([^"]+)"/gi,'theme-color '+key);
   if(browserTheme!=='#0D1015')throw Error('[SEO AUDIT] Browser theme-color differs from approved palette '+key);
+  if(html.includes('assets/research-tools.css'))
+   throw Error('[SEO AUDIT] Reviewed page unexpectedly loads research-only CSS '+key);
   if(title.length<18||title.length>90||h1.length<12||desc.length<70||desc.length>260)
    throw Error('[SEO AUDIT] Non-descriptive public title, H1 or description '+key);
   if(titles.has(title)||descs.has(desc))throw Error('[SEO AUDIT] Duplicate titles/descriptions '+key);
@@ -148,6 +150,11 @@ export async function auditSearchBuild(directory='dist'){
   const htmlFile=(slug?slug+'/':'')+'index.html';
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
+  if(!routes.includes(slug)){
+   const researchStyles=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/research-tools\.css">/g)];
+   if(researchStyles.length!==1)
+    throw Error('[SEO AUDIT] Research page lost its dedicated CSS: '+slug);
+  }
   for(const x of html.matchAll(/<a\b[^>]*href=["']([^"']*)["']/g)){
    const href=decode(x[1]).trim();
    if(/^(?:mailto:|tel:|\/\/)/i.test(href))continue;
