@@ -123,6 +123,16 @@ for(const file of htmlPages){
   indexed.push(pathname);
  }
  html=injectToolNavigation(html,uri);
+ // Keep research-only UI layouts out of the CSS requested by all ten
+ // approved Google-facing pages. The same standalone research routes still
+ // receive their original selectors, after the shared base stylesheet.
+ if(!RELEASE_INDEX_ROUTES.includes(uri)){
+  const common='<link rel="stylesheet" href="../assets/style.css">';
+  const extra='<link rel="stylesheet" href="../assets/research-tools.css">';
+  if(!html.includes(common)||html.includes(extra))
+   throw Error('Research stylesheet injection precondition failed: '+pathname);
+  html=html.replace(common,common+extra);
+ }
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:RELEASE_INDEX_ROUTES.includes(uri)});
  await writeFile(file,html,'utf8');
