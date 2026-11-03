@@ -198,6 +198,27 @@ try{
  assert.equal(uiHomeMobile.tools,7);
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 7 reviewed cards and 375px CTA layout PASS.');
+ // Answer-first SEO/GEO content must be real visible HTML, without JS and
+ // without linking into a new unreviewed indexable keyword route.
+ const homeGuide=await evaluate(`({
+  sections:document.querySelectorAll('#which-calculator .home-intent-grid>div').length,
+  reviewed:[...document.querySelectorAll('#which-calculator a')].filter(a=>
+   ['build-planner/','class-optimizer/','level-rune-calculator/',
+    'weapon-upgrade-calculator/','equip-load-calculator/','respec-planner/','soft-caps/']
+    .includes(a.getAttribute('href'))).length
+ })`);
+ assert.equal(homeGuide.sections,3);
+ assert.equal(homeGuide.reviewed,7);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const guideMobile=await evaluate(`({
+  width:innerWidth,scroll:document.documentElement.scrollWidth,
+  gridColumns:getComputedStyle(document.querySelector('#which-calculator .home-intent-grid')).gridTemplateColumns.split(' ').length,
+  visible:document.querySelector('#which-calculator').getBoundingClientRect().width
+ })`);
+ assert.ok(guideMobile.scroll<=guideMobile.width+5,'SEO answer guide mobile horizontal overflow '+JSON.stringify(guideMobile));
+ assert.equal(guideMobile.gridColumns,1,'Mobile SEO guide must be one readable column');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
  // New scoped Stat Calculator is tested as an actual browser workflow:
  // cite the v1.17 Wretch site values, reject unsupported below-10 values.
  // Real opt-in source, separate 2-card Weapon Compare journey (not a fake
