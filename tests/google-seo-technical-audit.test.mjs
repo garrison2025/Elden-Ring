@@ -72,3 +72,18 @@ test('audit rejects HTML title drift from OG and schema on an otherwise valid in
    /HTML title, Open Graph and WebPage\/WebSite names differ/);
  }finally{await rm(root,{force:true,recursive:true})}
 });
+
+test('reviewed release audit rejects a meta-description drift on a real built page',async()=>{
+ const root=await fixture(true);
+ const page=join(root,'dist','build-planner','index.html');
+ try{
+  const original=await readFile(page,'utf8');
+  const match=original.match(/<meta name="description" content="([^"]+)">/);
+  assert.ok(match,'Real production fixture includes a description');
+  assert.match(match[1],/level|rune|stat/i);
+  await writeFile(page,original.replace(match[0],
+   '<meta name="description" content="A different description about the same Elden Ring character planner, its stats and level, shown only for testing.">'));
+  await assert.rejects(()=>auditSearchBuild(join(root,'dist')),
+   /HTML, Open Graph and page\/tool schema descriptions differ/);
+ }finally{await rm(root,{force:true,recursive:true})}
+});
