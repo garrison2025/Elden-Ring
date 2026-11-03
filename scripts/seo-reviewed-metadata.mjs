@@ -89,5 +89,18 @@ export function injectReviewedSeo(html,route,origin){
  // We intentionally omit image tags; there is no owned OG image asset.
  if(/<script\s+type=["']application\/ld\+json["']/i.test(html))
   throw new Error('Unexpected existing JSON-LD; review duplicate schema before injecting: '+pathname);
- return html.replace('</head>',cards+jsonLd+'</head>');
+ // Visible navigation and BreadcrumbList are one release-owned unit. Never
+ // assert a structured breadcrumb without its accessible HTML counterpart.
+ let result=html.replace('</head>',cards+jsonLd+'</head>');
+ if(route){
+  const main='<main class="container">';
+  if(result.split(main).length!==2||result.includes('class="seo-breadcrumb"'))
+   throw new Error('Reviewed page must have one main and no duplicate breadcrumb: '+pathname);
+  const nav='<nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol>'+
+   '<li><a href="../">Build Lab</a></li>'+
+   '<li aria-current="page">'+xmlEscape(meta.name)+'</li>'+
+   '</ol></nav>';
+  result=result.replace(main,main+nav);
+ }
+ return result;
 }
