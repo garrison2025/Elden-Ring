@@ -62,10 +62,11 @@ test('reviewed site gate promotes exactly one standalone material planner withou
  assert.equal(metadata.kind,'tool');
  assert.match(metadata.name,/Smithing Stone Calculator/);
  assert.match(metadata.description,/regular and somber/);
- assert.equal(home.split('href="weapon-upgrade-calculator/"').length-1,1);
  const approved=home.match(/<div class="tool-cards">([\s\S]*?)<\/div>/)?.[1];
  const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/)?.[1];
  assert.match(approved,/href="weapon-upgrade-calculator\/"/);
+ assert.equal((approved.match(/href="weapon-upgrade-calculator\/"/g)||[]).length,1,
+  'There must be exactly one reviewed Smithing Stone CARD; contextual internal links are allowed');
  assert.doesNotMatch(research,/href="weapon-upgrade-calculator\/"/);
  assert.match(build,/'weapon-upgrade-calculator'/);
  assert.doesNotMatch(build,/'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'/);
