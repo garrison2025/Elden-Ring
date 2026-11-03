@@ -10,7 +10,7 @@ export const SEO_PAGE_INTENT=Object.freeze({
  'build-planner':Object.freeze({name:'Elden Ring Build Calculator & Character Planner',kind:'tool',
   description:'Free Elden Ring build calculator: plan eight stats, compare characters and see points left at levels 125, 150 or 200. Calculate runes and share builds.'}),
  'class-optimizer':Object.freeze({name:'Elden Ring Starting Class Calculator & Optimizer',kind:'tool',
-  description:'Compare all ten Elden Ring base-game starting classes and eight original attributes. Calculate the minimum-level starting class for your own stat target.'}),
+  description:'Compare all ten Elden Ring starting classes by lowest final level or fewest rune costs from a new character. Eight-stat calculator with side-by-side origin costs.'}),
  'level-rune-calculator':Object.freeze({name:'Elden Ring Level Calculator – Runes Per Level',kind:'tool',
   description:'Calculate Elden Ring level-up rune costs from level 1 to 713. View a static cost-per-level milestone chart and use the interactive rune budget calculator.'}),
  'equip-load-calculator':Object.freeze({name:'Elden Ring Equip Load & Roll Calculator',kind:'tool',
