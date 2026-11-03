@@ -38,9 +38,12 @@ test('cross-tool links and optional budgets have wired inputs and outputs',async
  assert.ok(origin.includes('id="edit-build-link"'));
  assert.ok(equip.includes('id="load-guidance"'));
  const app=await readFile(join(root,'src/app.mjs'),'utf8');
- assert.match(app,/farmingRunsNeeded\(/);
+ const runeApp=await readFile(join(root,'src/rune-app.mjs'),'utf8');
+ const uiCommon=await readFile(join(root,'src/tool-ui-common.mjs'),'utf8');
+ assert.match(runeApp,/farmingRunsNeeded\(/);
  assert.match(app,/parseSharedStats\(/);
- assert.match(app,/function clearValues\(/);
+ assert.match(uiCommon,/function clearValues\(/);
+ assert.match(rune,/<script type="module" src="\.\.\/src\/rune-app\.mjs"><\/script>/);
 });
 
 test('respec stays out of early SEO and passes build handoff',async()=>{
