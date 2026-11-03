@@ -521,3 +521,28 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .smithing-seo-faq h3{margin:24px 0 8px;font-size:17px}
 .smithing-seo-faq p{line-height:1.7;margin:0 0 12px}
 @media(max-width:740px){.smithing-example-grid{grid-template-columns:1fr}.smithing-example-grid article{padding:16px}}
+
+
+/* Existing indexable Equip Load page: source-scoped Endurance planner,
+   original no-JavaScript examples, no third-party assets or animations. */
+.endurance-target-panel{margin:20px 0 28px;min-width:0}
+.endurance-target-panel>p{max-width:900px;line-height:1.7}
+.endurance-target-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:14px;margin:22px 0}
+.endurance-target-inputs .field{margin:0}
+.endurance-target-inputs .btn{min-height:46px}
+.endurance-target-results{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel2);margin:16px 0}
+.endurance-target-results[hidden]{display:none!important}
+.endurance-target-results .metric-grid{margin-top:0}
+.endurance-target-results .metric strong{font-size:clamp(17px,2.5vw,24px);overflow-wrap:anywhere;line-height:1.4}
+#endurance-target-feedback[data-state=error]{color:var(--danger)}
+.endurance-examples{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.endurance-examples h3{font-family:Georgia,serif;font-size:clamp(20px,2.5vw,25px);line-height:1.25}
+.endurance-examples p{max-width:930px;line-height:1.7}
+.endurance-example-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:16px 0}
+.endurance-example-table{min-width:900px;font-variant-numeric:tabular-nums}
+.endurance-example-table th,.endurance-example-table td{text-align:left;vertical-align:top;padding:12px}
+.endurance-example-table caption{text-align:left;color:var(--muted);font-size:12px;padding:6px 0 12px}
+.endurance-example-table td:nth-child(4){min-width:210px}
+.endurance-example-table td:nth-child(5){min-width:230px}
+@media(max-width:850px){.endurance-target-inputs{grid-template-columns:1fr 1fr}.endurance-target-inputs button{grid-column:1 / -1}}
+@media(max-width:570px){.endurance-target-inputs{grid-template-columns:1fr}.endurance-target-inputs button{grid-column:auto}.endurance-target-results .metric-grid{grid-template-columns:1fr}}
