@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10161d">
 <meta name="robots" content="noindex,follow">
 <title>Elden Ring Respec Calculator – Reallocate Stats | Build Lab</title>
-<meta name="description" content="Free Elden Ring respec calculator: reallocate eight stats without changing level, compare before and after points, and check same-level respec examples.">
+<meta name="description" content="Free Elden Ring respec calculator: transfer character stat points, fix unspent or over-budget allocations, and plan a same-level rebirth without changing class.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
@@ -19,9 +19,33 @@
 <section class="panel" aria-labelledby="before-title"><h2 id="before-title">Current attributes</h2><p>Enter the stats of your existing character. Its level is calculated automatically.</p><div class="stat-grid" id="before-grid"></div><div class="respec-actions"><button class="btn alt" type="button" id="reset-current">Reset current to class base</button></div></section>
 <section class="panel" aria-labelledby="after-title"><h2 id="after-title">Proposed attributes</h2><p>Plan your new stat distribution. Spend exactly the same number of earned levels to produce a complete respec.</p><div class="stat-grid" id="after-grid"></div><div class="respec-actions"><button class="btn alt" type="button" id="copy-current">Copy current attributes</button><button class="btn alt" type="button" id="reset-proposed">Reset proposed to class base</button></div></section>
 </div>
+<section class="panel respec-quick-edit" aria-labelledby="respec-quick-edit-title">
+ <div class="eyebrow">Faster rebirth planning · no extra levels</div>
+ <h2 id="respec-quick-edit-title">Finish or rebalance your stat allocation</h2>
+ <p>Make an exact same-level adjustment without editing all eight fields by hand. All changes apply only to the proposed attributes above; your current attributes remain untouched.</p>
+ <div class="respec-helper-grid">
+  <div class="respec-helper-item">
+   <h3>Use remaining points / fix an over-budget plan</h3>
+   <p class="note">Add all unspent points, or remove an overage, from one stat. If that stat hits its class minimum or 99, choose another or edit the values manually.</p>
+   <label class="field">Stat to adjust<select id="respec-balance-stat" aria-label="Stat to absorb remaining or over-budget respec points"></select></label>
+   <button class="btn alt" type="button" id="respec-balance-apply">Fix point budget</button>
+  </div>
+  <div class="respec-helper-item">
+   <h3>Move points between attributes</h3>
+   <p class="note">Transfers preserve the proposed level. Use “Copy current attributes” above to start from an exactly balanced build.</p>
+   <div class="input-two">
+    <label class="field">Remove points from<select id="respec-transfer-from"></select></label>
+    <label class="field">Add points to<select id="respec-transfer-to"></select></label>
+   </div>
+   <label class="field">Points to move<input id="respec-transfer-count" type="number" min="1" max="99" step="1" inputmode="numeric" value="5"></label>
+   <button class="btn alt" type="button" id="respec-transfer-apply">Move points</button>
+  </div>
+ </div>
+ <p class="feedback" id="respec-helper-feedback" role="status" aria-live="polite">Choose an action to edit the proposed build. Starting-class minimums and the 99-point cap are always enforced.</p>
+</section>
 <section class="panel results respec-results" aria-labelledby="respec-result-title"><h2 id="respec-result-title">Respec budget</h2><div class="metric-grid"><div class="metric"><div class="metric-label">Current level</div><strong id="current-level">—</strong></div><div class="metric"><div class="metric-label">Proposed level</div><strong id="proposed-level">—</strong></div><div class="metric"><div class="metric-label">Unspent / over budget</div><strong id="remaining-points">—</strong></div></div><strong id="respec-state" class="respec-state" aria-live="polite">—</strong><div class="feedback" id="feedback" role="status" aria-live="polite"></div><div class="respec-actions"><button class="btn" type="button" id="share-respec">Copy comparison URL</button><a class="btn alt" id="respec-build-link" href="../build-planner/" hidden>Edit completed build ↗</a></div></section>
 <!-- VERIFIED_RESPEC_EXAMPLES --><section class="panel info"><h2>Attribute changes</h2><div class="table-wrap"><table class="respec-change-table"><thead><tr><th>Attribute</th><th>Current</th><th>Proposed</th><th>Change</th></tr></thead><tbody id="respec-deltas"></tbody></table></div></section>
-<section class="editorial-grid"><article class="panel info"><h2>How the budget works</h2><p>Your character's current level is its starting-class level plus all attribute points invested above the initial class minimums. A complete respec must redistribute those points without changing the level or violating the initial class minimums or the 99-point attribute cap.</p><p>Unspent points indicate an incomplete respec. A negative balance indicates the proposed stats require additional levels.</p></article><article class="panel info"><h2>Limitations and privacy</h2><p>This tool does not verify the availability of a respec item, access to the rebirth mechanic, temporary buffs, talismans, gear effects, weapon requirements or actual attack ratings. Numbers are calculated entirely within your browser.</p><p>The optional share URL encodes only your class and stats. See the <a href="../validation-status/">accuracy record</a> and <a href="../privacy/">privacy policy</a>.</p></article></section>
+<section class="editorial-grid"><article class="panel info"><h2>How to reallocate stats at the same level</h2><p>First enter all eight current attributes and choose the original starting class. Copy the current allocation, then move points from one attribute to another. For example, the level-11 Wretch worked example moves five Strength points into Dexterity: Strength 15 → 10, Dexterity 10 → 15, and character level stays 11. If the proposed level exceeds the current level, choose a stat to remove the extra points with <strong>Fix point budget</strong>. For an incomplete plan, the same button adds all unspent points to one selected attribute, if the 99 cap allows it.</p><p>These controls are editing shortcuts, not automatic build recommendations or a guarantee that a rebirth item is available in-game.</p><h2>How the budget works</h2><p>Your character's current level is its starting-class level plus all attribute points invested above the initial class minimums. A complete respec must redistribute those points without changing the level or violating the initial class minimums or the 99-point attribute cap.</p><p>Unspent points indicate an incomplete respec. A negative balance indicates the proposed stats require additional levels.</p></article><article class="panel info"><h2>Limitations and privacy</h2><p>This tool does not verify the availability of a respec item, access to the rebirth mechanic, temporary buffs, talismans, gear effects, weapon requirements or actual attack ratings. Numbers are calculated entirely within your browser.</p><p>The optional share URL encodes only your class and stats. See the <a href="../validation-status/">accuracy record</a> and <a href="../privacy/">privacy policy</a>.</p></article></section>
 <nav class="related-tools" aria-label="Related tools"><span class="eyebrow">Keep planning</span><a href="../build-planner/">Build Planner ↗</a><a href="../class-optimizer/">Class Optimizer ↗</a><a href="../level-rune-calculator/">Rune Calculator ↗</a><a href="../equip-load-calculator/">Equip Load ↗</a></nav>
 </main>
 <footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ BUILD LAB</a><p>Unofficial fan-made tools. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy & sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>

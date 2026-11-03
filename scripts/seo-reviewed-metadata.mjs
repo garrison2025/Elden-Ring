@@ -22,7 +22,7 @@ export const SEO_PAGE_INTENT=Object.freeze({
  'weapon-upgrade-calculator':Object.freeze({name:'Elden Ring Smithing Stone Calculator – Regular & Somber Upgrades',kind:'tool',
   description:'Calculate Elden Ring regular and somber Smithing Stones from current to target weapon levels. Plan up to eight weapons, subtract shared inventory and export a checklist.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
-  description:'Reallocate eight character stats without gaining levels. Check before and after point budgets, starting class limits, and three reproducible respec examples.'}),
+  description:'Transfer points between character attributes without gaining levels. Fix remaining or over-budget respec points, compare builds and review starting class minimums.'}),
  'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
   description:'How browser-only Build Lab tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
 });
