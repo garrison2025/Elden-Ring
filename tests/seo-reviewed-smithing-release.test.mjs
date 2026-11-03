@@ -41,13 +41,12 @@ test('one indexed page includes original static fully rendered grade calculation
   'Two weapons, one shared inventory','Somber +8 → +10',
   'Regular +24 → +25','Regular +0 → +6'])assert.ok(published.includes(title),title);
  assert.equal((published.match(/class="smithing-example-table"/g)||[]).length,4);
- assert.equal((published.match(/class="smithing-seo-faq"/g)||[]).length,1);
+ assert.equal((published.match(/class="panel info smithing-seo-faq"/g)||[]).length,1);
  assert.match(published,/96 numbered stones/);
  assert.match(published,/97 total materials/);
  assert.match(published,/10 materials total/);
- assert.match(published,/currently owned/i);
+ assert.match(published,/stones already owned/i);
  assert.match(published,/material checklist, including the quantities/);
- assert.match(published,/../); // page has actual published markup, not just an empty placeholder
  assert.ok(published.includes('https://eldenring.wiki.gg/wiki/Smithing_Stones'));
  assert.ok(published.includes('https://eldenring.wiki.gg/wiki/Somber_Smithing_Stone'));
  assert.doesNotMatch(renderSmithingSeoContent(),/aggregateRating|ratingValue|<script|fake GSC|monthly traffic/);
