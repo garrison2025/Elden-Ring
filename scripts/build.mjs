@@ -4,6 +4,7 @@ import {injectToolNavigation} from './navigation.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {injectBuildSeoExamples} from './build-seo-examples.mjs';
+import {injectBuildTargetBudgetReference} from './build-target-budget-seo.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
 import {injectEnduranceSeoExamples} from './equip-endurance-seo.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
@@ -61,6 +62,8 @@ const runeFile=path.join(dist,'level-rune-calculator','index.html');
 await writeFile(runeFile,injectRuneMilestoneChart(await readFile(runeFile,'utf8')),'utf8');
 const buildSeoFile=path.join(dist,'build-planner','index.html');
 await writeFile(buildSeoFile,injectBuildSeoExamples(await readFile(buildSeoFile,'utf8')),'utf8');
+await writeFile(buildSeoFile,
+ injectBuildTargetBudgetReference(await readFile(buildSeoFile,'utf8')),'utf8');
 for(const slug of ['class-optimizer','equip-load-calculator']){
  const file=path.join(dist,slug,'index.html');
  await writeFile(file,injectClassEquipTables(await readFile(file,'utf8'),slug),'utf8');

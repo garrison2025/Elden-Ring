@@ -546,3 +546,23 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .endurance-example-table td:nth-child(5){min-width:230px}
 @media(max-width:850px){.endurance-target-inputs{grid-template-columns:1fr 1fr}.endurance-target-inputs button{grid-column:1 / -1}}
 @media(max-width:570px){.endurance-target-inputs{grid-template-columns:1fr}.endurance-target-inputs button{grid-column:auto}.endurance-target-results .metric-grid{grid-template-columns:1fr}}
+
+
+/* Single-URL Build target RL125/150/200 budget. No animation or API. */
+.build-target-budget{min-width:0}
+.build-target-budget .field{max-width:220px;margin:14px 0}
+.build-target-budget .workbench-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.build-target-budget .workbench-actions button{min-height:44px}
+.build-target-budget .metric-grid{margin:16px 0}
+.build-target-budget .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:clamp(17px,2vw,22px)}
+.build-target-budget>#build-target-rune-link{margin-top:10px}
+#build-target-summary[hidden]{display:none!important}
+.build-target-budget-reference{margin:20px 0;min-width:0}
+.build-target-budget-reference h3{font:600 clamp(18px,2vw,23px)/1.3 Georgia,serif;margin:24px 0 10px}
+.build-target-budget-reference p{max-width:930px;line-height:1.7}
+.build-target-budget-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.build-target-budget-table{min-width:590px;font-variant-numeric:tabular-nums}
+.build-target-budget-table th,.build-target-budget-table td{padding:11px 14px;text-align:left}
+.build-target-budget-table th:first-child{min-width:135px}
+.build-target-budget-table caption{text-align:left;font-size:12px;color:var(--muted);padding:10px 0}
+@media(max-width:570px){.build-target-budget .workbench-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.build-target-budget .workbench-actions button{padding-inline:4px;font-size:13px}}
