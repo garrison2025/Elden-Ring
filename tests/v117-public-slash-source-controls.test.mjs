@@ -33,7 +33,7 @@ test('two independent pass markers must agree source public no-Slash-input obser
  assert.equal(r.observedSlash150Hits,null);
  assert.deepEqual(r.observedBaselineHits,hits);
  assert.deepEqual(r.sourceDefenseFieldNames,rows(100).map(x=>x.id));
- assert.match(r.note,/Generic Physical Defense 150 is NOT Slash 150/);
+ assert.match(r.note,/no equal-input source sample can be asserted/);
  assert.equal(r.sameInputSlash150ParityEstablished,false);
  assert.equal(r.actualGameClientValidation,false);
  assert.equal(r.rightsAndPublicationApproved,false);
