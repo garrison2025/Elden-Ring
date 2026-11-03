@@ -6,6 +6,7 @@ import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectBuildTargetBudgetReference} from './build-target-budget-seo.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
+import {injectClassRuneScenarios} from './class-rune-seo.mjs';
 import {injectEnduranceSeoExamples} from './equip-endurance-seo.mjs';
 import {injectEquipGoalExamples} from './equip-goal-seo-content.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
@@ -69,6 +70,10 @@ for(const slug of ['class-optimizer','equip-load-calculator']){
  const file=path.join(dist,slug,'index.html');
  await writeFile(file,injectClassEquipTables(await readFile(file,'utf8'),slug),'utf8');
 }
+// Three source-only class/rune comparisons share the exact interactive pure
+// arithmetic on the already indexed Class Optimizer page.
+const classRuneFile=path.join(dist,'class-optimizer','index.html');
+await writeFile(classRuneFile,injectClassRuneScenarios(await readFile(classRuneFile,'utf8')),'utf8');
 // Endurance estimate examples are computed once at build time on the ALREADY
 // approved Equip Load page from its prior read-only source observations.
 const equipFile=path.join(dist,'equip-load-calculator','index.html');

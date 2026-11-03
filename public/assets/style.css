@@ -617,3 +617,23 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 #equip-goals-feedback[data-state=error]{color:var(--danger)}
 #equip-goals-feedback[data-state=source-only]{font-weight:600}
 @media(max-width:570px){.equip-weight-goals{padding:17px}.equip-goals-table,.equip-goals-example-table{min-width:780px}}
+
+/* Class Optimizer: legible side-by-side objectives, touch-friendly actions.
+ * Transitions are not required to read results and honor reduced motion. */
+.class-sort-field{margin-top:18px;max-width:430px}
+.class-sort-field select{width:100%}
+.class-rune-table{max-width:100%;margin-top:18px;overscroll-behavior-x:contain}
+.class-rune-table table{min-width:740px}
+.class-rune-table td,.class-rune-table th{font-variant-numeric:tabular-nums;white-space:nowrap}
+.class-rune-table th[scope="row"]{color:var(--text)}
+.class-rune-table tbody tr:first-child{background:#263831}
+.class-rune-table tbody tr:hover{background:#202c32}
+.class-plan-link{display:inline-flex;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 8px;border:1px solid #806b48;border-radius:8px;color:var(--gold);text-decoration:none;font-weight:700}
+.class-plan-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+body[data-page="class"] .tool-layout > .panel{min-width:0}
+body[data-page="class"] .class-rune-table{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto}
+body[data-page="class"] .class-rune-table table{width:max-content;min-width:760px}
+.class-rune-example-table{min-width:620px}
+.class-rune-example-table td,.class-rune-example-table th{vertical-align:middle}
+.class-rune-example-table .btn{min-height:44px;min-width:100px;white-space:nowrap}
+@media(max-width:570px){.class-sort-field{max-width:100%}.class-rune-table{margin-inline:0}.class-rune-table table{min-width:760px}}
