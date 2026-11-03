@@ -83,7 +83,7 @@ The known one-point Icerind Hatchet site mismatch (real v1.17 UI 184 vs old sour
 - **Current Regulation 1.17.3 spell FP cross-source audit:** 10 individually sourced spell examples have 7 legacy agreements, **2 outdated FP costs** (Black Flame 15 → 18, Ranni's Dark Moon 62 → 57), 1 exact-name absence (Catch Flame) and an explicitly reviewed Terra Magicus → Terra Magica rename. The 169-entry older community source is **NOT a current-version approved spell database**. The current public site rejects automated CI HTML fetch with HTTP 410; we do not bypass this or invent full 214-row parity. [Details](docs/CURRENT_1173_SPELL_FP_LEGACY_TEN_CASE_AUDIT_20261101.md).
 - **Spell and enemy schema limitations:** pinned community source contains 71 sorceries, 98 incantations, 87 talismans, 106 bosses and 115 creatures. This source has no numeric spell scaling, per-talisman effect stacking or enemy per-type defense/negation fields; a roster is not a PvE combat simulator. [Source](docs/SPELL_TALISMAN_ENEMY_PINNED_SOURCE_COVERAGE_20261101.md).
 
-These tests are intentionally **evidence-tiered**, not a claim of 100% numerical validation, accurate spell/damage models or game-data redistribution rights. The reviewed main-branch Cloudflare production build allows indexing only eleven separately approved routes; unverified combat and research tools remain noindexed.
+These tests are intentionally **evidence-tiered**, not a claim of 100% numerical validation, accurate spell/damage models or game-data redistribution rights. The reviewed main-branch Cloudflare production build allows indexing only eleven separately approved routes; all research and unverified combat routes remain noindexed.
 
 ## Latest usability work (2026-10-30)
 

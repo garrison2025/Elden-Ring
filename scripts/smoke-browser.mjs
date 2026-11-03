@@ -324,7 +324,6 @@ try{
  assert.match(requirementsCss.title,/Elden Ring Weapon Requirements Calculator/);
  await navigate('/');
  console.log('[RESEARCH CSS BROWSER] Research routes and independently published requirements keep the correct styles.');
- Three research layouts render with their dedicated stylesheet; indexed homepage does not load it.');
  // Google-facing navigation favors indexed calculators; research remains
  // one deliberate click from the homepage rather than sitewide tool menus.
  const navUrls=await evaluate(`[...document.querySelectorAll('.header-more-list a')]
