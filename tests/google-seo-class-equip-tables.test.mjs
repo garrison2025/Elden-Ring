@@ -9,7 +9,9 @@ import {
 } from '../scripts/seo-class-equip-tables.mjs';
 import {SEO_PAGE_INTENT} from '../scripts/seo-reviewed-metadata.mjs';
 const read=p=>readFileSync(new URL('../public/'+p+'/index.html',import.meta.url),'utf8');
-const cls=read('class-optimizer'),equip=read('equip-load-calculator'),app=readFileSync(new URL('../public/src/app.mjs',import.meta.url),'utf8');
+const cls=read('class-optimizer'),equip=read('equip-load-calculator');
+const classApp=readFileSync(new URL('../public/src/class-app.mjs',import.meta.url),'utf8');
+const equipApp=readFileSync(new URL('../public/src/equip-app.mjs',import.meta.url),'utf8');
 const build=readFileSync(new URL('../scripts/build.mjs',import.meta.url),'utf8');
 test('class table is exactly 10 source classes plus clearly disclosed separate 2 DLC-only origins',()=>{
  const bases=baseOriginRows(),optional=optionalOriginRows();
@@ -79,12 +81,12 @@ test('static HTML is available before client JavaScript, no new keyword doorway 
  assert.ok(!builtEquip.includes('href="?weight='));
 });
 test('click controls are opt-in only, original calc receives input with no state or link mutation',()=>{
- assert.match(app,/sourceTable\.addEventListener\('click',event=>/);
- assert.match(app,/const cls=CLASSES\.find\(x=>!x\.dlc&&x\.name===target\.dataset\.classTarget\)/);
- assert.match(app,/statInputs\(grid,\[\.\.\.cls\.stats\]\);render\(\)/);
- assert.match(app,/chart\.addEventListener\('click',event=>/);
- assert.match(app,/loadTier\(weight,max\)\.tier!=='Medium'/);
- assert.match(app,/\$\('#max-load'\)\.value=String\(max\)/);
- assert.match(app,/\$\('#gear-weight'\)\.value=weight\.toFixed\(1\)/);
- assert.match(app,/The separate equipment-slot editor and local saves were not modified/);
+ assert.match(classApp,/sourceTable\.addEventListener\('click',event=>/);
+ assert.match(classApp,/const cls=CLASSES\.find\(x=>!x\.dlc&&x\.name===target\.dataset\.classTarget\)/);
+ assert.match(classApp,/statInputs\(grid,\[\.\.\.cls\.stats\]\);render\(\)/);
+ assert.match(equipApp,/chart\.addEventListener\('click',event=>/);
+ assert.match(equipApp,/loadTier\(weight,max\)\.tier!=='Medium'/);
+ assert.match(equipApp,/\$\('#max-load'\)\.value=String\(max\)/);
+ assert.match(equipApp,/\$\('#gear-weight'\)\.value=weight\.toFixed\(1\)/);
+ assert.match(equipApp,/The separate equipment-slot editor and local saves were not modified/);
 });

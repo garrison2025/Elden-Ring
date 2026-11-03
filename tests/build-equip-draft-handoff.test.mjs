@@ -87,7 +87,7 @@ test('unknown items or unwearable equipment cannot emit an exact-weight transfer
 test('destination shows read-only draft first and demands an explicit click before using either calculator',()=>{
  const html=source('public/equip-load-calculator/index.html');
  const app=source('public/src/equip-draft-handoff-app.mjs');
- const core=source('public/src/app.mjs');
+ const core=source('public/src/equip-app.mjs');
  const css=source('public/assets/style.css');
  for(const key of ['draft-build-equipment','equip-draft-weight','equip-draft-max',
   'equip-draft-use-roll','equip-draft-use-endurance','equip-draft-feedback'])
