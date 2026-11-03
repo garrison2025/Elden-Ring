@@ -53,7 +53,6 @@ test('stat calculator remains source-limited while now allowed for production se
  assert.ok(build.includes("'stat-calculator'"));
  assert.ok(build.includes('PUBLIC_RESEARCH_PAGE_DESCRIPTIONS'));
  assert.ok(readFileSync(new URL('scripts/seo-public-research.mjs',source),'utf8').includes('combined-build and current-patch accuracy are limited'));
- assert.ok(!build.includes('"stat-calculator"'));
  assert.match(app,/compareObservedStats/);
  assert.match(app,/statStepPreview/);
 });

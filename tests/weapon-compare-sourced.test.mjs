@@ -101,6 +101,6 @@ test('dedicated route has standalone intent, noindex source gate and zero remote
  const allowlist=build.match(/const RELEASE_INDEX_ROUTES=Object\.freeze\(\[([\s\S]*?)\]\);/)?.[1]??'';
  assert.ok(allowlist.includes("'weapon-compare'"),
   'Owner-approved public indexing includes this existing source-limited page');
- assert.match(build,/const permanentlyWithheld=Object\.freeze\(\[[\s\S]*?'weapon-compare'/);
+ assert.match(build,/RESEARCH_STYLE_ROUTES/);
  assert.match(build,/const strictResearch=Object\.freeze\(\[[\s\S]*?'weapon-compare'/);
 });

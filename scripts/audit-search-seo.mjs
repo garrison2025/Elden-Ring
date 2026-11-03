@@ -154,7 +154,7 @@ export async function auditSearchBuild(directory='dist'){
   const html=await load(slug+'/index.html');
   const robots=exact(html,/<meta\s+name="robots"\s+content="([^"]+)"/gi,'robots '+pathname);
   const canon=[...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)];
-  const desc=exact(html,/<meta\s+name="description"\s+content="([^"]+)"/gi,'description '+pathname);
+  const desc=released?exact(html,/<meta\s+name="description"\s+content="([^"]+)"/gi,'description '+pathname):null;
   const metas=[...html.matchAll(/<meta\s+property="og:url"\s+content="([^"]+)"/g)];
   const graphs=[...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   if(released){

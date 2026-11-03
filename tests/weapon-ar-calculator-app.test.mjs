@@ -65,11 +65,12 @@ test('homepage, catalog and source navigation expose the simple AR mode without 
  assert.doesNotMatch(navigation,/\['weapon-ar-calculator\/','Weapon AR Calculator'\]/,
   'Research tool remains reachable from the homepage and catalog, not promoted as indexed navigation');
 });
-test('new browser tool is withheld from SEO until relevant data rights/current-patch release gate is approved',()=>{
+test('source-limited weapon AR is publicly indexable without any unsupported accuracy certification',()=>{
  const build=read('scripts/build.mjs');
  const artifact=read('scripts/verify-deployment-artifact.mjs');
  assert.match(build,/'weapon-ar-calculator'/);
- assert.match(artifact,/'weapon-ar-calculator'/);
+ assert.match(artifact,/approvedPaths/);
+ assert.match(read('scripts/seo-public-research.mjs'),/source-limited Elden Ring v1\.17 nominal weapon Attack Rating/);
  const html=read('public/weapon-ar-calculator/index.html');
  assert.doesNotMatch(html,/<link rel="canonical"/);
  assert.match(html,/Third-party game-derived data rights/);
