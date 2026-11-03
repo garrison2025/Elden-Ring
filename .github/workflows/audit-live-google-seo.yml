@@ -1,0 +1,19 @@
+name: Live Google SEO smoke (manual)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-production-http:
+    name: Verify production HTTP SEO behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live site (read-only, no API key)
+        run: npm run audit:live-seo
