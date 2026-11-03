@@ -132,7 +132,7 @@ export async function auditLiveSeo({
  return report;
 }
 
-if(process.argv[1]&&process.argv[1].endsWith('/audit-live-seo.mjs')){
+if(process.argv[1]&&process.argv[1].endsWith('audit-live-seo.mjs')){
  auditLiveSeo().then(report=>{
   console.log(JSON.stringify(report,null,2));
   if(!report.passed)process.exitCode=1;
