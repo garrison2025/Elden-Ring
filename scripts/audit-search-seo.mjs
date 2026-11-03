@@ -5,7 +5,7 @@
 import {readFile,stat,access,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-const origin='https://elden-ring-5i9.pages.dev';
+const origin='https://eldenringcalculator.com';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'];
 const routePath=s=>s?'/'+s+'/':'/';
 const decode=s=>String(s).replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
@@ -80,6 +80,9 @@ export async function auditSearchBuild(directory='dist'){
      throw Error('[SEO AUDIT] Visible breadcrumb does not match JSON-LD '+key);
    }
   }
+  const contact='<a href="mailto:contact@eldenringcalculator.com">Contact</a>';
+  if(!html.includes('<div class="footer-links">')||!html.includes(contact))
+   throw Error('[SEO AUDIT] Missing standard support contact on '+key);
   result.reviewedPages.push({path:key,title,h1,descriptionLength:desc.length,robots});
  }
  const home=await load('index.html');

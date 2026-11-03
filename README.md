@@ -2,7 +2,7 @@
 
 A free, static, privacy-conscious calculator website. No API keys, backend, payments or database.
 
-**Cloudflare preview deployed:** https://elden-ring-5i9.pages.dev/. Eight standalone calculators/planners are implemented, with some research-stage pages deliberately noindexed. Public indexing is not yet enabled.
+**Production canonical domain:** https://eldenringcalculator.com/ (owner-provided; live Pages binding/TLS pending external verification). Existing GitHub Pages deployment: https://elden-ring-5i9.pages.dev/ (old host; set up a 301 using Cloudflare Bulk Redirects). Exactly ten reviewed pages are allowed to index; research-stage tools remain noindexed. Contact: contact@eldenringcalculator.com.
 
 **Not production-validated:** Real Weapon AR (research profiles only), real opponent damage, actual in-game armor optimization, spell scaling and full equipment simulation. The AR test fixture is explicitly fictional and the page is `noindex`.
 
@@ -25,10 +25,12 @@ Visit `http://localhost:8080` and try every calculator. Viewing the HTML directl
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Node.js 20+.
-- Research builds remain site-wide `noindex` even if `SITE_URL` is configured. Robots allow crawlers to read the `noindex` directive; sitemap is withheld. Never set `RELEASE_INDEX_APPROVED=1` without independently approved release gates.
-- Before public launch, set `SITE_URL=https://your-real-https-domain.example` in Cloudflare's build environment and rebuild. Use the final canonical origin, without a trailing slash. This emits canonical URLs, a sitemap and public robots directives. Verify the deployed output and GSC before announcing it.
+- The `main` branch generates released SEO URLs under **https://eldenringcalculator.com** from `PRODUCTION_ORIGIN` in `scripts/build.mjs`. Merely setting `SITE_URL` in Cloudflare does **not** override the production-main origin.
+- Branch previews and local research builds remain `noindex` by default; the exact existing ten-route index allowlist is unchanged.
+- In **Cloudflare Workers & Pages → existing project → Custom domains**, verify the apex domain is shown as **Active**. A Cloudflare DNS zone alone does not prove a Pages custom-domain binding.
+- Configure Cloudflare **Bulk Redirects** separately for `elden-ring-5i9.pages.dev` → `https://eldenringcalculator.com` (301, preserve path/query). A static `_redirects` catch-all would also affect the new custom host and can create redirect loops.
 
-**Do not use the example domain as your SITE_URL.** The repo does not choose or register a domain. Cloudflare Pages is connected to `main` and is serving the preview at `https://elden-ring-5i9.pages.dev/`. Do not change indexing until production release checks pass.
+Full launch, email and GSC checklist: [SEO/GEO domain migration guide](docs/SEO-GEO-DOMAIN-LAUNCH-CHECKLIST.md).
 
 ## Accuracy and game-data rules
 
