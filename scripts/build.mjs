@@ -7,6 +7,7 @@ import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
 import {injectSoftCapsReference} from './soft-caps-seo-page.mjs';
+import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
@@ -67,6 +68,10 @@ const respecFile=path.join(dist,'respec-planner','index.html');
 await writeFile(respecFile,injectRespecSeoContent(await readFile(respecFile,'utf8')),'utf8');
 const softFile=path.join(dist,'soft-caps','index.html');
 await writeFile(softFile,injectSoftCapsReference(await readFile(softFile,'utf8')),'utf8');
+// Crawlable, standalone Smithing examples use the exact same independent
+// material math as the visitor tool; no duplicated per-keyword URLs.
+const smithingFile=path.join(dist,'weapon-upgrade-calculator','index.html');
+await writeFile(smithingFile,injectSmithingSeoContent(await readFile(smithingFile,'utf8')),'utf8');
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
