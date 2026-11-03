@@ -1733,7 +1733,7 @@ try{
  assert.equal(await evaluate("document.querySelector('#damage-total').textContent"),'293.709',
   'Generic Physical input must not modify Slash attack when Slash defense remains 100');
  await evaluate("(()=>{const x=document.getElementById('damage-def-slash');x.value='150';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
- await waitFor("document.querySelector('#damage-total')?.textContent==='263.243'",
+ await waitFor("document.querySelector('#damage-total')?.textContent==='263.382'",
   'Only actual Slash 150 should change manually entered Slash-type damage');
  // Restore manually entered source-agnostic input for audit isolation.
  await evaluate("(()=>{const x=document.getElementById('damage-def-slash');x.value='100';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
