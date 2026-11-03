@@ -1792,6 +1792,28 @@ try{
  assert.ok(withheldSlash150.site.every(x=>x==='— (not observed)'));
  assert.ok(withheldSlash150.deltas.every(x=>x==='— (no site match)'));
  assert.match(withheldSlash150.message,/NO EQUIVALENT WEBSITE SAMPLE/);
+ // Public-source sensitivity ledger is a separate READ-ONLY evidence display:
+ // two fresh source experiments (Slash150, raw negation 0.500), each double
+ // browser observed. The older source baseline did NOT capture all enemy fields.
+ await waitFor("document.querySelectorAll('#damage-reactivity-rows tr').length===3",
+  'Three source-site evidence contexts must be rendered without visitor API');
+ const reactivity=await evaluate("({rows:[...document.querySelectorAll('#damage-reactivity-rows tr')].map(tr=>[...tr.children].map(x=>x.textContent)),urls:[...document.querySelectorAll('#damage-reactivity-rows tr a')].map(x=>x.href),status:document.getElementById('damage-reactivity-status').textContent,caveat:document.getElementById('damage-reactivity-caveat').textContent,bodyWidth:document.documentElement.scrollWidth,viewport:innerWidth,tableScroll:document.querySelector('.damage-reactivity-table-wrap').scrollWidth})");
+ assert.deepEqual(reactivity.rows.map(x=>x.slice(2,6)),[
+  ['294','298','389','526'],
+  ['294','298','389','526'],
+  ['294','298','389','526']
+ ]);
+ assert.deepEqual(reactivity.urls.map(x=>x.split('/').at(-1)),[
+  '41379244818','41553272189','41555430297'
+ ]);
+ assert.match(reactivity.rows[2][1],/raw 0.500 \(units unverified\)/);
+ assert.match(reactivity.rows[0][1],/not fully captured/);
+ assert.match(reactivity.caveat,/Do not infer 0.500 means 50%/);
+ assert.match(reactivity.status,/Source input reactivity, raw negation units and actual in-game damage remain UNVERIFIED/);
+ assert.ok(reactivity.bodyWidth<=reactivity.viewport+5,
+  'Source input ledger horizontally scrolls within its own table on 375px viewport: '+JSON.stringify(reactivity));
+ console.log('[DAMAGE SOURCE WEBSITE REACTIVITY LEDGER BROWSER] 3 source contexts x 4 unchanged real site hit values, two fresh independently observed target edits, raw input units/game parity withheld, source links, mobile PASS.');
+
  const afterAudit=await evaluate("({weaponAR:document.getElementById('damage-attack-physical').value,mv:document.getElementById('damage-mv').value,type:document.getElementById('damage-physical-type').value,generic:document.getElementById('damage-def-physical').value,slash:document.getElementById('damage-def-slash').value})");
  assert.deepEqual(afterAudit,{weaponAR:auditBefore.weaponAR,mv:auditBefore.mv,type:auditBefore.type,generic:auditBefore.generic,slash:auditBefore.slash},
   'Read-only source audit must never mutate current player damage profile');
