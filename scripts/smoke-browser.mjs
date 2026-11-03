@@ -2312,6 +2312,14 @@ try{
  // Google-facing rune chart must be visible in HTML even before JS executes.
  // JS only enhances it with user-initiated target selection and no new URLs.
  await navigate('/level-rune-calculator/');
+ const runeGraph=await evaluate(`({
+  entry:document.querySelector('script[type="module"]')?.getAttribute('src'),
+  importedHeavy:performance.getEntriesByType('resource').some(x=>x.name.endsWith('/src/app.mjs')),
+  initial:document.querySelector('#rune-total')?.textContent
+ })`);
+ assert.equal(runeGraph.entry,'../src/rune-app.mjs','Rune page must load its route-specific module');
+ assert.equal(runeGraph.importedHeavy,false,'Rune must not download Build Planner app.mjs');
+ assert.notEqual(runeGraph.initial,'—','Rune math must initialize from its original source formula');
  await waitFor("document.querySelectorAll('#rune-level-chart tbody tr').length===25",
   'Build-generated 25-row rune cost chart is present in the real browser');
  assert.equal(await evaluate("document.querySelector('[data-cumulative-rune-level=\"125\"]').textContent"),'3,984,881');
