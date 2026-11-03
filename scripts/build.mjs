@@ -5,6 +5,7 @@ import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
+import {injectEnduranceSeoExamples} from './equip-endurance-seo.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
 import {injectSoftCapsReference} from './soft-caps-seo-page.mjs';
 import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
@@ -64,6 +65,10 @@ for(const slug of ['class-optimizer','equip-load-calculator']){
  const file=path.join(dist,slug,'index.html');
  await writeFile(file,injectClassEquipTables(await readFile(file,'utf8'),slug),'utf8');
 }
+// Endurance estimate examples are computed once at build time on the ALREADY
+// approved Equip Load page from its prior read-only source observations.
+const equipFile=path.join(dist,'equip-load-calculator','index.html');
+await writeFile(equipFile,injectEnduranceSeoExamples(await readFile(equipFile,'utf8')),'utf8');
 const respecFile=path.join(dist,'respec-planner','index.html');
 await writeFile(respecFile,injectRespecSeoContent(await readFile(respecFile,'utf8')),'utf8');
 const softFile=path.join(dist,'soft-caps','index.html');
