@@ -65,7 +65,7 @@ const row=(title,quantity,definition)=>
 export function catalogEvidenceRow(evidence){
  const c=evidence.counts;
  return '<tr data-catalog-audit-row><td>Community weapon catalog ('+
-  c.total+' entries)</td><td>Research / noindex</td><td>'+
+  c.total+' entries)</td><td>Published / source-limited</td><td>'+
   c.baseGame+' legacy/base-game references, '+c.dlc+' Shadow of the Erdtree references and '+
   c.tarnishedPack+' Tarnished Pack armaments; '+
   c.dlcBaseAttackSourced+' Shadow of the Erdtree entries have attributed +0 base-attack facts. '+

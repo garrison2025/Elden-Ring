@@ -161,6 +161,13 @@ export async function auditSearchBuild(directory='dist'){
    if(robots!=='index,follow'||canon.length!==1||canon[0][1]!==origin+pathname||
      desc.length<70||desc.length>260||metas.length!==1||metas[0][1]!==origin+pathname||graphs.length!==1)
     throw Error('[SEO AUDIT] Research page failed open-index SEO metadata: '+pathname);
+   const title=clean(exact(html,/<title>([\s\S]*?)<\/title>/gi,'title '+pathname));
+   const h1=clean(exact(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi,'H1 '+pathname));
+   if(title.length<18||title.length>90||h1.length<12||titles.has(title)||descs.has(desc))
+    throw Error('[SEO AUDIT] Duplicate or invalid research title, H1 or description: '+pathname);
+   titles.add(title);descs.add(desc);
+   const ogTitle=exact(html,/<meta\s+property="og:title"\s+content="([^"]+)"/gi,'og:title '+pathname);
+   if(ogTitle!==title)throw Error('[SEO AUDIT] Research OG title drift: '+pathname);
    const graph=JSON.parse(graphs[0][1])['@graph'];
    if(graph.find(x=>x['@type']==='WebPage')?.url!==origin+pathname)
     throw Error('[SEO AUDIT] Research structured WebPage canonical mismatch: '+pathname);
