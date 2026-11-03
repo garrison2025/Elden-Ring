@@ -1,4 +1,5 @@
 import {materialCatalog,planUpgradeMaterials,materialsCsv} from './upgrade-materials.mjs';
+import {singleMissingStonesText,combinedMissingStonesText} from './smithing-missing-checklist.mjs';
 import {parseCatalogSmithingHandoff} from './upgrade-catalog-handoff.mjs';
 import {planWeaponUpgradeBasket,weaponUpgradeBasketCsv} from './upgrade-multi-weapon.mjs';
 import {parseBuildSmithingIds,resolveBuildSmithingWeapons} from './build-smithing-handoff.mjs';
@@ -10,6 +11,32 @@ let latest=null;
 const feedback=(text,bad=false)=>{el('upgrade-feedback').textContent=text;el('upgrade-feedback').className=bad?'feedback bad':'feedback';};
 const escapeText=x=>String(x);
 function make(tag,content){const n=document.createElement(tag);if(content!==undefined)n.textContent=String(content);return n;}
+/** Browser clipboard is optional; failure reveals a selectable text preview. */
+async function copySmithingText(text,detailsId,previewId,feedbackId){
+ const preview=el(previewId),details=el(detailsId),message=el(feedbackId);
+ preview.value=text;
+ try{
+  if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function')
+   throw new Error('Clipboard permission unavailable');
+  await navigator.clipboard.writeText(text);
+  message.textContent='Missing-only stone checklist copied. This is a local text summary, not an item-location guide.';
+ }catch{
+  details.open=true;
+  preview.focus();
+  preview.select();
+  message.textContent='Clipboard access is unavailable here. The full missing-only list is selected below; copy it manually.';
+ }
+}
+function renderSingleMissing(){
+ const button=el('upgrade-copy-missing'),preview=el('upgrade-missing-preview');
+ button.disabled=!latest;
+ preview.value=latest?singleMissingStonesText(latest):'';
+}
+el('upgrade-copy-missing').addEventListener('click',()=>{
+ if(!latest)return;
+ void copySmithingText(singleMissingStonesText(latest),'upgrade-missing-details',
+  'upgrade-missing-preview','upgrade-copy-feedback');
+});
 function rebuildFields(){
  const track=el('upgrade-track').value,max=track==='regular'?25:10;
  const from=el('upgrade-from'),to=el('upgrade-to');
@@ -66,6 +93,7 @@ function calculate(){
   el('export-list').disabled=false;
   feedback('All quantities calculated locally. Owned stones are optional; no inventory is uploaded.');
  }catch(e){feedback(e.message,true);}
+ renderSingleMissing();
 }
 el('upgrade-track').addEventListener('change',rebuildFields);
 for(const key of ['upgrade-from','upgrade-to'])el(key).addEventListener('input',calculate);
@@ -175,9 +203,20 @@ function readMultiRows(){
    from:getField('from').value,to:getField('to').value};
  });
 }
+function renderMultiMissing(){
+ const button=el('multi-copy-missing'),preview=el('multi-missing-preview');
+ button.disabled=!latestBasket;
+ preview.value=latestBasket?combinedMissingStonesText(latestBasket):'';
+}
+el('multi-copy-missing').addEventListener('click',()=>{
+ if(!latestBasket)return;
+ void copySmithingText(combinedMissingStonesText(latestBasket),'multi-missing-details',
+  'multi-missing-preview','multi-copy-feedback');
+});
 function calculateMulti(){
  latestBasket=null;el('multi-upgrade-results').hidden=true;
  el('multi-export').disabled=true;
+ renderMultiMissing();
  if(!multiRows.children.length){
   multiFeedback('Add your current single-weapon plan or a manually specified weapon.');
   return;
@@ -207,6 +246,7 @@ function calculateMulti(){
   }
   el('multi-upgrade-results').hidden=false;
   el('multi-export').disabled=false;
+  renderMultiMissing();
   multiFeedback('Combined '+result.weaponCount+
    ' player-specified weapon plan(s). Verify each track and current level in-game.');
  }catch(error){
