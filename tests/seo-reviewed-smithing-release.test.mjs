@@ -40,7 +40,7 @@ test('one indexed page includes original static fully rendered grade calculation
   'Smithing Stone calculator: common questions',
   'Two weapons, one shared inventory','Somber +8 → +10',
   'Regular +24 → +25','Regular +0 → +6'])assert.ok(published.includes(title),title);
- assert.equal((published.match(/class="smithing-example-table"/g)||[]).length,4);
+ assert.equal((published.match(/class="datatable smithing-example-table"/g)||[]).length,4);
  assert.equal((published.match(/class="panel info smithing-seo-faq"/g)||[]).length,1);
  assert.match(published,/96 numbered stones/);
  assert.match(published,/97 total materials/);
