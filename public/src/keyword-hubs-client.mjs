@@ -2,7 +2,7 @@
  * Small local UI enhancements for independently useful keyword-topic pages.
  * Never auto-fetch off-site sources or claim game-client verification.
  */
-import {loadPinnedArmorSource} from './armor-source-optin.mjs';
+// Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
 const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=String(value??'Unknown');return n;};
@@ -80,6 +80,7 @@ if(page==='hub-armor'){
  button.addEventListener('click',async()=>{
   button.disabled=true;status.textContent='Fetching only the pinned external numeric armor reference after your click…';
   try{
+   const {loadPinnedArmorSource}=await import('./armor-source-optin.mjs');
    const result=await loadPinnedArmorSource(fetch);
    if(result.count!==568||!Array.isArray(result.armors)||result.armors.length<568)
     throw Error('The published pinned armor snapshot changed');

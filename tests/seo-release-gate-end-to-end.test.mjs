@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from '../scripts/seo-public-research.mjs';
-const ROUTES=Object.freeze(["","about","armor-optimizer","build-planner","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","stat-calculator","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator"]);
+const ROUTES=Object.freeze(["","about","armor-optimizer","armor","build-planner","builds","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","great-runes","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","spell-scaling-calculator","spells","stat-calculator","talismans","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator","weapons"]);
 const site='https://elden-test.example.org';
 const url=s=>s?'/'+s+'/':'/';
 async function fixture(approved,cloudflareBranch=''){
@@ -20,7 +20,7 @@ async function fixture(approved,cloudflareBranch=''){
  assert.equal(out.status,0,out.stdout+'\n'+out.stderr);
  return tmp;
 }
-test('explicitly approved public build indexes exactly all 25 existing pages',async()=>{
+test('explicitly approved public build indexes exactly all 32 existing pages',async()=>{
  const tmp=await fixture(true);
  try{
   const dist=join(tmp,'dist');
@@ -35,22 +35,22 @@ test('explicitly approved public build indexes exactly all 25 existing pages',as
    assert.match(html,/<meta name="description" content="[^"]+">/,path);
    assert.match(html,/<script type="application\/ld\+json">/,path);
   }
-  assert.equal(Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS).length,14);
+  assert.equal(Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS).length,21);
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
   assert.deepEqual(info.indexedRoutes,ROUTES.map(url).sort());
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
-test('Cloudflare main publishes all 25 even without manual flag',async()=>{
+test('Cloudflare main publishes all 32 even without manual flag',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
-  assert.equal(info.releaseMode,'cloudflare-main-all-twentyfive-routes');
-  assert.equal(info.indexedRoutes.length,25);
+  assert.equal(info.releaseMode,'cloudflare-main-all-thirtytwo-routes');
+  assert.equal(info.indexedRoutes.length,32);
   assert.equal(await readFile(join(dist,'_headers'),'utf8'),'');
   const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,25);
+  assert.equal((sitemap.match(/<loc>/g)||[]).length,32);
   assert.ok(sitemap.includes('https://eldenringcalculator.com/weapon-compare/'));
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
