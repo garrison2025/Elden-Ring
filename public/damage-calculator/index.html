@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10161d"><meta name="robots" content="noindex,follow">
-<title>Elden Ring Damage Calculator – Defense, Negation & DPS | Elden Ring Calculator</title>
+<title>Elden Ring Damage Calculator – Defense, Negation & DPS</title>
 <meta name="description" content="Preview Elden Ring damage per hit and estimated DPS with manual attack rating, motion value, enemy defense and negation per damage type. Free browser-only calculator.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
@@ -18,7 +18,7 @@
 <div class="eyebrow">Damage Lab / Community defense model</div>
 <h1>From weapon AR.<br><em>To damage per hit.</em></h1>
 <p>Enter attack rating, enemy defenses and damage negation to see how a hit changes across five independent damage channels. Adjust motion value and attack speed to estimate DPS. Calculations stay in your browser.</p>
-<span class="pill">Free · No account · No API · Research preview / noindex</span>
+<span class="pill">Free · No account · No API · Source-limited damage model</span>
 </section>
 <nav class="damage-journey" aria-label="Damage workflow steps">
 <a href="#damage-ar-entry"><span>01</span> Weapon AR</a>
@@ -534,7 +534,14 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 </div>
 <p id="damage-recheck-summary" class="note"></p>
 </div>
-<p class="note"><strong>Strict evidence boundary:</strong> calculations and derived values inconsistent with the exported inputs are rejected, not quietly repaired. JSON alone cannot authenticate an edited source observation, date, metadata or screenshot hash without an independent original. A complete SHA-256 match means only that the same two files were selected; it does not confirm the screenshots depict a genuine game session, show the claimed enemy/weapon or cover every hit. Original video and full scenario context still need human independent examination before any actual game-client golden can be considered. Every record stays <code>UNREVIEWED</code>; Damage Calculator stays <code>noindex</code>.</p>
+<p class="note"><strong>Strict evidence boundary:</strong> calculations and derived values inconsistent with the exported inputs are rejected, not quietly repaired. JSON alone cannot authenticate an edited source observation, date, metadata or screenshot hash without an independent original. A complete SHA-256 match means only that the same two files were selected; it does not confirm the screenshots depict a genuine game session, show the claimed enemy/weapon or cover every hit. Original video and full scenario context still need human independent examination before any actual game-client golden can be considered. Every submitted record stays <code>UNREVIEWED</code> until separately validated. Search eligibility is independent of gameplay certification.</p>
+</section>
+<section class="panel damage-method" id="damage-source-validation">
+<h2>How we check damage numbers</h2>
+<p><strong>Archived reference-site observations:</strong> a narrow v1.17 case uses Uchigatana Standard +25, one-handed, physical AR 376 and four selected actions. The four <em>Tarnished.dev</em> website hit readouts are <strong>294, 298, 389 and 526</strong>, in the source scenario reported in the audit. They are website observations, <strong>not</strong> Regulation 1.17.3 game-client goldens.</p>
+<p><strong>Rounding comparison:</strong> under the archived slash-defense-100 context, the continuous-input model matches <strong>3 of 4</strong> site readouts; an integer-before-defense candidate matches <strong>4 of 4</strong>. This does not prove the alternate rounding mechanic is universal. An independently reloaded slash-defense-150 browser scenario produced unchanged site readouts while the local model predicted different results; that discrepancy remains open, not quietly marked as an exact game match.</p>
+<p><strong>Boundaries:</strong> game-client accuracy, third-party numerical data rights, complete action motion data, enemy profiles, buff activation, animation timing and status buildup are independently unresolved. The live model requires player-supplied AR, defense and negation; it does not certify a named boss encounter.</p>
+<p>Evidence: <a href="https://github.com/garrison2025/Elden-Ring/blob/main/docs/DAMAGE_V117_FOUR_ACTION_ROUNDING_AUDIT_20261103.md" target="_blank" rel="noopener noreferrer">four-action numeric audit</a> · <a href="https://github.com/garrison2025/Elden-Ring/blob/main/docs/DAMAGE_V117_FRESH_SLASH150_FIRST_RENDER_20261103.md" target="_blank" rel="noopener noreferrer">fresh slash-defense browser audit</a> · <a href="../weapon-ar-calculator/">weapon AR provenance</a>.</p>
 </section>
 <section class="panel damage-method">
 <h2>How this preview works</h2>
