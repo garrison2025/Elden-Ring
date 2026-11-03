@@ -11,7 +11,7 @@ import {
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const page=read('public/class-optimizer/index.html');
-const app=read('public/src/app.mjs');
+const app=read('public/src/class-app.mjs');
 const build=read('scripts/build.mjs');
 
 test('ten original classes share existing minimum-level engine; runes use own starting level',()=>{
