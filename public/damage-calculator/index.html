@@ -508,6 +508,34 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 <div class="table-wrap"><table class="datatable"><thead><tr><th>Landed hit</th><th>Move</th><th>Experimental prediction</th><th>Observed total</th><th>Observed − prediction</th><th>Phase</th></tr></thead><tbody id="damage-evidence-rows"></tbody></table></div>
 <p class="note"><strong>Release gate:</strong> exports are explicitly <code>UNREVIEWED-PLAYER-COMBAT-TRANSCRIPTION</code>, not approved fixtures. Original footage, game version, weapon stats, enemy state, actual hit count and damage readout must be independently checked before any result can be considered a verified game-client golden. Integer-rounded agreement is only a comparison statistic; exact model stage rounding and source eligibility are still unverified.</p>
 </section>
+<section class="panel damage-evidence-recheck" id="damage-evidence-recheck-lab" aria-labelledby="damage-evidence-recheck-heading">
+<div class="eyebrow">Independent local recheck / unreviewed only</div>
+<h2 id="damage-evidence-recheck-heading">Reopen a combat observation · recompute JSON and compare original screenshots</h2>
+<p>Already exported an <strong>UNREVIEWED player-combat JSON</strong> above? Reopen it here. The calculator will recompute every saved hit, proc, residual, version flag and safety label rather than trust the exported numbers. You can also reselect the <strong>two exact original image files</strong> to compare their SHA-256 hashes to the export. This does <strong>not</strong> authenticate the footage or game client, and it never publishes a verified game dataset.</p>
+<div class="damage-field-grid">
+<label class="field">Previously exported UNREVIEWED JSON (max 1 MB)
+<input id="damage-recheck-json" type="file" accept=".json,application/json"></label>
+<label class="field">Original App/Regulation screenshot (same exact bytes)
+<input id="damage-recheck-title" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+<label class="field">Original gameplay screenshot (same exact bytes)
+<input id="damage-recheck-gameplay" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"></label>
+</div>
+<div class="workbench-actions">
+<button id="damage-recheck-math" type="button" class="btn">Recompute exported JSON</button>
+<button id="damage-recheck-originals" type="button" class="btn alt">Recheck JSON + both image hashes</button>
+<button id="damage-recheck-clear" type="button" class="btn alt">Clear selected files</button>
+</div>
+<p id="damage-recheck-feedback" role="status" aria-live="polite" class="note">Nothing selected. Start with the exported JSON; for byte identity, reselect BOTH exact original screenshots. No upload, network request, browser storage or account.</p>
+<div id="damage-recheck-results" hidden>
+<div class="damage-rounding-metrics">
+<div><span>Record integrity</span><strong id="damage-recheck-integrity">—</strong></div>
+<div><span>Title screenshot bytes</span><strong id="damage-recheck-title-status">—</strong></div>
+<div><span>Gameplay screenshot bytes</span><strong id="damage-recheck-gameplay-status">—</strong></div>
+</div>
+<p id="damage-recheck-summary" class="note"></p>
+</div>
+<p class="note"><strong>Strict evidence boundary:</strong> a changed record is rejected, not quietly repaired. A complete SHA-256 match means only that the same two files were selected; it does not confirm the screenshots depict a genuine game session, show the claimed enemy/weapon or cover every hit. Original video and full scenario context still need human independent examination before any actual game-client golden can be considered. Every record stays <code>UNREVIEWED</code>; Damage Calculator stays <code>noindex</code>.</p>
+</section>
 <section class="panel damage-method">
 <h2>How this preview works</h2>
 <p><strong>For each damage type:</strong> Attack Rating × selected motion value × pre-defense multiplier → defense-ratio attenuation → enemy percentage negation → post-negation multiplier. The five remaining amounts are added for damage per hit; estimated DPS multiplies by the user's attacks-per-second value.</p>
