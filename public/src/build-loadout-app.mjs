@@ -118,7 +118,7 @@ function render(){
   // independent Equip Load / Endurance workflow. A shortlist, incomplete
   // slots, unknown source weight or unwearable talismans NEVER passes a
   // fabricated total. Destination requires explicit user acceptance.
-  if(evaluated.exactTotal!==null&&!unwearable){
+  if(evaluated.exactTotal!==null&&!unwearable&&evaluated.items.length>0){
    const panel=make('section',{
     className:'build-armor-metric-panel',id:'build-equip-load-draft-handoff'
    },result);
