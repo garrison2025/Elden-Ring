@@ -2345,8 +2345,9 @@ try{
  assert.ok(clsMobile.scroll<=clsMobile.width+5,
   '375px class page must not overflow document: '+JSON.stringify(clsMobile));
  assert.equal(clsMobile.tableScroll,true);
- assert.equal(await evaluate("document.querySelector('.class-rune-table').scrollWidth>document.querySelector('.class-rune-table').clientWidth"),true,
-  'New class level/rune comparison must scroll inside its panel at 375px');
+ const classScroll=await evaluate("(()=>{const e=document.querySelector('.class-rune-table');return {client:e.clientWidth,scroll:e.scrollWidth,table:e.querySelector('table').getBoundingClientRect().width,viewport:window.innerWidth}})()");
+ assert.ok(classScroll.scroll>classScroll.client,
+  'New class level/rune comparison must scroll inside its panel at 375px: '+JSON.stringify(classScroll));
  await send('Emulation.clearDeviceMetricsOverride');
  await navigate('/equip-load-calculator/');
  await waitFor("document.querySelectorAll('.seo-equip-table tbody tr').length===5",
