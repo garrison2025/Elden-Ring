@@ -822,3 +822,85 @@ main .datatable tbody tr{transition:background-color var(--ui-fast)}
  body[data-page="home"] .tool-card,
  body[data-page="home"] .tool-card:before{transition:none!important}
 }
+
+/* Final Build Planner UX polish: one compact inline mirror + direct, nonsticky section access.
+   Scoped to the existing route so other verified calculators keep their layout. */
+body[data-page="build"] .build-journey-nav{gap:9px;margin:14px 0 20px}
+body[data-page="build"] .build-journey-nav a{
+ display:inline-flex;justify-content:center;align-items:center;min-height:46px;
+ padding:9px 14px;border:1px solid #53665f;border-radius:10px;
+ background:linear-gradient(150deg,#1d2d2c,#1b272e);font-weight:650;font-size:12px;
+ color:#e9dab9;text-decoration:none;transition:border-color var(--ui-fast),background-color var(--ui-fast);
+}
+body[data-page="build"] .build-journey-nav a[href="#build-result-panel"]{
+ border-color:#a98a56;background:linear-gradient(140deg,#3c382c,#27312d);color:#f5d99f;
+}
+body[data-page="build"] .build-journey-nav a:focus-visible,
+body[data-page="build"] .build-inline-preview-link:focus-visible,
+body[data-page="build"] .build-result-nav a:focus-visible{
+ outline:3px solid #e7c584;outline-offset:3px;
+}
+body[data-page="build"] .build-inline-preview{
+ margin:16px 0 24px;padding:17px 19px;min-width:0;
+ border:1px solid #68765e;border-top:2px solid #c7a56e;border-radius:13px;
+ background:linear-gradient(138deg,#23332d,#1c2a2a 64%,#1a2529);
+ box-shadow:inset 0 1px 0 rgba(237,203,145,.09);
+}
+body[data-page="build"] .build-inline-preview-head{
+ display:flex;justify-content:space-between;gap:10px;align-items:center;
+}
+body[data-page="build"] .build-inline-preview .eyebrow{font-size:10px;letter-spacing:.11em}
+body[data-page="build"] .build-preview-note{
+ font-size:11px;color:#bac9bd;text-align:right;line-height:1.4;
+}
+body[data-page="build"] .build-inline-preview-values{
+ display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);
+ gap:14px;margin:16px 0 14px;
+}
+body[data-page="build"] .build-inline-preview-values>div{min-width:0}
+body[data-page="build"] .build-inline-preview-values>div+div{
+ border-left:1px solid #4f665a;padding-left:15px;
+}
+body[data-page="build"] .build-inline-preview .metric-label{
+ display:block;margin-bottom:4px;letter-spacing:.085em;font-size:10px;color:#bbcbc1;
+}
+body[data-page="build"] .build-inline-preview output{
+ display:block;min-height:29px;font-size:clamp(20px,2.4vw,29px);
+ font-weight:780;color:#f4d59a;font-variant-numeric:tabular-nums;
+ letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere;
+}
+body[data-page="build"] .build-inline-preview-link{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ margin-top:1px;padding:9px 14px;border:1px solid #b29a69;border-radius:9px;
+ background:#253831;text-decoration:none;font-size:12px;font-weight:750;color:#f1d6a5;
+}
+body[data-page="build"] .build-inline-preview-link:hover{background:#334337;color:#ffe5b4}
+body[data-page="build"] .build-inline-preview p.note{
+ margin:10px 0 0;max-width:570px;line-height:1.5;
+}
+body[data-page="build"] .build-result-nav{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+ margin-bottom:22px;padding-bottom:13px;border-bottom:1px solid #526057;
+}
+body[data-page="build"] .build-result-nav a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ color:#f0d2a0;border:1px solid #897858;border-radius:9px;
+ padding:8px 12px;text-decoration:none;font-size:12px;font-weight:700;
+}
+body[data-page="build"] .build-result-nav a:hover{background:#344139;color:#fff0c6}
+@media(max-width:650px){
+ body[data-page="build"] .build-journey-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body[data-page="build"] .build-journey-nav a{min-width:0;min-height:46px;padding:8px 6px;text-align:center}
+ body[data-page="build"] .build-inline-preview{margin-top:13px;padding:15px}
+ body[data-page="build"] .build-inline-preview-head{display:block}
+ body[data-page="build"] .build-preview-note{display:block;text-align:left;margin-top:5px}
+ body[data-page="build"] .build-inline-preview-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body[data-page="build"] .build-inline-preview-values>div+div{padding-left:10px}
+ body[data-page="build"] .build-inline-preview output{font-size:clamp(18px,5.2vw,24px)}
+ body[data-page="build"] .build-inline-preview-link{display:flex;width:100%}
+ body[data-page="build"] .build-result-nav{align-items:flex-start;flex-direction:column;gap:10px}
+ body[data-page="build"] .build-result-nav a{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-page="build"] .build-journey-nav a{transition:none!important}
+}
