@@ -54,7 +54,7 @@ const main=async()=>{
  assert(verification.includes('<meta name="robots" content="noindex,nofollow">'),
   'Research/accuracy status page must remain noindex');
  assert(deployment.schemaVersion===1,'Unexpected build manifest schema');
- assert(deployment.product==='Elden Ring Build Lab','Unexpected product ID');
+ assert(deployment.product==='Elden Ring Calculator','Unexpected product ID');
  assert(deployment.catalog?.weapons===source.weapons&&
   deployment.catalog?.dlc===source.dlc&&
   deployment.catalog?.dlcBaseFacts===source.dlcBaseFacts&&
