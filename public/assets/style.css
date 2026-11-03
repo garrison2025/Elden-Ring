@@ -1050,3 +1050,23 @@ body[data-page="respec"] .respec-helper-item,
 .seo-breadcrumb a,.seo-breadcrumb li+li:before{color:var(--gold)}
 .seo-breadcrumb li[aria-current="page"]{color:var(--muted)}
 /* All functional animations retain their existing CSS timing and reduced-motion gates. */
+
+
+/* Elden Ring Calculator identity — compact readable wordmark across 26 routes.
+   Brand text is real HTML for users, assistive tech and static crawlers. */
+.site-header .brand{gap:10px;min-width:0;letter-spacing:0}
+.site-header .brand .brand-name{
+ display:inline-block;min-width:0;max-width:100%;
+ font-size:clamp(11px,1.2vw,15px);font-weight:800;letter-spacing:.035em;
+ line-height:1.18;white-space:nowrap;color:var(--text);
+}
+.site-header .brand .brand-name>.gold{font-size:inherit;color:var(--gold);letter-spacing:inherit}
+.site-footer .footer-brand{letter-spacing:.035em}
+@media(min-width:861px) and (max-width:1120px){
+ .site-header .header-inner{gap:10px}
+ .site-header .nav{gap:11px}
+ .site-header .brand .brand-name{font-size:12px;letter-spacing:0}
+}
+@media(max-width:480px){
+ .site-header .brand .brand-name{font-size:12px;letter-spacing:.015em}
+}
