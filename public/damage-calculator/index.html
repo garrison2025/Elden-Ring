@@ -413,6 +413,19 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 </div>
 <p class="note"><strong>New source finding (2026-11-03):</strong> in TWO brand-new Chromium profiles, the actual Tarnished.dev v1.17 <strong>Enemy Def/Neg → Slash Def. (input ID VS Slash) was set to 150</strong>, while generic Physical Defense stayed 100 and Slash Negation stayed 0, <strong>before the first Show Table click</strong>. The real website still displayed 294 / 298 / 389 / 526, the same numbers previously observed at Slash 100. Our local model at Slash 150 produces different figures; this is a discrepancy with <em>website display behavior</em>, not proof that the game's actual damage stays unchanged or that our model matches the current game. The source site's internal calculation and effective input behavior are unresolved. A separate earlier R1 site record had Physical Defense 150, Slash Defense 100, hit 294. The combination generic Physical 150 AND Slash 150 has not been tested in a freshly generated source table. Damage/DPS, source data rights and current game-client Regulation 1.17.3 certification are not established.</p>
 </section>
+<section class="panel damage-source-reactivity" id="damage-v117-source-reactivity" aria-labelledby="damage-v117-reactivity-heading">
+<div class="eyebrow">Public source site / real input sensitivity study</div>
+<h2 id="damage-v117-reactivity-heading">Did the public reference site's numbers react to changed enemy inputs?</h2>
+<p>Three separately documented Tarnished.dev v1.17 result-table contexts produced the same four displayed attack numbers. The two new controlled tests each used <strong>two independent, new Chrome profiles</strong> and set the target input <strong>before the first Show Table click</strong>. This tests what the <em>website displayed</em>—not whether the game engine or our community formula calculates combat damage correctly.</p>
+<p id="damage-reactivity-status" class="note" role="status" aria-live="polite">Reading archived browser-observation records saved with this site. No network fetch.</p>
+<div class="table-wrap damage-reactivity-table-wrap" role="region" aria-label="Three recorded public-source input cases and their real displayed attack values" tabindex="0">
+<table class="datatable damage-reactivity-table">
+<thead><tr><th scope="col">Reference-site case</th><th scope="col">Recorded input conditions</th><th scope="col">1H R1 1</th><th scope="col">1H R1 2</th><th scope="col">1H R2 1</th><th scope="col">1H Charged R2 1</th><th scope="col">Source proof</th></tr></thead>
+<tbody id="damage-reactivity-rows"></tbody>
+</table>
+</div>
+<p id="damage-reactivity-caveat" class="note">The source site's Slash Dmg Negation value 0.500 is a raw UI input with unverified units; do not label it 50% or assume it represents the game's effective mitigation. The historical baseline did not capture every type-specific enemy field. Identical site output numbers do not prove game-client damage or diagnose the site's private calculation.</p>
+</section>
 <section class="panel" id="damage-frame-sequence" aria-labelledby="damage-frame-heading">
 <h2 id="damage-frame-heading">Independent animation-frame damage &amp; sequence DPS</h2>
 <p class="note">Give every attack its actual motion value, hit count, and total animation/recovery frame count. The engine computes each hit after your entered enemy defense/negation, sums the move sequence, then divides by elapsed frames. <strong>Unknown frames cannot be guessed from AR.</strong> Inputs above supply the five AR components, enemy and damage multiplier.</p>
