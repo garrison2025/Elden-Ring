@@ -1,0 +1,177 @@
+/**
+ * Original keyword-intent hubs built from EXISTING trusted site data only.
+ * No copied editorial descriptions, unlicensed game assets or made-up values.
+ * A public landing page is not a current-game parity claim.
+ */
+import {V117_TALISMAN_SINGLE_SELECTION} from '../public/src/v117-talisman-isolated-matrix.mjs';
+import {V117_SIMPLE_SORCERIES} from '../public/src/v117-spell-scaling-engine.mjs';
+import {V117_POISE_SITE_TOP10} from '../public/src/v117-armor-poise-top-ten-real.mjs';
+import {getReviewedBuildExamples} from '../public/src/build-seo-examples.mjs';
+import {getClassRunePresetSummaries} from '../public/src/class-rune-compare.mjs';
+export const HUB_ROUTES=Object.freeze(['weapons','armor','talismans','spells','great-runes','builds','spell-scaling-calculator']);
+const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmt=n=>Number.isFinite(n)?String(n):'Unknown';
+const link=(href,label)=>'<a href="'+e(href)+'">'+e(label)+'</a>';
+const baseSource='https://www.bandainamcoent.com/news/elden-ring-introduction-part-1-stats';
+const caveat='<p class="hub-caveat"><strong>Scope:</strong> Community and archived v1.17 reference information is not current-Regulation 1.17.3 game-client certification. Unknown, conflicting or unsupported values are never estimated. The site is an unofficial fan project.</p>';
+const panel=(title,body,id='')=>'<section class="panel hub-panel"'+(id?' id="'+e(id)+'"':'')+'><h2>'+e(title)+'</h2>'+body+'</section>';
+const row=(parts)=>'<tr>'+parts.map((v,i)=>'<'+(i?'td':'th scope="row"')+'>'+v+'</'+(i?'td':'th')+'>').join('')+'</tr>';
+const tables=(head,body,caption='')=>'<div class="hub-table-scroll" tabindex="0" aria-label="Scroll the reference table horizontally"><table class="hub-table">'+(caption?'<caption>'+e(caption)+'</caption>':'')+'<thead><tr>'+head.map(x=>'<th scope="col">'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+const target={
+ 'weapons':{title:'Elden Ring Weapons – Browse Categories & Requirements',h1:'Elden Ring weapons: browse by type and requirements',lead:'Find a weapon family, inspect source-attributed minimum requirements and open each full source record. Explore 487 weapon and shield entries without guessing current-patch Attack Rating.',badge:'487 local community references · Source-limited'},
+ 'armor':{title:'Elden Ring Armor Sets – Search Weight & Poise',h1:'Elden Ring armor sets, weight and Poise',lead:'Search the 568-entry pinned armor reference only when you choose to load it; filter helmets, chests, arms and legs by source-reported weight and Poise. No images or item descriptions are copied.',badge:'568 optional source pieces + 2 DLC references · No account'},
+ 'talismans':{title:'Elden Ring Talismans – Stat Bonus & Load Guide',h1:'Elden Ring talismans: observed effects and loadout rules',lead:'Browse fourteen twice-observed v1.17 source-site talisman selections and inspect attribute bonuses, weight and observed Wretch-10 vitals. Filter by name or type without inventing stacking rules.',badge:'14 exact isolated reference rows · No speculative stacking'},
+ 'spells':{title:'Elden Ring Spells & Incantations – FP Reference',h1:'Elden Ring spells and incantations: reference and FP budget',lead:'Compare seven sourced sorcery reference coefficients, Intelligence requirements and FP costs, then calculate a manual FP budget. Incantations are explained separately; a full incantation catalog is not claimed.',badge:'7 sourced sorcery examples · Manual FP budget'},
+ 'great-runes':{title:'Elden Ring Great Runes – Effects & Godrick Calculator',h1:'Elden Ring Great Runes: effects and active-stat preview',lead:'Read a source-linked Great Rune overview and compare your eight attributes before and after activating Godrick’s Great Rune. No Rune Arc means no bonus.',badge:'Godrick +5 each · Explicit Rune Arc activation'},
+ 'builds':{title:'Elden Ring Builds – Strength, Faith & Level Plans',h1:'Elden Ring builds: reproducible character stat plans',lead:'Explore seven reproducible starting-class and target-stat examples, including Strength, Dexterity, Sorcery and Faith/Arcane. Use formulas and source vectors instead of fabricated meta-build rankings.',badge:'7 original example stat spreads · No invented tier list'},
+ 'spell-scaling-calculator':{title:'Elden Ring Seal Calculator – Compare Incant Scaling',h1:'Elden Ring seal calculator: compare Incant Scaling',lead:'Enter the Incant Scaling numbers shown in your own game status screen for two Sacred Seals. Compare the raw scaling difference and relative change without inventing seal upgrade curves or per-spell damage.',badge:'Manual Incant Scaling comparison · No external data'}
+};
+function weaponBody(catalog){
+ if(!Array.isArray(catalog?.weapons)||catalog.weapons.length!==487)throw Error('Expected existing, source-audited 487 weapon entries');
+ const categories=[...new Set(catalog.weapons.map(x=>x.category))].sort((a,b)=>a.localeCompare(b));
+ const categoryRows=categories.map(category=>{
+  const n=catalog.weapons.filter(w=>w.category===category).length;
+  return row([e(category),e(n),link('../weapon-database/','Inspect items')]);
+ }).join('');
+ const examples=categories.flatMap(category=>catalog.weapons.filter(w=>w.category===category).slice(0,2)).slice(0,32);
+ const sample=examples.map(w=>row([
+   '<a href="../weapon-database/?weapon='+encodeURIComponent(w.id)+'">'+e(w.name)+'</a>',
+   e(w.category),e(Number.isFinite(w.weight)?w.weight:'Unknown'),
+   e(Array.isArray(w.requirements)?w.requirements.map((v,i)=>['STR','DEX','INT','FAI','ARC'][i]+':'+(Number.isFinite(v)?v:'?')).join(' · '):'Unknown')
+ ])).join('');
+ return panel('Browse all weapon and shield families',
+  '<p>Category counts below are generated from the <strong>actual 487 bundled records</strong>, rather than a hand-written estimate. Every full record remains available in the established '+link('../weapon-database/','Weapon Database')+'. Category totals include shields; no current game edition is claimed complete.</p>'+
+  tables(['Source category','Recorded entries','Open details'],categoryRows))+
+ panel('Search the full 487-row reference',
+  '<div class="hub-controls"><label>Weapon or category search<input id="hub-weapon-query" type="search" maxlength="100" placeholder="Uchigatana, colossal, sacred..."></label><label>Category<select id="hub-weapon-family"><option value="">All families</option>'+categories.map(c=>'<option>'+e(c)+'</option>').join('')+'</select></label></div>'+
+  '<button type="button" class="btn" id="hub-weapon-load">Browse the complete local catalog</button><p id="hub-weapon-status" class="hub-status" role="status">Select the browse button to load locally bundled community references. Nothing is transmitted from your build.</p>'+
+  '<div class="hub-list" id="hub-weapon-list" aria-live="polite"></div><button id="hub-weapon-more" type="button" class="btn alt" hidden>Show next 50</button>'+
+  '<h3>Representative recorded weapon entries (static HTML)</h3>'+tables(['Weapon','Family','Reported weight','Source requirements'],sample,'Community reference; disputed or missing values require review before using exact calculations.'),'weapons-browse')+
+ panel('What can you compare here?',
+  '<p>Browse weapon names and minimum attributes first, then verify one-handed or two-handed Strength with '+link('../weapon-requirements/','Weapon Requirements')+'. Nominal v1.17 attack rating is handled separately by '+link('../weapon-ar-calculator/','Weapon AR Calculator')+', while '+link('../weapon-compare/','Weapon Compare')+' compares source-defined candidates. A listed +0 base attack is not actual player damage.</p>'+
+  '<p>Data provenance: '+link('https://github.com/deliton/eldenring-api/blob/1d2626ceda5eb8c08997e345e303344a64edc106/api/public/data/weapons.json','pinned community catalog reference')+'; '+link('../validation-status/','open source conflicts')+'. This static page does not fetch outside datasets.</p>');
+}
+function armorBody(){
+ const rows=V117_POISE_SITE_TOP10.map(x=>row([
+  e('#'+x.rank),e(x.head+' / '+x.chest+' / '+x.arms+' / '+x.legs),e(x.poise),e(x.weight)
+ ])).join('');
+ return panel('Browse optional sourced armor data',
+  '<p>Armor is not merely its total set name: weight, Poise, negation and individual slots matter. To prevent unlicensed data redistribution, no third-party armor JSON or images are shipped with this page. Click once to fetch a <strong>pinned, user-initiated</strong> 568-piece community numeric reference into your browser; two separately verified DLC records may be included by the existing source adapter.</p>'+
+  '<div class="hub-controls"><label>Search name<input id="hub-armor-query" type="search" maxlength="100" placeholder="Tree Sentinel, Knight..." disabled></label>'+
+  '<label>Slot<select id="hub-armor-slot" disabled><option value="">All slots</option><option>Head</option><option>Chest</option><option>Arms</option><option>Legs</option></select></label>'+
+  '<label>Maximum source weight<input id="hub-armor-max" type="number" min="0" max="100" step=".1" placeholder="Any" disabled></label>'+
+  '<label>Minimum sourced Poise<input id="hub-armor-poise" type="number" min="0" max="800" step="1" placeholder="Any" disabled></label></div>'+
+  '<button id="hub-armor-load" class="btn" type="button">Load pinned community armor reference</button><p id="hub-armor-status" class="hub-status" role="status">Not loaded. Search controls will activate after you click. No third-party scripts or image files run.</p>'+
+  '<div id="hub-armor-list" class="hub-list" aria-live="polite"></div><button id="hub-armor-more" type="button" class="btn alt" hidden>Show next 50</button>','armor-browse')+
+ panel('Ten published reference-site Poise combinations',
+  '<p>These are <strong>historical source-site UI observations</strong> in a specified v1.17 scenario, not independently recomputed game-client best sets. A 70-Poise setup may be unsuitable for your real equip load.</p>'+
+  tables(['Reference rank','Pieces (head / chest / arms / legs)','Source-site Poise','Weight'],rows)+
+  '<p>Want an actual weight-constrained optimization? Use '+link('../armor-optimizer/','Armor Optimizer')+' with your own allowed weight, objective and item data, or inspect '+link('../equip-load-calculator/','roll thresholds')+'.</p>'+
+  '<p>Provenance: '+link('https://github.com/garrison2025/Elden-Ring/actions/runs/41376492510','two independent v1.17 website observations')+' and '+link('https://github.com/deliton/eldenring-api/blob/3d9cefcfcda7066796b9553825449039c2073926/api/public/data/armors.json','pinned armor reference')+'.</p>');
+}
+function talismanBody(){
+ const data=Object.values(V117_TALISMAN_SINGLE_SELECTION);
+ if(data.length!==14)throw Error('Isolated talisman source row count unexpectedly changed');
+ const labels=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];
+ const rows=data.map(x=>{
+  const effects=x.delta.map((n,i)=>n?'+'+n+' '+labels[i]:null).filter(Boolean).join(', ')||'No eight-stat addition (see observed vitals)';
+  return '<tr data-hub-talisman="'+e(x.name.toLowerCase()+' '+effects.toLowerCase())+'">'+
+   '<th scope="row">'+e(x.name)+'</th><td>'+e(effects)+'</td><td>'+e(x.weight)+'</td><td>'+e(x.vitals.HP)+'</td><td>'+e(x.vitals.Stamina)+'</td><td>'+e(x.maxEquipLoad)+'</td></tr>';
+ }).join('');
+ return panel('Search 14 independently observed talisman selections',
+  '<label class="hub-search">Filter by talisman or attribute<input id="hub-talisman-query" type="search" maxlength="80" placeholder="Radagon, +5 STR, stamina..."></label>'+
+  '<p id="hub-talisman-status" class="hub-status" role="status">14 source-site rows available. Each is a single equipped talisman on Wretch 10.</p>'+
+  tables(['Name','Observed eight-stat change','Weight','Wretch HP','Wretch stamina','Max equip load'],rows,
+  'Each Wretch-10 single-selection was captured twice on a public v1.17 reference site, not the game client.'),'talismans-browse')+
+ panel('Can talisman effects stack?',
+  '<p>Do <strong>not</strong> add every percentage from the table: character attributes, HP and maximum equip load are different systems. Upgraded tiers in the same talisman family can be mutually exclusive. '+link('../build-planner/','Build Planner')+' has a separately guarded talisman selection and explicit effect activation state, while '+link('../equip-load-calculator/','Equip Load')+' applies your confirmed total weight.</p>'+
+  '<p>Source: '+link('https://github.com/garrison2025/Elden-Ring/actions/runs/41290440069','14 isolated double-observed talismans')+' · '+link('https://eldenring.wiki.gg/wiki/Equip_Load','equip-load effect reference')+'. This page is a scoped reference, not an exhaustive talisman list or a verified damage/defense stacking calculator.</p>');
+}
+function spellBody(){
+ const names=Object.entries(V117_SIMPLE_SORCERIES);
+ if(names.length!==7)throw Error('Sourced seven spell profiles changed');
+ const rows=names.map(([name,x])=>row([e(name),e(x.intRequirement),e(x.fp),e(x.magic),e(x.chargedMagic??'Not available')])).join('');
+ return panel('Sorcery FP costs and reference attack coefficients',
+  '<p>These are seven <strong>source-attributed v1.17 sorcery examples</strong>; a base magic coefficient is not real damage and FP cost alone does not tell you a spell is best. Spell buffs, catalyst scaling, enemy defense, charge and patch can change outcomes.</p>'+
+  '<label>Choose a sourced spell<select id="hub-spell-name">'+names.map(([n])=>'<option>'+e(n)+'</option>').join('')+'</select></label>'+
+  '<label>Current FP<input id="hub-spell-fp" type="number" min="0" max="9999" value="100" step="1" inputmode="numeric"></label>'+
+  '<p id="hub-spell-result" class="hub-result" aria-live="polite">Enter a total FP budget to see casts before recovering FP.</p>'+
+  tables(['Sourced sorcery','INT required','FP per cast','Reference magic attack coefficient','Charged coefficient'],rows,
+  'Coefficients come from the project’s source-coded v1.17 reference; they are not actual damage numbers.'),'spells-browse')+
+ panel('What about incantations, Sacred Seals and sorcery scaling?',
+  '<p>Incantations are primarily associated with Faith, while sorceries primarily use Intelligence, according to the '+link(baseSource,'publisher’s eight-stat guide')+'. They are not interchangeable spell families and must not be lumped into one fabricated calculator.</p>'+
+  '<p>Compare two <strong>manually entered Sacred Seal Incant Scaling</strong> readings with the '+link('../spell-scaling-calculator/','Seal Calculator')+'. For narrowly tested staff and Glintstone Pebble cases, visit '+link('../spell-calculator/','Spell Calculator')+'. No full incantation item database or invented spell-damage formula is represented here.</p>');
+}
+const runeList=[
+ ["Godrick's Great Rune","Adds 5 to every attribute while properly active","https://eldenring.wiki.gg/wiki/Godrick%27s_Great_Rune"],
+ ["Radahn's Great Rune","Raises maximum HP, FP and stamina by 15% (source description)","https://eldenring.wiki.gg/wiki/Radahn%27s_Great_Rune"],
+ ["Morgott's Great Rune","Raises maximum HP by 25% (source description)","https://eldenring.wiki.gg/wiki/Morgott%27s_Great_Rune"],
+ ["Rykard's Great Rune","Restores HP when an enemy is defeated (context-dependent)","https://eldenring.wiki.gg/wiki/Rykard%27s_Great_Rune"],
+ ["Malenia's Great Rune","Limited post-damage HP recovery effect; reduced flask healing","https://eldenring.wiki.gg/wiki/Malenia%27s_Great_Rune"],
+ ["Mohg's Great Rune","Blessing of Blood affects summoned allies and invasion context","https://eldenring.wiki.gg/wiki/Mohg%27s_Great_Rune"]
+];
+function runeBody(){
+ const labels=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];
+ return panel('Godrick’s Great Rune: eight-attribute calculator',
+  '<p>The <strong>Rune Arc activation</strong> switch defaults off. Merely selecting a Great Rune does not grant bonuses. Godrick’s documented effect adds +5 to all eight attributes once activated; it does not raise your actual character level. The values below are your chosen baseline, not verified HP/AR results.</p>'+
+  '<div class="hub-eight-stats">'+labels.map((l,i)=>'<label>'+e(l)+'<input type="number" data-rune-stat="'+i+'" inputmode="numeric" min="1" max="99" step="1" value="'+(i<3?'20':'10')+'"></label>').join('')+'</div>'+
+  '<label class="hub-check"><input id="hub-rune-active" type="checkbox"> Rune Arc used and Godrick’s Great Rune active</label>'+
+  '<div id="hub-rune-output" class="hub-result" role="status" aria-live="polite">Not activated: base stats are unchanged.</div>'+
+  '<p>If any adjusted stat would exceed 99, this bounded reference refuses to invent a beyond-99 result. Only attributes are shown; HP, FP, stamina and equipment-derived effects require separate source curves.</p>','rune-preview')+
+ panel('What does each Great Rune do?',
+  tables(['Great Rune','Source-described effect','Reference'],runeList.map(([name,effect,src])=>row([e(name),e(effect),link(src,'Read source')])).join(''))+
+  '<p>The Great Rune of the Unborn relates to rebirth and respec rather than the above Rune Arc effect list; use '+link('../respec-planner/','Respec Planner')+' for allocation arithmetic. Great Runes are typically restored/equipped at a Site of Grace and activated with a Rune Arc, with effects ending on death. Review '+link('https://eldenring.wiki.gg/wiki/Great_Runes','the Great Runes mechanics reference')+' for exceptions and patch context.</p>');
+}
+function buildsBody(){
+ const observed=getReviewedBuildExamples();
+ const sample=getClassRunePresetSummaries();
+ if(observed.length!==3||sample.length!==4)throw Error('Reviewed build vectors changed');
+ const first=observed.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.purpose).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>'+e(x.purpose)+'</p><p>'+e(x.explanation)+'</p><p><strong>Attribute points:</strong> '+e(x.stats.join(' / '))+'</p><p>Original starting class: '+e(x.origin)+' · Character level: <strong>'+x.level+'</strong> · Runes from origin: '+x.runesFromOrigin.toLocaleString('en-US')+'.</p><p class="hub-subtext">Example only; not a verified gear recommendation.</p></article>');
+ const second=sample.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.minimumLevelClass).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>Requested eight-stat target: <strong>'+e(x.stats.join(' / '))+'</strong></p><p>Lowest-level starting origin: <strong>'+e(x.minimumLevelClass)+'</strong>, target level '+x.minimumLevel+'.</p><p>Cheapest new-character rune path: <strong>'+e(x.minimumRuneClass)+'</strong> with '+x.minimumRunes.toLocaleString('en-US')+' runes from origin.</p><p class="hub-subtext">Two different objectives; the lowest final level need not be the cheapest rune cost.</p></article>');
+ return panel('Original build and class-target plans',
+  '<p><strong>Attribute order:</strong> VIG / MND / END / STR / DEX / INT / FAI / ARC. The first three plans are computed from a real non-DLC starting class and checked level budget. The next four demonstrate optimizer targets, not published PvP win rates, special weapon synergies or the “best bleed build.”</p>'+
+  '<label class="hub-search">Find a build style or origin<input id="hub-build-query" type="search" maxlength="70" placeholder="Strength, Faith, Samurai..."></label>'+
+  '<p id="hub-build-status" class="hub-status" role="status">Seven original, reproducible source-derived examples.</p>'+
+  '<div class="hub-card-grid">'+[...first,...second].join('')+'</div>','builds-browse')+
+ panel('How to use the examples',
+  '<p>Use '+link('../build-planner/','Build Calculator')+' to enter a full eight-attribute spread, change your starting class, inspect RL125/RL150 budgets and see runes. For source-vector starting-class comparisons, use '+link('../class-optimizer/','Class Optimizer')+'. Visit '+link('../soft-caps/','Soft Caps')+' to understand why raising one attribute need not yield the same improvement at every level.</p>'+
+  '<p>No build here asserts a complete equipment list, verified weapon Attack Rating, boss damage, status buildup or “tier list 2026.” Those require explicit gear, encounter conditions and independent evidence. Official introduction to '+link(baseSource,'the eight attribute roles')+'.</p>');
+}
+function sealBody(){
+ return panel('Compare two Incant Scaling values you measured yourself',
+  '<p>Enter <strong>Incant Scaling exactly as shown in your game equipment interface</strong> after equipping each Sacred Seal under the same character conditions. This tool compares those two numeric values. It does <strong>not</strong> derive a seal’s scaling from Faith or Arcane, upgrade it, or calculate spell HP damage.</p>'+
+  '<div class="hub-controls"><label>Seal A name<input id="hub-seal-name-a" type="text" maxlength="60" value="Seal A"></label>'+
+  '<label>Seal A displayed Incant Scaling<input id="hub-seal-a" type="number" step="0.1" min="1" max="9999" value="200" inputmode="decimal"></label>'+
+  '<label>Seal B name<input id="hub-seal-name-b" type="text" maxlength="60" value="Seal B"></label>'+
+  '<label>Seal B displayed Incant Scaling<input id="hub-seal-b" type="number" step="0.1" min="1" max="9999" value="240" inputmode="decimal"></label></div>'+
+  '<p id="hub-seal-result" class="hub-result" aria-live="polite">Compare the two entered scaling values.</p>'+
+  '<p>Example: entered 200 vs 240 means Seal B displays <strong>40 more Incant Scaling</strong>, or <strong>20% higher</strong> than Seal A’s displayed number. This <strong>does not</strong> establish 20% more damage from all incantations: spell-family bonuses, hybrid catalysts, heals, buffs, defenses and different scaling paths are not modeled.</p>','seal-compare')+
+ panel('What this seal calculator can and cannot answer',
+  '<h3>Why is this not a fully automatic Faith-to-Scaling chart?</h3>'+
+  '<p>Each catalyst has its own weapon upgrade and attribute scaling parameters. Published software source licenses do not automatically license game-derived regulation tables, and the present site does not have a complete current-patch independently validated Sacred Seal parameter dataset. Rather than produce false exact results, this page uses the two numbers you actually see in-game.</p>'+
+  '<h3>Will higher displayed Incant Scaling always mean higher final damage?</h3>'+
+  '<p>No. The above percentage describes <em>the two entered status-screen values only</em>. It is not a guaranteed percent damage advantage. Spell-specific multipliers, split scaling, healing exceptions, catalyst bonuses and enemy mitigation are outside this manual comparison.</p>'+
+  '<p>The official '+link(baseSource,'attribute guide')+' separates Faith and Intelligence spell families. See '+link('../spells/','Spells & FP Reference')+' for sourced sorcery examples, '+link('../spell-calculator/','Spell Calculator')+' for limited staff-specific observations, and '+link('../validation-status/','the current source accuracy status')+'.</p>');
+}
+const generators={'weapons':weaponBody,'armor':armorBody,'talismans':talismanBody,'spells':spellBody,'great-runes':runeBody,'builds':buildsBody,'spell-scaling-calculator':sealBody};
+const extras=[['weapons','Weapons'],['armor','Armor'],['talismans','Talismans'],['spells','Spells'],['great-runes','Great Runes'],['builds','Builds'],['spell-scaling-calculator','Seal Calculator']];
+export function renderKeywordHub(slug,catalog){
+ if(!HUB_ROUTES.includes(slug))throw Error('Unregistered keyword hub '+slug);
+ const m=target[slug],prefix='../',body=generators[slug](catalog);
+ const related=extras.filter(([n])=>n!==slug).map(([n,label])=>link('../'+n+'/',label)).join(' · ');
+ return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+ '<title>'+e(m.title)+'</title>'+
+ '<meta name="description" content="'+e(m.lead)+'">'+
+ '<link rel="icon" type="image/svg+xml" href="../favicon.svg">'+
+ '<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/keyword-hubs.css"></head>'+
+ '<body data-page="hub-'+e(slug)+'">'+
+ '<header class="site-header"><div class="container header-inner">'+
+ '<a class="brand" href="../" aria-label="Elden Ring Calculator homepage"><span class="brand-mark" aria-hidden="true">✧</span><span><span class="brand-name">ELDEN RING <span class="gold">CALCULATOR</span></span></span></a>'+
+ '<nav class="nav" aria-label="Main navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../weapon-database/">Weapons</a><a href="../class-optimizer/">Class Optimizer</a><a href="../level-rune-calculator/">Rune Calculator</a></nav><details class="mobile-menu"><summary aria-label="Open mobile navigation">Menu ☰</summary><nav aria-label="Mobile navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../weapons/">Weapons</a><a href="../spells/">Spells</a></nav></details>'+
+ '<a class="header-status" href="../validation-status/"><span class="status-dot"></span> Accuracy record</a></div></header>'+
+ '<main class="container hub-page"><section class="hero hub-hero"><div class="eyebrow">Source-attributed Elden Ring reference · browser-only</div><h1>'+e(m.h1)+'</h1><p>'+e(m.lead)+'</p><span class="pill">'+e(m.badge)+'</span></section>'+
+ '<nav class="hub-anchor" aria-label="Related topic references">'+related+'</nav>'+body+caveat+
+ '<section class="panel hub-panel hub-footer-links"><h2>Next: use the right dedicated calculator</h2><p>'+link('../build-planner/','Build Calculator')+' · '+link('../weapon-database/','Weapon Database')+' · '+link('../armor-optimizer/','Armor Optimizer')+' · '+link('../equip-load-calculator/','Equip Load')+' · '+link('../validation-status/','Accuracy & Sources')+'</p></section></main>'+
+ '<footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ ELDEN RING CALCULATOR</a><p>Unofficial fan-made reference. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy &amp; sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>'+
+ '<script type="module" src="../src/keyword-hubs-client.mjs"></script></body></html>';
+}

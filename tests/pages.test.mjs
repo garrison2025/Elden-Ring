@@ -4,6 +4,7 @@ import {readdir,readFile,stat} from 'node:fs/promises';
 import {join,resolve,dirname,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../public');
+const GENERATED_HUBS=new Set(["weapons","armor","talismans","spells","great-runes","builds","spell-scaling-calculator"]);
 const paths=['','build-planner','class-optimizer','level-rune-calculator','equip-load-calculator','respec-planner','weapon-requirements','armor-optimizer','weapon-upgrade-calculator','weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-database','validation-status','about','privacy'];
 for (const slug of paths){
   test(`static page ${slug||'/'} has usable metadata and local assets`,async()=>{
@@ -17,6 +18,11 @@ for (const slug of paths){
       const path=ref.split(/[?#]/)[0];if(!path)continue;
       const local=resolve(dirname(p),decodeURI(path));
       assert.ok(local.startsWith(root+'/')||local===root,`path escapes site: ${ref}`);
+      // The seven source-derived hubs are emitted as real static HTML by
+      // scripts/build.mjs, not maintained as duplicate public source files.
+      // Dedicated build/sitemap tests verify their published output.
+      const relative=local.slice(root.length+1).replace(/\\/g,'/');
+      if(GENERATED_HUBS.has(relative))continue;
       const file=(await stat(local)).isDirectory()?join(local,'index.html'):local;
       assert.ok((await stat(file)).isFile(),`missing local file ${ref}`);
     }

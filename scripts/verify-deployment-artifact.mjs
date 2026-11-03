@@ -141,7 +141,7 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=["/","/about/","/armor-optimizer/","/build-planner/","/class-optimizer/","/damage-calculator/","/equip-load-calculator/","/game-evidence-queue/","/level-rune-calculator/","/privacy/","/respec-planner/","/soft-caps/","/spell-calculator/","/stat-calculator/","/updates/","/validation-status/","/weapon-ar-calculator/","/weapon-ar-lab/","/weapon-ar-validation/","/weapon-compare/","/weapon-data-workbench/","/weapon-database/","/weapon-requirements/","/weapon-source-review/","/weapon-upgrade-calculator/"];
+ const approvedPaths=["/","/about/","/armor-optimizer/","/armor/","/build-planner/","/builds/","/class-optimizer/","/damage-calculator/","/equip-load-calculator/","/game-evidence-queue/","/great-runes/","/level-rune-calculator/","/privacy/","/respec-planner/","/soft-caps/","/spell-calculator/","/spell-scaling-calculator/","/spells/","/stat-calculator/","/talismans/","/updates/","/validation-status/","/weapon-ar-calculator/","/weapon-ar-lab/","/weapon-ar-validation/","/weapon-compare/","/weapon-data-workbench/","/weapon-database/","/weapon-requirements/","/weapon-source-review/","/weapon-upgrade-calculator/","/weapons/"];
  const softCaps=await read('soft-caps/index.html');
  assert(!softCaps.includes('OFFICIAL_SOFT_CAP_REFERENCE_TABLE')&&
   softCaps.includes('id="soft-cap-table"')&&
@@ -161,8 +161,8 @@ const main=async()=>{
   'Respec publication requires original source-computed examples and safe DLC opt-in');
 
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
-  'Published sitemap/deployment manifest must list all 25 public HTML URLs');
- assert(deployment.releaseMode===(prod?'cloudflare-main-all-twentyfive-routes':
+  'Published sitemap/deployment manifest must list all 32 public HTML URLs');
+ assert(deployment.releaseMode===(prod?'cloudflare-main-all-thirtytwo-routes':
   research?'research-noindex':'explicit-review-fixture'),'Release-mode provenance invalid');
  const headers=await read('_headers');
  if(!research){
@@ -171,7 +171,7 @@ const main=async()=>{
   const domain=prod?'https://eldenringcalculator.com':process.env.SITE_URL.trim().replace(/\/$/,'');
   const published=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort();
   assert(JSON.stringify(published)===JSON.stringify(approvedPaths.map(p=>domain+p).sort()),
-   'Sitemap must have all 25 self-canonical public HTML URLs');
+   'Sitemap must have all 32 self-canonical public HTML URLs');
   for(const p of approvedPaths){
    const html=await read(p==='/'?'index.html':p.slice(1)+'index.html');
    assert(html.includes('<meta name="robots" content="index,follow">'),

@@ -6,6 +6,7 @@ import {readFile,stat,access,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
+import {HUB_ROUTES} from './keyword-hubs.mjs';
 const origin='https://eldenringcalculator.com';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
 const allRoutes=[...routes,...Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)];
@@ -24,7 +25,7 @@ export async function auditSearchBuild(directory='dist'){
  const info=JSON.parse(await load('deployment-info.json'));
  const released=!info.researchNoindex;
  const expected=allRoutes.map(routePath).sort();
- const result={releaseMode:released?'full-twentyfive-routes':'preview-noindex',
+ const result={releaseMode:released?'full-thirtytwo-routes':'preview-noindex',
   reviewedPages:[],researchIndexedPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
   missing:[],assetBytes:{},sections:null,limit:'No measured CWV/ranking claims'};
  if(released){
@@ -186,9 +187,15 @@ export async function auditSearchBuild(directory='dist'){
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
   if(Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug)){
+   if(HUB_ROUTES.includes(slug)){
+    const hubCss=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/keyword-hubs\.css">/g)];
+    if(hubCss.length!==1||html.includes('research-tools.css'))
+     throw Error('[SEO AUDIT] New search hub lost its dedicated stylesheet or imported unrelated research CSS: '+slug);
+   }else{
    const researchStyles=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/research-tools\.css">/g)];
    if(researchStyles.length!==1)
     throw Error('[SEO AUDIT] Research page lost its dedicated CSS: '+slug);
+   }
   }
   for(const x of html.matchAll(/<a\b[^>]*href=["']([^"']*)["']/g)){
    const href=decode(x[1]).trim();
