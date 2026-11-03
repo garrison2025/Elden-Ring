@@ -127,11 +127,11 @@ for(const file of htmlPages){
  // approved Google-facing pages. The same standalone research routes still
  // receive their original selectors, after the shared base stylesheet.
  if(!RELEASE_INDEX_ROUTES.includes(uri)){
-  const common='<link rel="stylesheet" href="../assets/style.css">';
   const extra='<link rel="stylesheet" href="../assets/research-tools.css">';
-  if(!html.includes(common)||html.includes(extra))
+  const baseLinks=[...html.matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["']\.\.\/assets\/style\.css["'])[^>]*>/gi)];
+  if(baseLinks.length!==1||html.includes('research-tools.css'))
    throw Error('Research stylesheet injection precondition failed: '+pathname);
-  html=html.replace(common,common+extra);
+  html=html.replace(baseLinks[0][0],baseLinks[0][0]+extra);
  }
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:RELEASE_INDEX_ROUTES.includes(uri)});
