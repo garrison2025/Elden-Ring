@@ -2,8 +2,9 @@
  * Strict offline recheck of an exported UNREVIEWED player combat transcription.
  *
  * Recalculate the original timeline, hit residuals, proc positions and
- * fingerprint metadata. Reject ANY changed field in the exported comparison,
- * any missing evidence or any claim that images/gameplay were reviewed.
+ * fingerprint metadata. Reject internally inconsistent derived fields,
+ * missing evidence or claimed review. Original record inputs and fingerprints
+ * have NO cryptographic authentication without external originals/anchors.
  * The output only establishes that the document is self-consistent against
  * the current community calculator, NOT that the game produced those hits.
  */
