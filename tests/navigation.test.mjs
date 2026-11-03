@@ -27,7 +27,7 @@ test('builder uses reviewed-only desktop/mobile nav and one research-hub link',a
   }
   assert.ok(desktop.includes('href="'+prefix+'#research-title"'));
   assert.ok(mobile.includes('href="'+prefix+'#research-title"'));
-  for(const withheld of ['stat-calculator/','weapon-requirements/','armor-optimizer/',
+  for(const withheld of ['stat-calculator/','armor-optimizer/',
    'weapon-database/','weapon-ar-calculator/','weapon-compare/',
    'damage-calculator/','updates/']){
    assert.ok(!desktop.includes(withheld),'Unreviewed link in prominent desktop navigation '+withheld);

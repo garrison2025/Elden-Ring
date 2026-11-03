@@ -70,7 +70,7 @@ test('21 user-source Build Planner keywords remain mapped to one existing URL an
  assert.match(source,/<title>Elden Ring Build Calculator &amp; Character Planner<\/title>/);
  assert.match(source,/<h1>Elden Ring Build Calculator &amp; Character Planner<\/h1>/);
  assert.match(SEO_PAGE_INTENT['build-planner'].name,/Elden Ring Build Calculator/);
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10,'Individually reviewed Respec and Soft Caps routes added');
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11,'Individually reviewed Respec and Soft Caps routes added');
  assert.match(source,/href="#build-quick-examples"/);
  assert.match(source,/href="#build-ab-title"/);
  assert.match(source,/href="#build-planner-workflow"/);

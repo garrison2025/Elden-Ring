@@ -189,7 +189,7 @@ try{
  assert.ok(uiHome.htmlLinks>=2,'Homepage reviewed tool links remain crawlable HTML');
  assert.equal(uiHome.orbit,'ui-orbit-outer');
  assert.match(uiHome.mainH1,/Make every level count/);
- assert.equal(uiHome.cards,7,'Seven reviewed tools still visible after visual-only changes');
+ assert.equal(uiHome.cards,8,'Eight reviewed tools visible after visual-only changes');
  await send('Emulation.setEmulatedMedia',{media:'screen',
   features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName"),
@@ -215,9 +215,9 @@ try{
   'Polished home must fit 375px without page-level horizontal overflow: '+JSON.stringify(uiHomeMobile));
  assert.equal(uiHomeMobile.cta,'grid','Mobile CTAs must stack and remain easy to tap');
  assert.equal(uiHomeMobile.orbit,'none','Continuous decorative orbit must stop on narrow phones');
- assert.equal(uiHomeMobile.tools,7);
+ assert.equal(uiHomeMobile.tools,8);
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 7 reviewed cards and 375px CTA layout PASS.');
+ console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 8 reviewed cards and 375px CTA layout PASS.');
  // Final palette is rendered, not merely declared: check computed desktop
  // surfaces, readable primary CTA and the browser chrome theme-color.
  const themeHome=await evaluate(`(()=>{

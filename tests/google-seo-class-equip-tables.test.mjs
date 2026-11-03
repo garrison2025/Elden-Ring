@@ -71,7 +71,7 @@ test('static HTML is available before client JavaScript, no new keyword doorway 
  assert.ok(!cls.includes('id="include-dlc" checked'));
  assert.match(cls,/<title>Elden Ring Starting Class Calculator &amp; Optimizer<\/title>/);
  assert.match(equip,/<title>Elden Ring Equip Load Calculator – Roll Thresholds<\/title>/);
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10);
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11);
  assert.match(build,/injectClassEquipTables\(await readFile\(file,'utf8'\),slug\)/);
  for(const invalid of ['weapon-ar-calculator','damage-calculator','not-existing'])
   assert.throws(()=>injectClassEquipTables(cls,invalid),RangeError);
