@@ -2217,11 +2217,38 @@ try{
  await evaluate("(()=>{const v=document.getElementById('gear-weight');v.value='20.9';v.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Light');
  assert.equal(await evaluate("location.search"),'');
+ // The existing approved Equip page now addresses the Endurance target
+ // intent, without extrapolating below 10 or overwriting actual player load.
+ assert.equal(await evaluate("document.getElementById('endurance-target-weight').value"),'');
+ assert.equal(await evaluate("document.getElementById('endurance-target-result').hidden"),true);
+ await evaluate("(()=>{const x=document.getElementById('endurance-target-weight');x.value='21';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await evaluate("document.getElementById('endurance-target-calculate').click()");
+ await waitFor("document.getElementById('endurance-target-minimum').textContent==='24 END'",
+  'Prior 10–99 Endurance curve computes 21.0 light-roll target');
+ assert.match(await evaluate("document.getElementById('endurance-target-limit').textContent"),/max 70.4/);
+ assert.match(await evaluate("document.getElementById('endurance-target-before').textContent"),/At 23 END/);
+ assert.match(await evaluate("document.getElementById('endurance-target-feedback').textContent"),/NOT certify a real-game roll/);
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'20.9',
+  'Reference estimate must not mutate the manual current equipped load checker');
+ await evaluate("(()=>{const x=document.getElementById('endurance-target-weight');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('endurance-target-tier').value='medium';document.getElementById('endurance-target-tier').dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('endurance-target-result').hidden"),true,
+  'Changing planning inputs invalidates the previous result');
+ await evaluate("document.getElementById('endurance-target-calculate').click()");
+ await waitFor("document.getElementById('endurance-target-minimum').textContent==='37 END'",
+  'Medium roll weight60 requires estimated 37 END in sampled scope');
+ await evaluate("(()=>{const x=document.getElementById('endurance-target-weight');x.value='50';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('endurance-target-tier').value='light';document.getElementById('endurance-target-tier').dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await evaluate("document.getElementById('endurance-target-calculate').click()");
+ await waitFor("document.getElementById('endurance-target-minimum').textContent.includes('Outside sampled')",
+  'Too high light-roll weight returns limited 10–99 range, not fabricated stat 100');
+ assert.equal(await evaluate("document.querySelectorAll('#endurance-worked-examples tbody tr').length"),4,
+  'Four build-time original Endurance examples are visible without JS');
+
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const equipMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,tableScroll:document.querySelector('.seo-equip-table').closest('.seo-table-scroll').scrollWidth>document.querySelector('.seo-table-scroll').clientWidth})");
  assert.ok(equipMobile.scroll<=equipMobile.width+5,
   '375px equip page must not overflow document: '+JSON.stringify(equipMobile));
  assert.equal(equipMobile.tableScroll,true);
+ assert.equal(await evaluate("document.querySelector('#endurance-worked-examples .endurance-example-scroll').scrollWidth>document.querySelector('#endurance-worked-examples .endurance-example-scroll').clientWidth"),true,'Endurance example table remains inside 375px scroll container');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[GOOGLE SEO CLASS / EQUIP BROWSER SMOKE] PASS: ten static base classes, exact 30%/70% boundary examples, no guessed gear or extra class, mobile safe tables.');
 
