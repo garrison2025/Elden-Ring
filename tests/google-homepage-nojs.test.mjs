@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
-test('Google-facing homepage content and seven core tool links work without JavaScript',()=>{
+test('Google-facing homepage content and eight core tool links work without JavaScript',()=>{
  const html=source('public/index.html');
  assert.match(html,/<h1>Elden Ring calculators\./);
  assert.ok(html.includes('<main class="container">'));
@@ -19,10 +19,10 @@ test('Google-facing homepage content and seven core tool links work without Java
  assert.ok(reviewed,'Static reviewed tool directory present');
  const paths=['build-planner/','class-optimizer/','level-rune-calculator/',
   'equip-load-calculator/','respec-planner/','soft-caps/',
-  'weapon-upgrade-calculator/'];
+  'weapon-upgrade-calculator/','weapon-requirements/'];
  for(const href of paths)
   assert.ok(reviewed.includes('href="'+href+'"'),'Important tool remains crawlable '+href);
- assert.equal((reviewed.match(/class="panel tool-card"/g)||[]).length,7);
+ assert.equal((reviewed.match(/class="panel tool-card"/g)||[]).length,8);
 });
 
 test('Build, Class, Equip and Rune each use the matching route-specific module entrypoint',()=>{

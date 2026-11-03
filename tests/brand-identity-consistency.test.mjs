@@ -33,7 +33,7 @@ test('schema, social metadata, breadcrumb and deployment manifest use matching s
  const audit=read('scripts/audit-search-seo.mjs');
  assert.ok(build.includes("product:'"+brand+"'"));
  assert.ok(audit.includes("items[0].name!=='"+brand+"'"));
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10);
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11);
  for(const slug of Object.keys(SEO_PAGE_INTENT)){
   const source=read('public/'+(slug?slug+'/':'')+'index.html');
   const html=injectReviewedSeo(source,slug,origin);

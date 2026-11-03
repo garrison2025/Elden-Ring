@@ -15,11 +15,12 @@ const expected=Object.freeze({
  'respec-planner':'Elden Ring Respec Calculator – Reallocate Stats',
  'soft-caps':'Elden Ring Soft Caps – All Stat Breakpoints',
  'weapon-upgrade-calculator':'Elden Ring Smithing Stone Calculator – Regular & Somber',
+ 'weapon-requirements':'Elden Ring Weapon Requirements Calculator – 1H & 2H STR',
  'about':'About Elden Ring Calculator',
  'privacy':'Privacy Policy | Elden Ring Calculator'
 });
 
-test('all ten Google-indexed pages have a concise non-competing search title and real source content',()=>{
+test('all eleven indexable pages have a concise non-competing search title and real source content',()=>{
  assert.deepEqual(Object.keys(SEO_PAGE_INTENT).sort(),Object.keys(expected).sort());
  const seen=new Set();
  for(const [slug,chosen] of Object.entries(expected)){

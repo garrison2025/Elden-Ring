@@ -9,7 +9,7 @@ const decode=s=>s.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&
 const slugs=Object.keys(SEO_PAGE_INTENT);
 
 test('every released non-home route has one accessible visible breadcrumb matching JSON-LD',()=>{
- assert.equal(slugs.length,10,'The reviewed route allowlist is unchanged.');
+ assert.equal(slugs.length,11,'Eleven reviewed routes are published.');
  for(const slug of slugs){
   const html=injectReviewedSeo(read('public/'+(slug?slug+'/':'')+'index.html'),slug,origin);
   const graphs=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];

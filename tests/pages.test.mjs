@@ -79,13 +79,15 @@ test('AR evidence comparison remains noindex with offline data inputs',async()=>
  assert.match(s,/URL\.createObjectURL/);
 });
 
-test('manual weapon requirement planner is reachable but initially noindex',async()=>{
+test('reviewed manual weapon requirements calculator has a dedicated, accurate intent',async()=>{
  const page=await readFile(join(root,'weapon-requirements/index.html'),'utf8');
  const script=await readFile(join(root,'src/requirements-app.mjs'),'utf8');
  const home=await readFile(join(root,'index.html'),'utf8');
  const build=await readFile(join(root,'build-planner/index.html'),'utf8');
  const siteBuild=await readFile(resolve(root,'../scripts/build.mjs'),'utf8');
- assert.match(page,/noindex,follow/);
+ assert.ok(page.includes('Elden Ring Weapon Requirements Calculator'));
+ assert.ok(page.includes('two-handing-strength-examples'));
+ assert.ok(page.includes('assets/weapon-requirements.css'));
  for(const id of ['requirement-player','requirement-weapon','two-hand-eligible','requirements-rows','copy-requirements','restore-example'])
   assert.ok(page.includes('id="'+id+'"'));
  assert.match(script,/compareWeaponRequirements/);
