@@ -38,7 +38,7 @@ test('missing maximum load permits Endurance planning but not automatic roll che
  const u=new URL(original);
  assert.equal(u.searchParams.has('draftMax'),false);
  assert.equal(parseBuildEquipDraft(u.search).max,null);
- assert.equal(parseBuildEquipDraft('').gameClientVerified,undefined);
+ assert.equal(parseBuildEquipDraft(''),null);
 });
 test('source-tagged draft handoff cannot be confused with actual displayed game data',()=>{
  const allowed=[
