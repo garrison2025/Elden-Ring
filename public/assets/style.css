@@ -600,3 +600,20 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .equip-draft-handoff .workbench-actions button{min-height:44px}
 #equip-draft-feedback[data-state=error]{color:var(--danger)}
 @media(max-width:570px){.equip-draft-handoff .workbench-actions{display:grid;grid-template-columns:1fr}.equip-draft-handoff .workbench-actions button{width:100%}}
+
+
+/* Original, source-free equip-weight action targets on existing Equip URL. */
+.equip-weight-goals{margin-block:22px;min-width:0}
+.equip-weight-goals h2{max-width:850px}
+.equip-weight-goals p{max-width:950px;line-height:1.7}
+.equip-goals-table-scroll,.equip-goal-examples-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:16px 0}
+.equip-goals-table,.equip-goals-example-table{min-width:770px;font-variant-numeric:tabular-nums}
+.equip-goals-table th,.equip-goals-table td,.equip-goals-example-table th,.equip-goals-example-table td{padding:11px 13px;text-align:left;vertical-align:middle}
+.equip-goals-table th:first-child,.equip-goals-example-table th:first-child{min-width:165px}
+.equip-goals-table td[colspan]{color:var(--muted);text-align:left}
+.equip-goals-table caption,.equip-goals-example-table caption{text-align:left;color:var(--muted);font-size:12px;padding:8px 0 12px}
+.equip-goals-examples{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+.equip-goals-examples h3{font:600 clamp(19px,2.3vw,23px)/1.35 Georgia,serif;margin:21px 0 10px}
+#equip-goals-feedback[data-state=error]{color:var(--danger)}
+#equip-goals-feedback[data-state=source-only]{font-weight:600}
+@media(max-width:570px){.equip-weight-goals{padding:17px}.equip-goals-table,.equip-goals-example-table{min-width:780px}}
