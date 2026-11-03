@@ -792,4 +792,4 @@ function initBuild(){
 
 if(page==='build')initBuild();
 if(page==='build')installBuildInlineSummary();
-if(page==='build')installResultMicrofeedback();
+installResultMicrofeedback();
