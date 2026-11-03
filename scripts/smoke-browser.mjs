@@ -198,6 +198,53 @@ try{
  assert.equal(uiHomeMobile.tools,7);
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 7 reviewed cards and 375px CTA layout PASS.');
+ // Final palette is rendered, not merely declared: check computed desktop
+ // surfaces, readable primary CTA and the browser chrome theme-color.
+ const themeHome=await evaluate(`(()=>{
+  const rgb=x=>getComputedStyle(x).backgroundColor;
+  return {
+   bg:rgb(document.body),
+   rootGold:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(),
+   heroCta:rgb(document.querySelector('.hero-actions .btn')),
+   ctaInk:getComputedStyle(document.querySelector('.hero-actions .btn')).color,
+   panel:rgb(document.querySelector('#which-calculator')),
+   cardEdge:getComputedStyle(document.querySelector('.tool-card')).borderTopColor,
+   chrome:document.querySelector('meta[name="theme-color"]')?.content
+  };
+ })()`);
+ assert.equal(themeHome.bg,'rgb(13, 16, 21)');
+ assert.equal(themeHome.rootGold,'#D6B678');
+ assert.equal(themeHome.heroCta,'rgb(214, 182, 120)');
+ assert.equal(themeHome.ctaInk,'rgb(21, 23, 26)');
+ assert.equal(themeHome.panel,'rgb(25, 29, 34)');
+ assert.equal(themeHome.cardEdge,'rgb(68, 70, 64)');
+ assert.equal(themeHome.chrome,'#0D1015');
+ await navigate('/build-planner/');
+ const themeWorkbench=await evaluate(`(()=>{
+  const field=document.querySelector('#origin');
+  const result=document.querySelector('#build-result-panel');
+  const info=document.querySelector('#build-inline-preview');
+  const feedback=document.querySelector('#feedback');
+  feedback.classList.add('bad');
+  const danger=getComputedStyle(feedback).color;
+  feedback.classList.remove('bad');
+  return {
+   field:getComputedStyle(field).backgroundColor,
+   result:getComputedStyle(result).borderTopColor,
+   summary:getComputedStyle(info).borderTopColor,
+   danger,level:document.querySelector('#build-level')?.textContent
+  };
+ })()`);
+ assert.equal(themeWorkbench.field,'rgb(19, 23, 27)');
+ assert.equal(themeWorkbench.result,'rgb(214, 182, 120)');
+ assert.equal(themeWorkbench.summary,'rgb(214, 182, 120)');
+ assert.equal(themeWorkbench.danger,'rgb(225, 140, 132)');
+ assert.equal(themeWorkbench.level,'9','Theme changes cannot alter default Samurai build calculations');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth+5"),true,
+  'Obsidian theme must not introduce Build Planner horizontal overflow at 375px');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[OBSIDIAN GOLD BROWSER] Computed home, workbench, invalid-state, theme meta and 375px layout PASS.');
  // Answer-first SEO/GEO content must be real visible HTML, without JS and
  // without linking into a new unreviewed indexable keyword route.
  const homeGuide=await evaluate(`({
