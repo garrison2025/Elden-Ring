@@ -110,8 +110,11 @@ for(const file of htmlPages){
  if(end<0)throw Error('Missing HTML head end tag: '+pathname);
  const before=html.slice(0,end)
   .replace(/<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/gi,'')
-  .replace(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/gi,'');
- const meta=`<meta name="robots" content="${directives}">`+
+  .replace(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/gi,'')
+  .replace(/<meta\s+name=["']theme-color["']\s+content=["'][^"']*["']\s*\/?>/gi,'');
+ // Color scheme affects browser chrome only; never changes robots/canonical.
+ const meta='<meta name="theme-color" content="#0D1015">'+
+  `<meta name="robots" content="${directives}">`+
   (indexable?`<link rel="canonical" href="${url+pathname}">`:'');
  html=before+meta+html.slice(end);
  if(indexable){

@@ -40,6 +40,8 @@ export async function auditSearchBuild(directory='dist'){
   const desc=exact(html,/<meta\s+name="description"\s+content="([^"]+)"/gi,'description '+key);
   const h1=clean(exact(html,/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi,'H1 '+key));
   const robots=exact(html,/<meta\s+name="robots"\s+content="([^"]+)"/gi,'robots '+key);
+  const browserTheme=exact(html,/<meta\s+name="theme-color"\s+content="([^"]+)"/gi,'theme-color '+key);
+  if(browserTheme!=='#0D1015')throw Error('[SEO AUDIT] Browser theme-color differs from approved palette '+key);
   if(title.length<18||title.length>90||h1.length<12||desc.length<70||desc.length>260)
    throw Error('[SEO AUDIT] Non-descriptive public title, H1 or description '+key);
   if(titles.has(title)||descs.has(desc))throw Error('[SEO AUDIT] Duplicate titles/descriptions '+key);
