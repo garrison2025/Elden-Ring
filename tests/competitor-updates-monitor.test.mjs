@@ -14,7 +14,9 @@ test('our changelog contains only shipped first-party release evidence and exclu
  assert.match(page,/v1\.17 reference/);
  assert.match(home,/id="home-recent-updates"/);
  assert.match(home,/href="updates\/"/);
- assert.match(nav,/\['updates\/','Recent Updates'\]/);
+ assert.match(nav,/\['#research-title','All research tools'\]/);
+ assert.doesNotMatch(nav,/\['updates\/','Recent Updates'\]/,
+  'Release notes are available from homepage, not repeated across every calculator menu');
  assert.doesNotMatch(page,/Tarnished\.dev fixed.*therefore.*we released/i);
 });
 test('monitor is free, read-only, twice a day and creates review issues, not silent implementation',()=>{
