@@ -25,7 +25,7 @@ export function compareV117NegationSensitivity(a,b){
    x.stats?.length!==2||x.stats.some(y=>y.ok!==true)||
    x.selectedMoves?.length!==4||
    x.selectedMoves.some((y,j)=>!y.ok||y.name!==V117_FOUR_UCHI_ACTIONS[j].name)||
-   x.negationInputChange?.ok!==true||
+   !x.negationInputChange?.found||x.negationInputChange?.valid!==true||
    Number(x.negationInputChange.old)!==0||
    Number(x.negationInputChange.value)!==0.5||
    x.inputBeforeFirstTable?.renderedOutputBeforeClick!==false||
