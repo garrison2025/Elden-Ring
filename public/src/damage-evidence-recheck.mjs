@@ -78,7 +78,7 @@ export function recheckUnreviewedHitEvidence(record){
   originalScreenshotBytesChecked:false,
   independentlyReviewed:false,gameClientVerified:false,
   publicationApproved:false,
-  note:'Imported JSON values and experimental predictions were rechecked against the current local community model. No original screenshots have been compared yet. This does NOT validate screenshot provenance, game client, combat conditions or formula correctness.'
+  note:'The stored experimental predictions and derived results were recomputed against the imported input values. Original metadata and screenshot hashes are NOT independently authenticated by JSON-only consistency. No original screenshots have been compared yet. This is NOT game-client evidence or formula verification.'
  };
 }
 export async function recheckOriginalDamageScreenshots({
