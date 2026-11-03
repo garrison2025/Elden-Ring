@@ -8,6 +8,7 @@ import {
  validateBuildLoadout,evaluateBuildLoadout,encodeBuildLoadout,decodeBuildLoadout
 } from './build-loadout.mjs';
 import {validateCommunityCatalog} from './community-weapons.mjs';
+import {createBuildEquipDraftUrl} from './build-equip-draft-handoff.mjs';
 import {loadPinnedArmorSource,findExactArmor} from './armor-source-optin.mjs';
 import {summarizeEquippedArmorMetrics} from './build-armor-metrics.mjs';
 import {previewDirectV117ArmorAttributeEffect} from './build-verified-armor-attribute-effect.mjs';
@@ -113,6 +114,31 @@ function render(){
   }
   // The separate opt-in armor roster can also populate Build's armor-only
   // negations/resistances/poise; unknown entries never turn into zero.
+  // Link an actually evaluated, fully known EQUIPPED weight to the
+  // independent Equip Load / Endurance workflow. A shortlist, incomplete
+  // slots, unknown source weight or unwearable talismans NEVER passes a
+  // fabricated total. Destination requires explicit user acceptance.
+  if(evaluated.exactTotal!==null&&!unwearable&&evaluated.items.length>0){
+   const panel=make('section',{
+    className:'build-armor-metric-panel',id:'build-equip-load-draft-handoff'
+   },result);
+   make('h3',{text:'Continue · roll thresholds and Endurance target'},panel);
+   try{
+    const url=createBuildEquipDraftUrl(location.href,evaluated.exactTotal,
+     evaluated.state.maxEquipLoad);
+    const a=make('a',{href:url},panel);
+    a.textContent='Review this equipped-weight draft in Equip Load →';
+    make('p',{text:'Transfers the '+evaluated.exactTotal.toFixed(3)+
+     ' calculated equipped weight'+(evaluated.state.maxEquipLoad?
+      ' and your entered max load '+evaluated.state.maxEquipLoad:' (max load not entered)')+
+     '. This is a source-labelled DRAFT. Manual, pinned community, and public-site weights are not certified current-game equipment. The next page will NOT populate the actual-value checker until you explicitly accept it, and the Endurance finder is only an estimate.'},panel);
+   }catch(error){
+    make('p',{text:'Draft transfer withheld: '+error.message+
+     '. Please check the equipped weight and maximum load in your game.'},panel);
+   }
+  }else{
+   make('p',{text:'Equip Load transfer unavailable: this Build has an unknown item weight or an unwearable equipment combination. Supply valid weights and compatible equipped slots; do not infer an exact total from the known subtotal.'},result);
+  }
   // One-click transfer of EQUIPPED special items ONLY; no attack type,
   // buff activation, motion, fake AR, or enemy values silently inferred.
   const specialByName=new Map(SPECIAL_TALISMAN_EFFECTS.map(x=>[x.name,x.id]));
