@@ -74,9 +74,12 @@ test('source cannot be called Slash150-read when no independently editable input
 test('genuine two-browser Slash source experiment needs exact visible Slash Defense field and two matching 4-hit outputs',()=>{
  const a=mock(1),b=mock(2);
  for(const x of [a,b]){
-  x.analysis.status='INDEPENDENT_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED';
-  x.analysis.sourceBaseline.slashEditableControls=[{id:'Slash Defense',value:'100'}];
-  x.analysis.independentSlash150={actualVisibleSlashControl:[{id:'Slash Defense',value:'150'}],
+  x.analysis.status='INDEPENDENT_VS_SLASH_150_UI_OBSERVED__OUTPUTS_NOT_MODEL_CERTIFIED';
+  x.analysis.sourceBaseline.slashEditableControls=[{id:'VS Slash',value:'100'},
+   {id:'Slash Dmg Negation',value:'0.000'}];
+  x.analysis.independentSlash150={actualVisibleSlashControl:[{id:'VS Slash',value:'150'},
+   {id:'Slash Dmg Negation',value:'0.000'}],
+   actualKeyboardEdit:{ok:true},explicitTableReopen:{hide:true,show:true},
    fourHitNumbers:[263,267,349,479]};
  }
  const r=comparePublicSlashSourceSnapshots(a,b);
@@ -94,9 +97,9 @@ test('actual PR workflow requires TWO fresh Chromium sessions and reserves no in
  assert.match(yml,/pass: \[1, 2\]/);
  assert.match(yml,/needs: observe/);
  assert.match(yml,/node scripts\/check-v117-public-slash-controls.mjs/);
- assert.match(probe,/if\(slashEditable.length===1&&slashEditable\[0\]\.id==='Slash Defense'\)/);
+ assert.match(probe,/if\(sourceVsSlash&&sourceSlashNegation/);
  assert.match(probe,/NO_EDITABLE_INDEPENDENT_SLASH_DEFENSE_CONTROL_OBSERVED/);
- assert.match(probe,/keyboard\('Slash Defense',150\)/);
+ assert.match(probe,/keyboard\('VS Slash',150\)/);
  assert.match(probe,/resultRowsRecordedFromLiveSite:true/);
  assert.doesNotMatch(probe,/sourceHitsVerified:\s*true/);
 });
