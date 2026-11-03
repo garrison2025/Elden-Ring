@@ -59,7 +59,7 @@ test('homepage, title, H1, metadata and tool links focus one rune intent, not ne
  assert.match(home,/<h1>Elden Ring calculators\. <em>Make every level count\.<\/em><\/h1>/);
  assert.ok(home.includes('href="level-rune-calculator/#rune-level-chart"'));
  assert.equal(SEO_PAGE_INTENT['level-rune-calculator'].name,'Elden Ring Level & Rune Calculator – Costs by Level');
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10,'Individually reviewed Respec and Soft Caps routes added');
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11,'Individually reviewed Respec and Soft Caps routes added');
  assert.match(app,/milestoneTable\.addEventListener\('click',event=>/);
  assert.match(app,/data-rune-target/);
  assert.match(app,/\$\('#from'\)\.value='1'/);

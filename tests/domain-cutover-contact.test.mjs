@@ -24,7 +24,7 @@ test('custom domain is single canonical production origin across active release 
  assert.match(build,/releaseEnabled&&RELEASE_INDEX_ROUTES\.includes\(uri\)/,
   'Reviewed pages retain exact indexing gate');
  assert.match(build,/injectContactFooter\(html,\{required:RELEASE_INDEX_ROUTES\.includes\(uri\)\}\)/);
- assert.equal(releaseRoutes.length,10,'No unreviewed routes should become indexable');
+ assert.equal(releaseRoutes.length,11,'No unreviewed routes should become indexable');
 });
 
 test('contact link is present exactly once per footer, even when called again',()=>{
@@ -54,9 +54,9 @@ test('contact details and verified source rules are not invented',()=>{
  assert.ok(build.includes("const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main'"));
  assert.ok(!build.includes("public/_redirects"));
  const doc=read('docs/SEO-GEO-DOMAIN-LAUNCH-CHECKLIST.md');
- assert.ok(doc.includes('Bulk Redirects'));
- assert.ok(doc.includes('Subpath matching'));
- assert.ok(doc.includes('Preserve query string'));
+ assert.ok(doc.includes('pages.dev'));
+ assert.ok(doc.includes('not modified'));
+ assert.ok(doc.includes('official domain'));
  assert.ok(doc.includes('does not, by itself, verify'));
 });
 

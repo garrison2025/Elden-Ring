@@ -58,7 +58,7 @@ test('reviewed site gate promotes exactly one standalone material planner withou
  const build=read('scripts/build.mjs');
  const seo=read('scripts/audit-search-seo.mjs');
  const metadata=SEO_PAGE_INTENT['weapon-upgrade-calculator'];
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10);
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11);
  assert.equal(metadata.kind,'tool');
  assert.match(metadata.name,/Smithing Stone Calculator/);
  assert.match(metadata.description,/regular and somber/);
@@ -71,7 +71,7 @@ test('reviewed site gate promotes exactly one standalone material planner withou
  assert.match(build,/'weapon-upgrade-calculator'/);
  assert.doesNotMatch(build,/'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'/);
  assert.match(build,/injectSmithingSeoContent/);
- assert.match(seo,/secondary.length!==5/);
+ assert.match(seo,/secondary.length!==4/);
  assert.match(read('public/level-rune-calculator/index.html'),/id="runes-versus-smithing"/);
  assert.match(read('public/build-planner/index.html'),/Smithing Stone calculator · plan weapon upgrade materials/);
  // Source HTML defaults noindex, the production builder overrides only

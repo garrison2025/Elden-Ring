@@ -7,8 +7,8 @@ const origin='https://eldenringcalculator.com';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const unescape=s=>s.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
 
-test('all ten reviewed pages share one editorial description across production HTML, OG and schema',()=>{
- assert.equal(Object.keys(SEO_PAGE_INTENT).length,10,'Published ten-page allowlist unchanged');
+test('all eleven reviewed pages share one editorial description across production HTML, OG and schema',()=>{
+ assert.equal(Object.keys(SEO_PAGE_INTENT).length,11,'Eleven reviewed page intents approved');
  let differences=0;
  for(const [slug,meta] of Object.entries(SEO_PAGE_INTENT)){
   const path='public/'+(slug?slug+'/':'')+'index.html';

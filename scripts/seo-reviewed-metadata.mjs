@@ -23,6 +23,8 @@ export const SEO_PAGE_INTENT=Object.freeze({
   description:'Calculate regular and somber Smithing Stone needs, subtract owned inventory once across up to eight weapons, and copy missing-only stone checklists without an API.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator – Reallocate Stats',kind:'tool',
   description:'Transfer points between character attributes without gaining levels. Fix remaining or over-budget respec points, compare builds and review starting class minimums.'}),
+ 'weapon-requirements':Object.freeze({name:'Elden Ring Weapon Requirements Calculator – 1H & 2H STR',kind:'tool',
+  description:'Check one-handed and two-handed Elden Ring weapon stat requirements. Enter STR, DEX, INT, FAI and ARC to find missing attributes and minimum Strength.'}),
  'privacy':Object.freeze({name:'Privacy Policy | Elden Ring Calculator',kind:'editorial',
   description:'How browser-only Elden Ring Calculator tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
 });

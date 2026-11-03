@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 import {injectToolNavigation,REVIEWED_MORE_NAV} from '../scripts/navigation.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const approved=['respec-planner/','soft-caps/','weapon-upgrade-calculator/'];
-const experimental=['stat-calculator/','weapon-requirements/','armor-optimizer/',
+const approved=['respec-planner/','soft-caps/','weapon-upgrade-calculator/','weapon-requirements/'];
+const experimental=['stat-calculator/','armor-optimizer/',
  'weapon-database/','weapon-ar-calculator/','weapon-compare/','damage-calculator/'];
 
 test('global Google-facing nav only promotes reviewed tools and home research hub',()=>{

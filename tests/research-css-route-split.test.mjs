@@ -11,7 +11,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const common=read('public/assets/style.css');
 const research=read('public/assets/research-tools.css');
 const approved=['','about','build-planner','class-optimizer','equip-load-calculator',
- 'level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'];
+ 'level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
 
 test('indexed pages download no research-only rules; research CSS retains all extracted selectors',()=>{
  assert.ok(common.length<80000,'Common stylesheet should be below 80,000 source chars');
@@ -42,7 +42,7 @@ test('indexed pages download no research-only rules; research CSS retains all ex
  assert.match(research,/#conflict-capture/);
 });
 
-test('build injects dedicated CSS only on withheld routes and preserves 10-route SEO gate',async()=>{
+test('build isolates research CSS while publishing eleven reviewed routes',async()=>{
  const tmp=await mkdtemp(join(tmpdir(),'er-research-css-'));
  try{
   await cp(new URL('../public/',import.meta.url),join(tmp,'public'),{recursive:true});
@@ -62,7 +62,10 @@ test('build injects dedicated CSS only on withheld routes and preserves 10-route
    assert.match(html,/<link rel="stylesheet" href="(?:\.\.\/)?assets\/style\.css">/,
     'All reviewed routes keep shared CSS '+slug);
   }
-  for(const slug of ['weapon-requirements','armor-optimizer','weapon-ar-validation',
+  const requirements=await readFile(join(dist,'weapon-requirements/index.html'),'utf8');
+  assert.ok(requirements.includes('href="../assets/weapon-requirements.css"'));
+  assert.ok(!requirements.includes('research-tools.css'));
+  for(const slug of ['armor-optimizer','weapon-ar-validation',
    'weapon-data-workbench','game-evidence-queue','weapon-source-review']){
    const html=await readFile(join(dist,slug,'index.html'),'utf8');
    assert.equal((html.match(/href="\.\.\/assets\/research-tools\.css"/g)||[]).length,1,
@@ -74,6 +77,6 @@ test('build injects dedicated CSS only on withheld routes and preserves 10-route
   }
   const resultAudit=await auditSearchBuild(dist);
   assert.equal(resultAudit.missing.length,0);
-  assert.deepEqual(resultAudit.sections,{reviewedCards:7,researchCards:5});
+  assert.deepEqual(resultAudit.sections,{reviewedCards:8,researchCards:4});
  }finally{await rm(tmp,{recursive:true,force:true})}
 });

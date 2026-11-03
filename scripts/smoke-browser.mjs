@@ -189,7 +189,7 @@ try{
  assert.ok(uiHome.htmlLinks>=2,'Homepage reviewed tool links remain crawlable HTML');
  assert.equal(uiHome.orbit,'ui-orbit-outer');
  assert.match(uiHome.mainH1,/Make every level count/);
- assert.equal(uiHome.cards,7,'Seven reviewed tools still visible after visual-only changes');
+ assert.equal(uiHome.cards,8,'Eight reviewed tools visible after visual-only changes');
  await send('Emulation.setEmulatedMedia',{media:'screen',
   features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName"),
@@ -215,9 +215,9 @@ try{
   'Polished home must fit 375px without page-level horizontal overflow: '+JSON.stringify(uiHomeMobile));
  assert.equal(uiHomeMobile.cta,'grid','Mobile CTAs must stack and remain easy to tap');
  assert.equal(uiHomeMobile.orbit,'none','Continuous decorative orbit must stop on narrow phones');
- assert.equal(uiHomeMobile.tools,7);
+ assert.equal(uiHomeMobile.tools,8);
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 7 reviewed cards and 375px CTA layout PASS.');
+ console.log('[VISUAL SYSTEM BROWSER] Homepage ring, CSS reduced-motion gate, 8 reviewed cards and 375px CTA layout PASS.');
  // Final palette is rendered, not merely declared: check computed desktop
  // surfaces, readable primary CTA and the browser chrome theme-color.
  const themeHome=await evaluate(`(()=>{
@@ -273,11 +273,11 @@ try{
   sections:document.querySelectorAll('#which-calculator .home-intent-grid>div').length,
   reviewed:[...document.querySelectorAll('#which-calculator a')].filter(a=>
    ['build-planner/','class-optimizer/','level-rune-calculator/',
-    'weapon-upgrade-calculator/','equip-load-calculator/','respec-planner/','soft-caps/']
+    'weapon-upgrade-calculator/','equip-load-calculator/','respec-planner/','soft-caps/','weapon-requirements/']
     .includes(a.getAttribute('href'))).length
  })`);
  assert.equal(homeGuide.sections,3);
- assert.equal(homeGuide.reviewed,7);
+ assert.equal(homeGuide.reviewed,8);
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const guideMobile=await evaluate(`({
   width:innerWidth,scroll:document.documentElement.scrollWidth,
@@ -287,12 +287,11 @@ try{
  assert.ok(guideMobile.scroll<=guideMobile.width+5,'SEO answer guide mobile horizontal overflow '+JSON.stringify(guideMobile));
  assert.equal(guideMobile.gridColumns,1,'Mobile SEO guide must be one readable column');
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, seven reviewed tool links, mobile 375px PASS.');
+ console.log('[HOME SEARCH INTENT BROWSER] Three readable question groups, eight reviewed tool links, mobile 375px PASS.');
  // Research-only layout CSS is no longer downloaded by indexed pages.
  // Render it in actual Chromium to detect missing CSS or cascade regression.
  assert.equal(await evaluate(`document.querySelectorAll('link[href*="research-tools.css"]').length`),0);
  for(const [route,selector] of [
-  ['/weapon-requirements/','.requirements-layout'],
   ['/armor-optimizer/','.armor-layout'],
   ['/weapon-ar-validation/','.verification-layout']
  ]){
@@ -312,14 +311,25 @@ try{
   assert.equal(researchCss.display,'grid','Research grid styles survived split '+route);
   assert.match(researchCss.robots,/^noindex/,'Research page remains noindex '+route);
  }
+ await navigate('/weapon-requirements/');
+ const requirementsCss=await evaluate(`({
+  dedicated:document.querySelectorAll('link[href="../assets/weapon-requirements.css"]').length,
+  research:document.querySelectorAll('link[href="../assets/research-tools.css"]').length,
+  grid:getComputedStyle(document.querySelector('.requirements-layout')).display,
+  title:document.querySelector('h1')?.textContent
+ })`);
+ assert.equal(requirementsCss.dedicated,1,'Manual Weapon Requirements loads one route-specific CSS file');
+ assert.equal(requirementsCss.research,0,'Reviewed Weapon Requirements must not load research CSS');
+ assert.equal(requirementsCss.grid,'grid','Weapon Requirements grid layout remains visible');
+ assert.match(requirementsCss.title,/Elden Ring Weapon Requirements Calculator/);
  await navigate('/');
- console.log('[RESEARCH CSS BROWSER] Three research layouts render with their dedicated stylesheet; indexed homepage does not load it.');
+ console.log('[RESEARCH CSS BROWSER] Research routes and independently published requirements keep the correct styles.');
  // Google-facing navigation favors indexed calculators; research remains
  // one deliberate click from the homepage rather than sitewide tool menus.
  const navUrls=await evaluate(`[...document.querySelectorAll('.header-more-list a')]
   .map(a=>a.getAttribute('href'))`);
  assert.deepEqual(navUrls,[
-  'respec-planner/','soft-caps/','weapon-upgrade-calculator/','#research-title'
+  'respec-planner/','soft-caps/','weapon-upgrade-calculator/','weapon-requirements/','#research-title'
  ]);
  assert.equal(await evaluate("document.querySelectorAll('.mobile-menu a[href=\"#research-title\"]').length"),1);
  await navigate('/build-planner/');
@@ -2723,8 +2733,8 @@ try{
  // Core reviewed tools remain the first four actionable homepage cards,
  // with non-indexed research available but explicitly distinguished.
  await navigate('/');
- assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),7);
- assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),5);
+ assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),8);
+ assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),4);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
  assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
@@ -2738,7 +2748,7 @@ try{
  assert.equal(await evaluate("document.title"),'Privacy Policy | Elden Ring Calculator');
  await navigate('/class-optimizer/');
  assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer');
- console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: seven reviewed cards including independent Smithing and publisher-sourced soft caps, five separately labelled research previews, readable H1 and trust title, 375px no overflow.');
+ console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: eight reviewed cards including manual weapon requirements, four separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 
  // Published Respec task differs from build planning: keep exact current
