@@ -1761,7 +1761,7 @@ try{
  assert.deepEqual(physical150.actual,['294','298','389','526']);
  assert.deepEqual(physical150.source,['294','298','389','526']);
  assert.match(physical150.routing,/Source GENERIC Physical Defense readout: 150/);
- assert.match(physical150.routing,/effective Slash defense 100/);
+ assert.match(physical150.routing,/selected Slash defense 100/);
  assert.match(physical150.message,/ARCHIVED SOURCE-SITE baseline/);
  // Source-comparable fresh-first-table Slash150 exists ONLY at generic Physical100.
  await evaluate("(()=>{const x=document.getElementById('damage-rounding-display-defense');x.value='100';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
