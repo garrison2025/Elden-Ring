@@ -630,6 +630,9 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .class-rune-table tbody tr:hover{background:#202c32}
 .class-plan-link{display:inline-flex;min-height:44px;min-width:60px;align-items:center;justify-content:center;padding:4px 8px;border:1px solid #806b48;border-radius:8px;color:var(--gold);text-decoration:none;font-weight:700}
 .class-plan-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+body[data-page="class"] .tool-layout > .panel{min-width:0}
+body[data-page="class"] .class-rune-table{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto}
+body[data-page="class"] .class-rune-table table{width:max-content;min-width:760px}
 .class-rune-example-table{min-width:620px}
 .class-rune-example-table td,.class-rune-example-table th{vertical-align:middle}
 .class-rune-example-table .btn{min-height:44px;min-width:100px;white-space:nowrap}
