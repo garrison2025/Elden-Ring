@@ -39,10 +39,11 @@ test('duplicate or missing source descriptions fail closed rather than silently 
  assert.throws(()=>injectReviewedSeo(raw.replace(match,''),'build-planner',origin),/exactly one descriptive search snippet/);
 });
 
-test('description changes cannot accidentally open research index routes',()=>{
+test('production indexing of all HTML routes is independent from source-data certification',()=>{
  const build=read('scripts/build.mjs');
  const seo=read('scripts/audit-search-seo.mjs');
- assert.match(build,/const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes\(uri\)&&!intentionallyNoindex/);
+ assert.match(build,/const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes\(uri\)/);
+ assert.match(build,/injectPublicResearchSeo/);
  assert.match(seo,/HTML, Open Graph and page\/tool schema descriptions differ/);
  assert.match(seo,/ogDescription!==desc/);
  assert.match(seo,/webPage.description!==desc/);

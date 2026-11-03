@@ -23,7 +23,7 @@ test('custom domain is single canonical production origin across active release 
  assert.equal((build.match(/'build-planner'/g)||[]).length>=1,true);
  assert.match(build,/releaseEnabled&&RELEASE_INDEX_ROUTES\.includes\(uri\)/,
   'Reviewed pages retain exact indexing gate');
- assert.match(build,/injectContactFooter\(html,\{required:RELEASE_INDEX_ROUTES\.includes\(uri\)\}\)/);
+ assert.match(build,/injectContactFooter\(html,\{required:Object.hasOwn\(SEO_PAGE_INTENT,uri\)\}\)/);
  assert.equal(releaseRoutes.length,11,'No unreviewed routes should become indexable');
 });
 

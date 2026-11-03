@@ -41,7 +41,7 @@ test('difference and 99 limit are reproducible; mixed build has lower evidence s
  assert.equal(statStepPreview(vig(40),0,10).changes.hp,254);
  assert.equal(statStepPreview(all10,3,5).changes.hp,0);
 });
-test('new stat intent cannot silently become approved indexed page before game-data review',()=>{
+test('stat calculator remains source-limited while now allowed for production search indexing',()=>{
  const source=new URL('../',import.meta.url);
  const build=readFileSync(new URL('scripts/build.mjs',source),'utf8');
  const html=readFileSync(new URL('public/stat-calculator/index.html',source),'utf8');
@@ -50,7 +50,9 @@ test('new stat intent cannot silently become approved indexed page before game-d
  assert.match(html,/<h1>Elden Ring Stat Calculator: HP, FP, Stamina &amp; Equip Load<\/h1>/);
  assert.match(html,/id="stat-source"/);
  assert.match(html,/Not current-game-client certified/);
- assert.ok(!build.includes("'stat-calculator'"));
+ assert.ok(build.includes("'stat-calculator'"));
+ assert.ok(build.includes('PUBLIC_RESEARCH_PAGE_DESCRIPTIONS'));
+ assert.ok(readFileSync(new URL('scripts/seo-public-research.mjs',source),'utf8').includes('combined-build and current-patch accuracy are limited'));
  assert.ok(!build.includes('"stat-calculator"'));
  assert.match(app,/compareObservedStats/);
  assert.match(app,/statStepPreview/);

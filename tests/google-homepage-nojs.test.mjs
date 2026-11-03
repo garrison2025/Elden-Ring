@@ -50,7 +50,8 @@ test('production SEO retains non-executable JSON-LD on home without loading app.
  const build=source('scripts/build.mjs');
  const metadata=source('scripts/seo-reviewed-metadata.mjs');
  assert.match(audit,/Homepage loads unused executable JS\/module preloads/);
- assert.match(build,/html=injectReviewedSeo\(html,uri,url\)/);
+ assert.match(build,/injectReviewedSeo\(html,uri,url\)/);
+ assert.match(build,/injectPublicResearchSeo\(html,uri,url\)/);
  assert.match(metadata,/application\/ld\+json/);
  assert.ok(!source('public/index.html').includes('src/app.mjs'));
 });
