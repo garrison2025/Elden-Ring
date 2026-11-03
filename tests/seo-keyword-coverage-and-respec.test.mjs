@@ -38,7 +38,7 @@ test('respec on-page content is static, three full eight-stat cases, meaningful 
  assert.ok(html.includes('your existing level constant'));
  assert.ok(html.includes('not recommended PvP or PvE builds'));
  assert.ok(html.includes('href="../build-planner/"'));
- assert.match(page,/<title>Elden Ring Respec Calculator – Reallocate Stats \| Elden Ring Calculator<\/title>/);
+ assert.match(page,/<title>Elden Ring Respec Calculator – Reallocate Stats<\/title>/);
  assert.match(page,/<h1>Elden Ring Respec Calculator &amp; Stat Planner<\/h1>/);
  assert.ok(page.includes('id="respec-allow-extra"'));
  assert.ok(!page.includes('id="respec-allow-extra" checked'));
