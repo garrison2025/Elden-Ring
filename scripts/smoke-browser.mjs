@@ -2239,11 +2239,63 @@ try{
  assert.equal(await evaluate("localStorage.getItem('buildlab:local-build:v1')"),beforePortableSave);
  console.log('[BUILD PORTABLE JSON BROWSER] actual Blob download, explicit local import, RL125 target restoration, invalid stats and missing source weapon rejected, saved local Build untouched PASS.');
 
+
+ // Combined one-file character + actual 6/4/4/10 equipment import/export.
+ // Checks synchronous cross-module preflight; all data is synthetic test.
+ await evaluate("document.getElementById('build-combined-export').click()");
+ assert.match(await evaluate("document.getElementById('build-combined-status').textContent"),
+  /Cannot export combined Build/,'Cannot silently claim empty unopened equipment as backed up');
+ await evaluate("document.getElementById('build-loadout-start').click()");
+ await waitFor("document.getElementById('build-loadout-container').hidden===false && document.querySelectorAll('#build-loadout-weapons select').length===6",
+  'User explicitly opened real equipment editor for combined backup');
+ const configured=await evaluate("(()=>{\n const select=document.querySelector('#build-loadout-weapons select');\n const sword=[...select.options].find(x=>x.textContent.startsWith('Uchigatana'));\n if(!sword)throw Error('Missing original Uchigatana in active equipment module');\n select.value=sword.value;select.dispatchEvent(new Event('change',{bubbles:true}));\n const name=document.querySelector('#build-loadout-armor input[type=text]');\n const weight=document.querySelector('#build-loadout-armor input[type=number]');\n if(!name||!weight)throw Error('Armor entry missing');\n name.value='Practice helm';name.dispatchEvent(new Event('input',{bubbles:true}));\n weight.value='3.5';weight.dispatchEvent(new Event('input',{bubbles:true}));\n const max=document.getElementById('build-loadout-maximum');\n max.value='75';max.dispatchEvent(new Event('input',{bubbles:true}));\n return{weaponId:select.value,name:name.value,weight:weight.value,max:max.value};\n})()");
+ assert.equal(configured.name,'Practice helm');
+ assert.equal(configured.max,'75');
+ const exportedBundle=await evaluate("(async()=>{\n let blob=null;\n const original=URL.createObjectURL;\n URL.createObjectURL=function(value){blob=value;return original.call(URL,value)};\n try{\n  document.getElementById('build-combined-export').click();\n  if(!blob)return{error:document.getElementById('build-combined-status').textContent};\n  const json=await blob.text();window.__combinedBundleQATemplate=JSON.parse(json);\n  return{bytes:blob.size,kind:window.__combinedBundleQATemplate.kind,\n   parts:Object.keys(window.__combinedBundleQATemplate).sort(),\n   gear:window.__combinedBundleQATemplate.equipment.weaponSlots[0].id,\n   character:window.__combinedBundleQATemplate.character.origin};\n }finally{URL.createObjectURL=original}\n})()");
+ assert.equal(exportedBundle.kind,'BUILD_LAB_CHARACTER_AND_EQUIPMENT_DRAFT');
+ assert.equal(exportedBundle.character,'Wretch');
+ assert.equal(exportedBundle.gear,configured.weaponId);
+ assert.ok(exportedBundle.bytes<20000);
+ const beforeCombinedSave=await evaluate("({character:localStorage.getItem('buildlab:local-build:v1'),equipment:localStorage.getItem('buildlab:equipment-loadout:v1')})");
+ await evaluate("document.getElementById('build-loadout-clear').click()");
+ await evaluate("(()=>{const s=document.querySelector('#stat-grid [data-stat=\\\"0\\\"]');s.value='13';s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'4');
+ const chosenCombined=await evaluate("(()=>{\n const record=structuredClone(window.__combinedBundleQATemplate);\n \n const f=new File([JSON.stringify(record)],'character-and-equipment.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(f);\n const input=document.getElementById('build-combined-file');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n return{size:f.size,message:document.getElementById('build-combined-status').textContent};\n})()");
+ assert.match(chosenCombined.message,/Both character and equipment stay unchanged/);
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'4');
+ await evaluate("document.getElementById('build-combined-apply').click()");
+ await waitFor("document.getElementById('build-combined-status').textContent.includes('Combined character and equipment loaded: Wretch')",
+  'One-file import restores character and gear only after strict preflight');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ assert.equal(await evaluate("document.getElementById('build-target-level').value"),'125');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-weapons select').value"),configured.weaponId);
+ assert.equal(await evaluate("document.querySelector('#build-loadout-armor input[type=text]').value"),'Practice helm');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-armor input[type=number]').value"),'3.5');
+ assert.equal(await evaluate("document.getElementById('build-loadout-maximum').value"),'75');
+ assert.deepEqual(await evaluate("({character:localStorage.getItem('buildlab:local-build:v1'),equipment:localStorage.getItem('buildlab:equipment-loadout:v1')})"),beforeCombinedSave,
+  'Combined file import cannot replace separately saved browser drafts');
+ await evaluate("(()=>{\n const record=structuredClone(window.__combinedBundleQATemplate);\n record.equipment.weaponSlots[0].id='unknown-made-up-id';\n const f=new File([JSON.stringify(record)],'character-and-equipment.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(f);\n const input=document.getElementById('build-combined-file');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n return{size:f.size,message:document.getElementById('build-combined-status').textContent};\n})()");
+ await evaluate("document.getElementById('build-combined-apply').click()");
+ await waitFor("document.getElementById('build-combined-status').textContent.includes('Combined Build rejected')",
+  'Unknown equipped weapon ID rejected without touching either editor');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-weapons select').value"),configured.weaponId);
+ await evaluate("(()=>{\n const record=structuredClone(window.__combinedBundleQATemplate);\n record.character.stats[0]=0;\n const f=new File([JSON.stringify(record)],'character-and-equipment.json',{type:'application/json'});\n const dt=new DataTransfer();dt.items.add(f);\n const input=document.getElementById('build-combined-file');\n input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));\n return{size:f.size,message:document.getElementById('build-combined-status').textContent};\n})()");
+ await evaluate("document.getElementById('build-combined-apply').click()");
+ await waitFor("document.getElementById('build-combined-status').textContent.includes('Combined Build rejected')",
+  'Impossible origin attribute rejected with neither character nor equipment modified');
+ assert.equal(await evaluate("document.getElementById('build-level').textContent"),'3');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-weapons select').value"),configured.weaponId);
+ await evaluate("document.getElementById('build-combined-clear').click()");
+ assert.equal(await evaluate("document.getElementById('build-combined-file').files.length"),0);
+ console.log('[BUILD COMBINED BACKUP BROWSER] local Blob download, full character+equipment reimport, 6 weapon/four armor existing slots, unknown ID & bad stats rejected, saved drafts preserved PASS.');
+
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const sampleMobile=await evaluate("({viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,cards:document.querySelectorAll('.build-seo-sample').length,gridColumns:getComputedStyle(document.querySelector('.build-seo-examples-grid')).gridTemplateColumns})");
  assert.ok(sampleMobile.documentWidth<=sampleMobile.viewport+5,
   'Build sample cards overflow mobile page: '+JSON.stringify(sampleMobile));
  assert.equal(sampleMobile.cards,3);
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('#build-combined-backup .workbench-actions')).display"),'grid','Combined backup actions must stack at 375px mobile width');
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.build-portable-json .workbench-actions')).gridTemplateColumns.split(' ').length>=1"),true,'Portable JSON buttons remain visible at 375px');
  assert.equal(await evaluate("document.querySelector('.build-target-budget-scroll').scrollWidth>document.querySelector('.build-target-budget-scroll').clientWidth"),true,'Original ten-class RL table must horizontally scroll inside 375px layout');
  await send('Emulation.clearDeviceMetricsOverride');
