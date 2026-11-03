@@ -6,7 +6,7 @@ import {readFile,stat,access,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const origin='https://elden-ring-5i9.pages.dev';
-const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps'];
+const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'];
 const routePath=s=>s?'/'+s+'/':'/';
 const decode=s=>String(s).replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
 const clean=s=>decode(s.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();
@@ -22,7 +22,7 @@ export async function auditSearchBuild(directory='dist'){
  const info=JSON.parse(await load('deployment-info.json'));
  const released=!info.researchNoindex;
  const expected=routes.map(routePath).sort();
- const result={releaseMode:released?'reviewed-nine-routes':'preview-noindex',
+ const result={releaseMode:released?'reviewed-ten-routes':'preview-noindex',
   reviewedPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
   missing:[],assetBytes:{},sections:null,limit:'No measured CWV/ranking claims'};
  if(released){
@@ -31,7 +31,7 @@ export async function auditSearchBuild(directory='dist'){
   const sitemap=await load('sitemap.xml');
   const mapped=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]).sort();
   if(JSON.stringify(mapped)!==JSON.stringify(expected.map(x=>origin+x).sort()))
-   throw Error('[SEO AUDIT] Published sitemap != seven canonical URLs');
+   throw Error('[SEO AUDIT] Published sitemap differs from reviewed canonical URLs');
  }
  const titles=new Set(),descs=new Set();
  for(const slug of routes){
@@ -69,8 +69,8 @@ export async function auditSearchBuild(directory='dist'){
   !home.includes('not approved for Google indexing'))
   throw Error('[SEO AUDIT] Homepage has no explicit reviewed/research distinction');
  const primary=cardLinks(reviewed[1]),secondary=cardLinks(research[1]);
- if(JSON.stringify(primary)!==JSON.stringify(['build-planner/','class-optimizer/','level-rune-calculator/','equip-load-calculator/','respec-planner/','soft-caps/'])||
-  secondary.length!==6||secondary.some(x=>routes.includes(x.replaceAll('/',''))))
+ if(JSON.stringify(primary)!==JSON.stringify(['build-planner/','class-optimizer/','level-rune-calculator/','equip-load-calculator/','respec-planner/','soft-caps/','weapon-upgrade-calculator/'])||
+  secondary.length!==5||secondary.some(x=>routes.includes(x.replaceAll('/',''))))
   throw Error('[SEO AUDIT] Home reviewed tool priority changed or research incorrectly promoted');
  result.sections={reviewedCards:primary.length,researchCards:secondary.length};
  const dirs=['',...(await readdir(root,{withFileTypes:true})).filter(x=>x.isDirectory()).map(x=>x.name)];
