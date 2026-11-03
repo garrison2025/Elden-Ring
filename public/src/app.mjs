@@ -855,7 +855,7 @@ function initClass(){
      '<td><a class="class-plan-link" href="'+link+'" aria-label="Plan target stats with '+name+'">Plan ↗</a></td></tr>';
    });
    $('#class-results').innerHTML=rows.join('');
-   $('#best-class').textContent=chosen.className+' · RL '+chosen.level;
+   $('#best-class').textContent=chosen.className+' · Lv '+chosen.level;
    $('#class-choice-caption').textContent=isRuneGoal?
     'Fewest level-up runes from a new character':'Lowest final character level';
    $('#class-choice-explanation').textContent=isRuneGoal?
