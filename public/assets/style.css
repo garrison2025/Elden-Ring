@@ -637,3 +637,19 @@ body[data-page="class"] .class-rune-table table{width:max-content;min-width:760p
 .class-rune-example-table td,.class-rune-example-table th{vertical-align:middle}
 .class-rune-example-table .btn{min-height:44px;min-width:100px;white-space:nowrap}
 @media(max-width:570px){.class-sort-field{max-width:100%}.class-rune-table{margin-inline:0}.class-rune-table table{min-width:760px}}
+
+/* Respec-only editing workbench. No animation or network dependency. */
+body[data-page="respec"] .respec-quick-edit{margin:18px 0 24px}
+body[data-page="respec"] .respec-quick-edit > p{max-width:840px;line-height:1.6}
+body[data-page="respec"] .respec-helper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+body[data-page="respec"] .respec-helper-item{min-width:0;border:1px solid var(--line);border-radius:12px;padding:18px;background:#0e171e}
+body[data-page="respec"] .respec-helper-item h3{margin:0 0 10px;font-size:17px;line-height:1.35}
+body[data-page="respec"] .respec-helper-item .note{min-height:46px;line-height:1.6}
+body[data-page="respec"] .respec-helper-item .btn.alt{margin:2px 0 0}
+body[data-page="respec"] .respec-helper-item .field{min-width:0}
+body[data-page="respec"] .respec-helper-item select,body[data-page="respec"] .respec-helper-item input{width:100%}
+@media(max-width:700px){
+ body[data-page="respec"] .respec-helper-grid{grid-template-columns:1fr}
+ body[data-page="respec"] .respec-helper-item{padding:15px}
+ body[data-page="respec"] .respec-helper-item .note{min-height:0}
+}
