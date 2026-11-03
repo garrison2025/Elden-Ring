@@ -588,3 +588,15 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .build-combined-backup .workbench-actions button{min-height:44px}
 #build-combined-status[data-state=error]{color:var(--danger)}
 @media(max-width:570px){.build-combined-backup .workbench-actions{display:grid;grid-template-columns:1fr}.build-combined-backup .workbench-actions button{width:100%}}
+
+
+/* Source-scoped Build → Equip Load handoff: hidden by default, opt-in only. */
+#draft-build-equipment[hidden]{display:none!important}
+.equip-draft-handoff{margin:0 0 20px;min-width:0}
+.equip-draft-handoff p{line-height:1.7;max-width:920px}
+.equip-draft-handoff .metric-grid{margin:16px 0}
+.equip-draft-handoff .metric strong{font-size:clamp(17px,2vw,25px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.equip-draft-handoff .workbench-actions{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.equip-draft-handoff .workbench-actions button{min-height:44px}
+#equip-draft-feedback[data-state=error]{color:var(--danger)}
+@media(max-width:570px){.equip-draft-handoff .workbench-actions{display:grid;grid-template-columns:1fr}.equip-draft-handoff .workbench-actions button{width:100%}}
