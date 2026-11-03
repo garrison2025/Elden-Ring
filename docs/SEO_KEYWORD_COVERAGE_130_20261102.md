@@ -1,5 +1,8 @@
 # Elden Ring｜130 个已提供关键词逐词覆盖审计（2026-11-02）
 
+> **2026-11-03 新版逐词结果：** 新发布的七个独立页面让 67/67 核心词和 63/63 辅助词的**原目标 URL 均已存在**，但是不能把“页面存在”理解成每个关键词完整满足。请优先查看 [新版 130 词逐词映射与功能边界](SEO_KEYWORD_COVERAGE_130_20261103.md)。下表为 11 月 2 日的**历史快照**，其中“未建页/noindex”等状态已经过时；旧 Volume/KD 仅保存研究来源。
+
+
 > **2026-11-03 live release update (supersedes only the historical indexing status in this Nov 2 snapshot):** PR [#250](https://github.com/garrison2025/Elden-Ring/pull/250) explicitly opened **all 25 existing production HTML URLs** for crawling/index eligibility. The original 41/67 coverage and 26 withheld figures below are **historical** and must NOT be reported as current publication status. AR, Damage, Stat, Armor and Spell pages are now index-eligible but their source-data, licensing and current game-client limitations remain unchanged. A keyword mapped to a page is NOT proof that its distinct task is fully supported: the old `elden ring seal calculator` intent remains a limited/unfulfilled candidate, as the existing Spell Calculator is based on sorcery-specific source scenarios. No live Google rank, volume refresh, backlink or actual indexing evidence is implied. Full work: [SEO P1/P2 remediation 2026-11-03](SEO-P1-P2-REMEDIATION_20261103.md).
 
 > **数据口径**：逐字读取仓库既有 `docs/BUILD_SPEC_V2.md` §10 的历史用户 Semrush 研究，并保留各条词的市场、优先级、原始目标 URL 和统计。不是新查得的流量、当前排名或 Google SERP 验证；`—` 是原资料缺失，**不可按 0 处理**。不对同义词 volume 求和。
