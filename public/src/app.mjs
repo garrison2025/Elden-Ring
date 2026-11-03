@@ -10,6 +10,8 @@ import {planShortlistWielding} from './build-shortlist-feasibility.mjs';
 import {compareBuildSnapshots,normalizeBuildComparisonSnapshot} from './build-compare.mjs';
 import {getBuildExampleById} from './build-seo-examples.mjs';
 import {planBuildTargetLevel,BUILD_TARGET_MILESTONES} from './build-target-level-budget.mjs';
+import {BUILD_PORTABLE_KIND,MAX_BUILD_PORTABLE_JSON_BYTES,
+ makePortableBuildJson,parsePortableBuildJson} from './build-portable-json.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 const $=s=>document.querySelector(s);const page=document.body.dataset.page;const fmt=commas;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -500,6 +502,93 @@ function initBuild(){
   $('#reset-build').addEventListener('click',()=>{statInputs(grid,current.stats);render()});
   search.addEventListener('input',()=>{refreshWeaponChoices();render()});
   weaponSelect.addEventListener('change',()=>{selectedWeaponId=weaponSelect.value||null;requestedWeapon=null;sharedProblem=null;render()});
+  // Explicit file transfer, not localStorage and not a game save.
+  // Reuse the existing schema-gated class, stat and source weapon validation.
+  const portableFeedback=$('#build-portable-feedback');
+  const portablePicker=$('#build-import-json');
+  const portableMessage=(message,bad=false)=>{
+    portableFeedback.textContent=message;
+    portableFeedback.dataset.state=bad?'error':'unreviewed';
+  };
+  $('#build-export-json').addEventListener('click',()=>{
+    try{
+      const stats=read();
+      const targetText=$('#build-target-level').value.trim();
+      if(!/^\d{1,3}$/.test(targetText))
+        throw new RangeError('Enter a valid whole target RL before exporting.');
+      const json=makePortableBuildJson({
+        schemaVersion:1,kind:BUILD_PORTABLE_KIND,
+        scope:'CLASS_STATS_OPTIONAL_WEAPON_TARGET_ONLY',
+        origin:current.name,stats,weaponId:selectedWeaponId,
+        ownsTarnishedPack:extra.checked,ownsSote:sote.checked,
+        targetLevel:Number(targetText)
+      },weaponCatalog?.weapons??null);
+      const objectUrl=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      try{
+        const a=document.createElement('a');
+        a.href=objectUrl;
+        a.download='elden-ring-character-'+current.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+
+          '-rl'+buildLevel(current,stats)+'.json';
+        document.body.append(a);a.click();a.remove();
+        portableMessage('Character JSON download requested. This file contains only class, eight stats, one optional weapon source ID, content flags and target level; no full equipment or game save.');
+      }finally{setTimeout(()=>URL.revokeObjectURL(objectUrl),1200);}
+    }catch(error){portableMessage('Cannot export character JSON: '+error.message,true);}
+  });
+  let portableBusy=false;
+  const portableClear=()=>{
+    portablePicker.value='';
+    portableMessage('File selection cleared. Current Build editor and locally saved Build are unchanged.');
+  };
+  $('#build-import-clear').addEventListener('click',()=>{
+    if(portableBusy)return;
+    portableClear();
+  });
+  portablePicker.addEventListener('change',()=>{
+    const file=portablePicker.files?.[0];
+    portableMessage(file?
+      'Selected '+file.name+'. Click Validate and load chosen Build. No character fields have changed yet.':
+      'No import file selected. Current character remains unchanged.');
+  });
+  $('#build-import-apply').addEventListener('click',async()=>{
+    if(portableBusy)return;
+    portableBusy=true;
+    $('#build-import-apply').disabled=true;
+    try{
+      const file=portablePicker.files?.[0];
+      if(!file||!file.name.toLowerCase().endsWith('.json')||
+        !Number.isSafeInteger(file.size)||file.size<12||
+        file.size>MAX_BUILD_PORTABLE_JSON_BYTES)
+        throw new RangeError('Choose a portable .json character file under 8 KiB.');
+      const text=await file.text();
+      // All parsing, DLC gates, source ID checks and level boundaries
+      // must succeed BEFORE writing even one field of the active editor.
+      const record=parsePortableBuildJson(text,weaponCatalog?.weapons??null);
+      const cls=CLASSES.find(c=>c.name===record.origin);
+      if(!cls)throw new RangeError('Unknown imported starting class.');
+      extra.checked=record.ownsTarnishedPack;
+      sote.checked=record.ownsSote;
+      current=cls;
+      selectedWeaponId=record.weaponId;
+      requestedWeapon=null;
+      sharedProblem=null;
+      smithingIds=[]; // not included in this portable-character scope
+      pinnedBuild=null; // must not silently pair old build A with imported B
+      classOptions(sel,extra.checked);
+      sel.value=cls.name;
+      statInputs(grid,record.stats);
+      $('#build-target-level').value=String(record.targetLevel);
+      search.value='';
+      refreshWeaponChoices();
+      render();
+      portableMessage('Loaded '+cls.name+' · RL '+buildLevel(cls,record.stats)+
+        ', target RL '+record.targetLevel+'. Optional weapon and content settings validated. Smithing shortlist and pinned A/B were cleared; the saved local Build was NOT overwritten. Equipment and game saves were not imported.');
+    }catch(error){
+      portableMessage('Import rejected; current character was NOT changed: '+error.message,true);
+    }finally{
+      portableBusy=false;
+      $('#build-import-apply').disabled=false;
+    }
+  });
   const savedKey='buildlab:local-build:v1';
   $('#save-build').addEventListener('click',()=>{try{
     const stats=read();
