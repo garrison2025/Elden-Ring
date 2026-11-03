@@ -147,3 +147,12 @@
 .damage-rounding-audit a{color:#e4ca94}
 @media(max-width:740px){.damage-rounding-controls{grid-template-columns:1fr}.damage-rounding-controls>.btn{width:100%}}
 @media(max-width:520px){.damage-rounding-metrics{grid-template-columns:1fr 1fr}.damage-rounding-metrics>div:last-child{grid-column:span 2}}
+
+
+/* Separate generic Physical readout from actually resolved Slash defense. */
+#damage-physical-defense-routing{padding:.8rem 1rem;background:#1b2a29;border:1px solid #4d6156;border-left:3px solid #d1b67c;border-radius:8px;line-height:1.55;margin:.75rem 0}
+.damage-rounding-controls{grid-template-columns:repeat(2,minmax(175px,1fr)) auto}
+.damage-rounding-routing{padding:.9rem 1rem;margin:.85rem 0;border:1px solid #7a6d47;border-left:4px solid #e1bd76;border-radius:10px;background:#252d27;color:#f0dfbb;line-height:1.6;overflow-wrap:anywhere}
+.damage-rounding-evidence-links{display:flex;flex-wrap:wrap;gap:.85rem 1.25rem;margin:.8rem 0}
+@media(max-width:990px){.damage-rounding-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.damage-rounding-controls>.btn{grid-column:span 2;width:100%}}
+@media(max-width:740px){.damage-rounding-controls{grid-template-columns:1fr}.damage-rounding-controls>.btn{grid-column:auto}}
