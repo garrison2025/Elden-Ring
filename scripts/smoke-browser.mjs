@@ -2242,6 +2242,73 @@ try{
  // SEO build examples are substantive HTML first and one-click working
  // eight-stat calculations second, never a game-meta or saved build promise.
  await navigate('/build-planner/');
+ // Accessibility + mobile-first visual polish: the compact summary must
+ // mirror canonical values, including invalid-state clearing, not recalculate.
+ await waitFor("document.getElementById('build-inline-level')?.textContent==='9'",
+  'Build summary mirrors the initialized Samurai character');
+ assert.equal(await evaluate("document.getElementById('build-inline-runes').textContent"),'0');
+ assert.equal(await evaluate("document.querySelectorAll('.build-journey-nav a').length"),6);
+ assert.ok(await evaluate("document.querySelector('.build-journey-nav a[href=\"#build-result-panel\"]')!==null"));
+ await evaluate(`(()=>{
+  const vigorous=document.querySelector('#stat-grid [data-stat="0"]');
+  vigorous.value='13';
+  vigorous.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ await waitFor("document.getElementById('build-inline-level').textContent==='10'",
+  'One Vigor increase is immediately mirrored beside inputs');
+ assert.equal(await evaluate("document.getElementById('build-inline-runes').textContent"),
+  await evaluate("document.getElementById('build-runecost').textContent"),
+  'Inline runes must exactly equal verified source result');
+ await evaluate(`(()=>{
+  const vigorous=document.querySelector('#stat-grid [data-stat="0"]');
+  vigorous.value='0';
+  vigorous.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ await waitFor("document.getElementById('build-inline-level').textContent==='—'",
+  'Invalid build clears the inline level without showing a stale number');
+ assert.equal(await evaluate("document.getElementById('build-inline-runes').textContent"),'—');
+ await evaluate(`(()=>{
+  const vigorous=document.querySelector('#stat-grid [data-stat="0"]');
+  vigorous.value='12';
+  vigorous.dispatchEvent(new Event('input',{bubbles:true}));
+ })()`);
+ await waitFor("document.getElementById('build-inline-level').textContent==='9'",
+  'Valid inputs restore the same canonical preview');
+ await evaluate("document.querySelector('.build-inline-preview-link').click()");
+ assert.equal(await evaluate("location.hash"),'#build-result-panel',
+  'Inline preview jumps to the actual full results panel');
+ assert.equal(await evaluate("document.getElementById('build-result-panel').tabIndex"),-1);
+ await evaluate("document.querySelector('.build-result-nav a').click()");
+ assert.equal(await evaluate("location.hash"),'#stat-grid',
+  'Result panel offers a direct return to the eight-stat editor');
+ await send('Emulation.setDeviceMetricsOverride',{
+  width:375,height:812,deviceScaleFactor:1,mobile:true
+ });
+ const uiMobileBuild=await evaluate(`(()=>{
+  const bar=document.querySelector('.build-journey-nav');
+  const preview=document.querySelector('#build-inline-preview');
+  const jump=document.querySelector('.build-inline-preview-link');
+  const previewRect=preview.getBoundingClientRect();
+  const jumpRect=jump.getBoundingClientRect();
+  const columns=getComputedStyle(bar).gridTemplateColumns.split(' ').length;
+  return {
+   width:innerWidth,scroll:document.documentElement.scrollWidth,
+   columns,preview:previewRect.width,
+   jump:jumpRect.width,jumpHeight:jumpRect.height,
+   navCount:bar.querySelectorAll('a').length,
+   canonicalLevel:document.getElementById('build-level').textContent,
+   inlineLevel:document.getElementById('build-inline-level').textContent
+  };
+ })()`);
+ assert.ok(uiMobileBuild.scroll<=uiMobileBuild.width+5,
+  '375px Build page must not overflow: '+JSON.stringify(uiMobileBuild));
+ assert.equal(uiMobileBuild.columns,2);
+ assert.equal(uiMobileBuild.navCount,6);
+ assert.ok(uiMobileBuild.jumpHeight>=44,'Result shortcut needs at least 44px touch height');
+ assert.ok(uiMobileBuild.jump<=uiMobileBuild.preview+1);
+ assert.equal(uiMobileBuild.inlineLevel,uiMobileBuild.canonicalLevel);
+ await send('Emulation.clearDeviceMetricsOverride');
+ await evaluate("history.replaceState({},'',location.pathname)");
  await waitFor("document.querySelectorAll('.build-seo-sample').length===3",
   'Crawlable three-class sample allocations are present in published HTML');
  assert.equal(await evaluate("document.querySelectorAll('.build-seo-statline').length"),3);
