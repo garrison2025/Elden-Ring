@@ -53,7 +53,7 @@ test('single source rune levels and totals match published boundary references',
  assert.ok(html.includes('data-next-rune-level="713">MAX</td>'));
 });
 test('homepage, title, H1, metadata and tool links focus one rune intent, not new keyword doorway pages',()=>{
- assert.ok(page.includes('<title>Elden Ring Level Calculator – Runes Per Level | Build Lab</title>'));
+ assert.ok(page.includes('<title>Elden Ring Level Calculator – Runes Per Level | Elden Ring Calculator</title>'));
  assert.ok(page.includes('<h1>Elden Ring Level & Rune Calculator</h1>'));
  assert.ok(page.includes('<a href="#rune-level-chart">runes-per-level chart</a>'));
  assert.match(home,/<h1>Elden Ring calculators\. <em>Make every level count\.<\/em><\/h1>/);
