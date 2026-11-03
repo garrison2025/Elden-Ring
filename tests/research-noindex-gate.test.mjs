@@ -6,7 +6,8 @@ test('research site requires explicit indexing approval and has noindex-readable
  const build=await read('scripts/build.mjs');
  assert.match(build,/RELEASE_INDEX_APPROVED==='1'/);
  assert.match(build,/const indexable=/);
- assert.match(build,/permanentlyWithheld\.includes\(uri\)/);
+ assert.match(build,/RESEARCH_STYLE_ROUTES/);
+ assert.match(build,/PUBLIC_RESEARCH_PAGE_DESCRIPTIONS/);
  assert.match(build,/noindex,follow/);
  assert.match(build,/User-agent: \*/);
  assert.match(build,/Allow: \//);

@@ -3,6 +3,7 @@ import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
 import {injectContactFooter} from './site-contact.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
+import {injectPublicResearchSeo,PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
 import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectBuildTargetBudgetReference} from './build-target-budget-seo.mjs';
@@ -24,7 +25,8 @@ const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'publ
 const PRODUCTION_ORIGIN='https://eldenringcalculator.com';
 const RELEASE_INDEX_ROUTES=Object.freeze([
  '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
- 'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'
+ 'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements',
+ 'armor-optimizer','damage-calculator','game-evidence-queue','spell-calculator','stat-calculator','updates','validation-status','weapon-ar-calculator','weapon-ar-lab','weapon-ar-validation','weapon-compare','weapon-data-workbench','weapon-database','weapon-source-review'
 ]);
 const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
 const indexApproved=process.env.RELEASE_INDEX_APPROVED==='1';
@@ -47,17 +49,14 @@ await writeFile(validationPage,
 const homeFile=path.join(dist,'index.html');
 await writeFile(homeFile,injectCatalogCoverageIntoHomepage(await readFile(homeFile,'utf8'),coverage),'utf8');
 async function pages(dir){const arr=[];for(const entry of await readdir(dir,{withFileTypes:true})){const child=path.join(dir,entry.name);if(entry.isDirectory())arr.push(...await pages(child));else if(entry.name==='index.html')arr.push(child)}return arr}
-// These are *intentionally withheld* even if a manually approved site-wide
-// release later enables indexing for the public calculators.
-const permanentlyWithheld=Object.freeze([
- 'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
- 'weapon-compare',
- 'weapon-database','weapon-source-review','game-evidence-queue','validation-status',
- 'armor-optimizer'
-]);
+// These 14 pages retain their scoped research layout stylesheet and visible
+// limitations, but are ALSO indexable on the approved production domain.
+const RESEARCH_STYLE_ROUTES=Object.freeze(["armor-optimizer","damage-calculator","game-evidence-queue","spell-calculator","stat-calculator","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-source-review"]);
 const strictResearch=Object.freeze([
- 'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator','weapon-source-review','game-evidence-queue','validation-status','weapon-compare'
+ 'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
+ 'weapon-source-review','game-evidence-queue','validation-status','weapon-compare'
 ]);
+// Preview branches are still noindex. Production eligibility never asserts game accuracy.
 // Publish real, crawlable milestone data for the existing rune-intent page.
 // Readable without client-side JS, generated directly from the same formula
 // the interactive calculator uses; no additional routes or duplicated URLs.
@@ -94,16 +93,14 @@ const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
  for(const slug of RELEASE_INDEX_ROUTES)
-  if(!discoveredRoutes.has(slug)||permanentlyWithheld.includes(slug)||!Object.hasOwn(SEO_PAGE_INTENT,slug))
+  if(!discoveredRoutes.has(slug)||!(Object.hasOwn(SEO_PAGE_INTENT,slug)||Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug)))
    throw Error('Approved SEO route is missing, unreviewed or withheld: '+(slug||'/'));
 }
 let indexed=[];
 for(const file of htmlPages){
  let html=await readFile(file,'utf8');const uri=path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/');const pathname=uri?`/${uri}/`:'/';
- const intentionallyNoindex=permanentlyWithheld.includes(uri);
- const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes(uri)&&!intentionallyNoindex;
- const directives=intentionallyNoindex&&strictResearch.includes(uri)?
-  'noindex,nofollow':indexable?'index,follow':'noindex,follow';
+ const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes(uri);
+ const directives=indexable?'index,follow':strictResearch.includes(uri)?'noindex,nofollow':'noindex,follow';
  // The build output, not an optional handwritten page tag, owns the SEO gate.
  // Remove any stale duplicate robots/canonical tags in HEAD before injecting
  // exactly one authoritative set. No research URL enters an approved sitemap.
@@ -119,14 +116,14 @@ for(const file of htmlPages){
   (indexable?`<link rel="canonical" href="${url+pathname}">`:'');
  html=before+meta+html.slice(end);
  if(indexable){
-  html=injectReviewedSeo(html,uri,url);
+  html=Object.hasOwn(SEO_PAGE_INTENT,uri)?injectReviewedSeo(html,uri,url):injectPublicResearchSeo(html,uri,url);
   indexed.push(pathname);
  }
  html=injectToolNavigation(html,uri);
  // Keep research-only UI layouts out of the CSS requested by all ten
  // approved Google-facing pages. The same standalone research routes still
  // receive their original selectors, after the shared base stylesheet.
- if(!RELEASE_INDEX_ROUTES.includes(uri)){
+ if(RESEARCH_STYLE_ROUTES.includes(uri)){
   const extra='<link rel="stylesheet" href="../assets/research-tools.css">';
   const baseLinks=[...html.matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["']\.\.\/assets\/style\.css["'])[^>]*>/gi)];
   if(baseLinks.length!==1||html.includes('research-tools.css'))
@@ -134,7 +131,7 @@ for(const file of htmlPages){
   html=html.replace(baseLinks[0][0],baseLinks[0][0]+extra);
  }
  // Always display the verified support address; leave all index gates intact.
- html=injectContactFooter(html,{required:RELEASE_INDEX_ROUTES.includes(uri)});
+ html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
@@ -144,10 +141,7 @@ await writeFile(path.join(dist,'robots.txt'),robots);
 // defense in depth, NOT a replacement for the per-page HTML robots meta.
 // Research previews block every route. Approved sites block permanently
 // withheld research/limited-data routes independently of author HTML.
-const headers=releaseEnabled?
- [...discoveredRoutes].filter(uri=>uri&&!RELEASE_INDEX_ROUTES.includes(uri))
-  .sort().map(uri=>`/${uri}/*\n  X-Robots-Tag: noindex\n`).join('\n'):
- '/*\n  X-Robots-Tag: noindex\n';
+const headers=releaseEnabled?'':'/*\n  X-Robots-Tag: noindex\n';
 await writeFile(path.join(dist,'_headers'),headers,'utf8');
 if(releaseEnabled){const body=indexed.sort().map(p=>`  <url><loc>${url+p}</loc></url>`).join('\n');await writeFile(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`)}
 // This static JSON is emitted by the same build as the pages being published.
@@ -164,9 +158,9 @@ const buildInfo={
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),
- releaseMode:productionDeployment?'cloudflare-main-reviewed-eleven-routes':
+ releaseMode:productionDeployment?'cloudflare-main-all-twentyfive-routes':
   releaseEnabled?'explicit-review-fixture':'research-noindex',catalog:coverage
 };
 await writeFile(path.join(dist,'deployment-info.json'),JSON.stringify(buildInfo,null,2)+'\n','utf8');
-if(!releaseEnabled)console.warn('[SEO GATE] Research/preview build: every page stays noindex; no sitemap. Only Cloudflare main can auto-open the reviewed route allowlist.');
+if(!releaseEnabled)console.warn('[SEO GATE] Nonproduction/preview build: all 25 HTML routes remain noindex with no sitemap.');
 console.log(`Built ${indexed.length} indexable pages; ${releaseEnabled?url:'RESEARCH MODE / noindex'}. Output: dist/`);

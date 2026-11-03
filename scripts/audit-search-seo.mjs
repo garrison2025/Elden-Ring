@@ -5,8 +5,10 @@
 import {readFile,stat,access,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
 const origin='https://eldenringcalculator.com';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
+const allRoutes=[...routes,...Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)];
 const routePath=s=>s?'/'+s+'/':'/';
 const decode=s=>String(s).replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
 const clean=s=>decode(s.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim();
@@ -21,9 +23,9 @@ export async function auditSearchBuild(directory='dist'){
  const exists=async p=>{try{await access(path.join(root,p));return true}catch{return false}};
  const info=JSON.parse(await load('deployment-info.json'));
  const released=!info.researchNoindex;
- const expected=routes.map(routePath).sort();
- const result={releaseMode:released?'reviewed-eleven-routes':'preview-noindex',
-  reviewedPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
+ const expected=allRoutes.map(routePath).sort();
+ const result={releaseMode:released?'full-twentyfive-routes':'preview-noindex',
+  reviewedPages:[],researchIndexedPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
   missing:[],assetBytes:{},sections:null,limit:'No measured CWV/ranking claims'};
  if(released){
   if(JSON.stringify(info.indexedRoutes.slice().sort())!==JSON.stringify(expected))
@@ -138,19 +140,45 @@ export async function auditSearchBuild(directory='dist'){
  const research=home.match(/<div class="tool-cards research-cards">([\s\S]*?)<\/div>/);
  const cardLinks=part=>[...part.matchAll(/<a\b([^>]+)>/g)].filter(x=>/class="panel tool-card"/.test(x[1])).map(x=>x[1].match(/\bhref="([^"]+)"/)?.[1]);
  if(!reviewed||!research||!home.includes('id="research-title"')||
-  !home.includes('not approved for Google indexing'))
+  !home.includes('clearly disclosed source and validation limits'))
   throw Error('[SEO AUDIT] Homepage has no explicit reviewed/research distinction');
  const primary=cardLinks(reviewed[1]),secondary=cardLinks(research[1]);
  if(JSON.stringify(primary)!==JSON.stringify(['build-planner/','class-optimizer/','level-rune-calculator/','equip-load-calculator/','respec-planner/','soft-caps/','weapon-upgrade-calculator/','weapon-requirements/'])||
   secondary.length!==4||secondary.some(x=>routes.includes(x.replaceAll('/',''))))
   throw Error('[SEO AUDIT] Home reviewed tool priority changed or research incorrectly promoted');
  result.sections={reviewedCards:primary.length,researchCards:secondary.length};
+ // An explicit production launch decision opens ALL existing pages, but the
+ // 14 source-limited tools keep their caveat text, scoped CSS, and distinct metadata.
+ for(const slug of Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)){
+  const pathname=routePath(slug);
+  const html=await load(slug+'/index.html');
+  const robots=exact(html,/<meta\s+name="robots"\s+content="([^"]+)"/gi,'robots '+pathname);
+  const canon=[...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"/g)];
+  const desc=released?exact(html,/<meta\s+name="description"\s+content="([^"]+)"/gi,'description '+pathname):null;
+  const metas=[...html.matchAll(/<meta\s+property="og:url"\s+content="([^"]+)"/g)];
+  const graphs=[...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if(released){
+   if(robots!=='index,follow'||canon.length!==1||canon[0][1]!==origin+pathname||
+     desc.length<70||desc.length>260||metas.length!==1||metas[0][1]!==origin+pathname||graphs.length!==1)
+    throw Error('[SEO AUDIT] Research page failed open-index SEO metadata: '+pathname);
+   const graph=JSON.parse(graphs[0][1])['@graph'];
+   if(graph.find(x=>x['@type']==='WebPage')?.url!==origin+pathname)
+    throw Error('[SEO AUDIT] Research structured WebPage canonical mismatch: '+pathname);
+  }else if(!robots.startsWith('noindex')||canon.length||metas.length||graphs.length){
+   throw Error('[SEO AUDIT] Preview leaked public SEO metadata: '+pathname);
+  }
+  result.researchIndexedPages.push({path:pathname,robots});
+ }
+ const headers=await load('_headers');
+ if(released&&headers.includes('X-Robots-Tag: noindex'))
+  throw Error('[SEO AUDIT] Production release still sends noindex response headers');
+
  const dirs=['',...(await readdir(root,{withFileTypes:true})).filter(x=>x.isDirectory()).map(x=>x.name)];
  for(const slug of dirs){
   const htmlFile=(slug?slug+'/':'')+'index.html';
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
-  if(!routes.includes(slug)){
+  if(Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug)){
    const researchStyles=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/research-tools\.css">/g)];
    if(researchStyles.length!==1)
     throw Error('[SEO AUDIT] Research page lost its dedicated CSS: '+slug);
@@ -166,8 +194,8 @@ export async function auditSearchBuild(directory='dist'){
     result.missing.push([slug,href,'invalid encoding']);continue}
    result.internalLinks++;
    if(!await exists(file)){result.missing.push([slug,href,'missing page/file']);continue}
-   if(!routes.map(routePath).includes(url.pathname))result.unindexedLinks++;
-   if(url.hash&&routes.map(routePath).includes(url.pathname)){
+   if(!allRoutes.map(routePath).includes(url.pathname))result.unindexedLinks++;
+   if(url.hash&&allRoutes.map(routePath).includes(url.pathname)){
     const anchor=decodeURIComponent(url.hash.slice(1)),content=await load(file);
     if(!content.includes('id="'+anchor+'"')&&!content.includes("id='"+anchor+"'"))
      result.missing.push([slug,href,'missing target fragment']);

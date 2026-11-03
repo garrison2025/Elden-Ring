@@ -2736,7 +2736,7 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length"),8);
  assert.equal(await evaluate("document.querySelectorAll('.home-research .research-cards .tool-card').length"),4);
  assert.equal(await evaluate("document.getElementById('research-title').textContent"),'Research & experimental tools');
- assert.match(await evaluate("document.querySelector('.home-research').textContent"),/not approved for Google indexing/);
+ assert.match(await evaluate("document.querySelector('.home-research').textContent"),/clearly disclosed source and validation limits/);
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Elden Ring calculators. Make every level count.');
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const auditHomeMobile=await evaluate("({viewport:window.innerWidth,width:document.documentElement.scrollWidth,reviewed:document.querySelectorAll('.home-section .tool-cards:not(.research-cards) .tool-card').length,research:document.querySelectorAll('.research-cards .tool-card').length})");

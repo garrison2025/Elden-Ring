@@ -49,7 +49,8 @@ test('Build Planner stat calculator intent is answered without a duplicate URL o
   'Standalone limited stat calculator is not a new approved search landing page');
  const gate=read('scripts/build.mjs');
  const match=gate.match(/const RELEASE_INDEX_ROUTES=Object\.freeze\(\[([\s\S]+?)\]\)/);
- assert.ok(match&&!match[1].includes("'stat-calculator'"));
+ assert.ok(match&&match[1].includes("'stat-calculator'"),
+  'Owner-approved 25 URL sitemap contains the existing stat tool');
 });
 
 test('Cloudflare custom 404 exists so nonexistent routes do not get a root index SPA fallback',()=>{

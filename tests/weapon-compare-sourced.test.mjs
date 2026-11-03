@@ -99,8 +99,8 @@ test('dedicated route has standalone intent, noindex source gate and zero remote
  assert.match(worker,/case 'comparison-multiple'/);
  assert.match(worker,/compareSourceWeaponLoadouts\(source,m.selections,m.stats/);
  const allowlist=build.match(/const RELEASE_INDEX_ROUTES=Object\.freeze\(\[([\s\S]*?)\]\);/)?.[1]??'';
- assert.ok(!allowlist.includes("'weapon-compare'"),
-  'New research page must not be added to the approved indexing allowlist');
- assert.match(build,/const permanentlyWithheld=Object\.freeze\(\[[\s\S]*?'weapon-compare'/);
+ assert.ok(allowlist.includes("'weapon-compare'"),
+  'Owner-approved public indexing includes this existing source-limited page');
+ assert.match(build,/RESEARCH_STYLE_ROUTES/);
  assert.match(build,/const strictResearch=Object\.freeze\(\[[\s\S]*?'weapon-compare'/);
 });

@@ -1,0 +1,50 @@
+/**
+ * User-directed indexable research/reference pages. Search indexing permission is
+ * independent of whether any combat model has been independently game-verified.
+ * No reviews, ratings, patch certification or invented facts are added here.
+ */
+export const PUBLIC_RESEARCH_PAGE_DESCRIPTIONS=Object.freeze({
+ 'armor-optimizer':"Optimize user-supplied Elden Ring armor loadouts using weight, Poise, and custom scores; optional community references are version-limited and not certified in-game.",
+ 'damage-calculator':"Estimate Elden Ring per-hit damage and DPS from manually supplied attack rating, enemy defense and negation, with explicit limitations of the research model.",
+ 'game-evidence-queue':"Review 20 disputed Elden Ring game-data fields and locally record observations required to resolve conflicts; no game-client accuracy is presumed.",
+ 'spell-calculator':"Explore independently calculated Elden Ring spell scaling for a limited set of observed v1.17 scenarios, with source boundaries and uncertainty disclosed.",
+ 'stat-calculator':"Compare Elden Ring base HP, FP, stamina and equip load from source-attributed Wretch observations; combined-build and current-patch accuracy are limited.",
+ 'updates':"Read the Elden Ring Calculator changelog covering released tools, source-data provenance, gameplay accuracy audits and feature updates.",
+ 'validation-status':"Review evidence, game version limitations and unresolved source conflicts behind Elden Ring Calculator tools; independent game-client parity is not certified.",
+ 'weapon-ar-calculator':"Calculate source-limited Elden Ring v1.17 nominal weapon Attack Rating by weapon, reinforcement and attributes; current-game accuracy remains unverified.",
+ 'weapon-ar-lab':"Explore a local Elden Ring weapon Attack Rating formula research lab with fictional examples; this is not a verified in-game weapon calculator.",
+ 'weapon-ar-validation':"Compare user-supplied weapon Attack Rating observations with local experimental calculations; no test fixtures establish in-game certification.",
+ 'weapon-compare':"Compare two to four Elden Ring weapons using source-limited v1.17 nominal Attack Rating calculations; not an independently certified damage ranking.",
+ 'weapon-data-workbench':"Explore a browser-only Elden Ring weapon source-data workbench with local JSON, upgrades and affinities; imported parameters require separate verification.",
+ 'weapon-database':"Browse 487 source-attributed Elden Ring armaments, with field-level coverage, missing entries and source conflicts clearly marked; game-client verification is incomplete.",
+ 'weapon-source-review':"Review 72 recovered Elden Ring armament reference records and their source conflicts; these candidate values are not independently game-client verified."
+});
+const htmlEscape=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const safeJson=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+export function injectPublicResearchSeo(html,slug,origin){
+ if(!Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug))throw Error('Unlisted public research page: '+slug);
+ if(typeof html!=='string'||!origin.startsWith('https://'))throw Error('SEO metadata requires trusted HTML/HTTPS origin');
+ const match=html.match(/<title>([^<]+)<\/title>/i);
+ if(!match)throw Error('Research page missing title: '+slug);
+ const title=match[1].replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
+ const description=PUBLIC_RESEARCH_PAGE_DESCRIPTIONS[slug];
+ const descriptionTag='<meta name="description" content="'+htmlEscape(description)+'">';
+ const prior=html.match(/<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i);
+ if(prior)html=html.replace(prior[0],descriptionTag);
+ else html=html.replace('</head>',descriptionTag+'</head>');
+ const url=origin+'/'+slug+'/';
+ const tags=[
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="Elden Ring Calculator">',
+  '<meta property="og:title" content="'+htmlEscape(title)+'">',
+  '<meta property="og:description" content="'+htmlEscape(description)+'">',
+  '<meta property="og:url" content="'+htmlEscape(url)+'">',
+  '<meta name="twitter:card" content="summary">'
+ ].join('');
+ const graph={'@context':'https://schema.org','@graph':[
+  {'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Elden Ring Calculator',inLanguage:'en-US'},
+  {'@type':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:'en-US',isPartOf:{'@id':origin+'/#website'}}
+ ]};
+ if(/<script\s+type=["']application\/ld\+json["']/i.test(html))throw Error('Duplicate JSON-LD on public page: '+slug);
+ return html.replace('</head>',tags+'<script type="application/ld+json">'+safeJson(graph)+'</script></head>');
+}

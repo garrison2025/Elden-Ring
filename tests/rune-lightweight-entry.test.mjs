@@ -49,7 +49,7 @@ test('one canonical rune formula and interactive code path survives extraction',
 test('search pages and noindex policies are independent of the script split',()=>{
  const build=read('scripts/build.mjs');
  assert.ok(build.includes("'level-rune-calculator'"));
- assert.ok(build.includes("const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes(uri)&&!intentionallyNoindex"));
+ assert.ok(build.includes("const indexable=releaseEnabled&&RELEASE_INDEX_ROUTES.includes(uri)"));
  const other=read('public/build-planner/index.html');
  assert.ok(other.includes('<script type="module" src="../src/app.mjs">'));
  assert.ok(page.includes('<h1>Elden Ring Level & Rune Calculator</h1>'));
