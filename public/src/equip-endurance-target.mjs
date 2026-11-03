@@ -9,8 +9,8 @@
 import {V117_WRETCH_NO_GEAR_CURVES,V117_BASE_CURVE_FIRST,
  V117_BASE_CURVE_LAST} from './v117-base-vitals-direct.mjs';
 export const ENDURANCE_ROLL_TARGETS=Object.freeze({
- light:Object.freeze({name:'Light roll',strictFraction:0.3}),
- medium:Object.freeze({name:'Medium or lighter roll',strictFraction:0.7})
+ light:Object.freeze({name:'Light roll',strictFraction:0.3,numerator:3}),
+ medium:Object.freeze({name:'Medium or lighter roll',strictFraction:0.7,numerator:7})
 });
 export const ENDURANCE_DISPLAY_BUFFER=0.1;
 const invalid=m=>{throw new RangeError(m)};
@@ -34,11 +34,15 @@ export function findReferenceEnduranceForRoll(weightRaw,target='light'){
  if(!Array.isArray(loads)||loads.length!==90||
   loads.some((n,i)=>!Number.isFinite(n)||n<0||(i>0&&n<loads[i-1])))
   invalid('Original sampled Endurance curve is incomplete; results withheld.');
+ // Exact hundredths-versus-tenths comparison: avoid IEEE754 ambiguity
+ // at equality (e.g. 14.43 is EXACTLY 30% of buffered 48.1).
+ const weightHundredths=Math.round(w*100);
+ const bufferedLoadTenths=i=>Math.round(loads[i]*10)-1;
  const valueAt=i=>({endurance:i+V117_BASE_CURVE_FIRST,
   displayedBaseMaxLoad:loads[i],
-  planningMaxLoadAfterBuffer:Number((loads[i]-ENDURANCE_DISPLAY_BUFFER).toFixed(2)),
-  planningLimit:Number((cfg.strictFraction*(loads[i]-ENDURANCE_DISPLAY_BUFFER)).toFixed(4))});
- const first=loads.findIndex(load=>w<cfg.strictFraction*(load-ENDURANCE_DISPLAY_BUFFER));
+  planningMaxLoadAfterBuffer:bufferedLoadTenths(i)/10,
+  planningLimit:cfg.numerator*bufferedLoadTenths(i)/100});
+ const first=loads.findIndex((_,i)=>weightHundredths<cfg.numerator*bufferedLoadTenths(i));
  if(first<0){
   return Object.freeze({
    status:'NO_SAMPLED_ENDURANCE_MATCH',
