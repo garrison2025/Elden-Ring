@@ -22,13 +22,14 @@ export function renderClassRuneScenarios(){
   ' The former saves character levels; the latter minimizes only the incremental level-up runes paid'+
   ' from each origin’s actual starting level. Neither judges starting equipment or combat effectiveness.'+
   ' Select an example to use its eight minimum attributes in the interactive comparison above.</p>',
-  '<div class="table-wrap seo-table-scroll" role="region" tabindex="0" aria-label="Three class optimization target examples">',
+  '<div class="table-wrap seo-table-scroll" role="region" tabindex="0" aria-label="Four class optimization target examples">',
   '<table class="datatable class-rune-example-table"><caption>Hypothetical minimum-stat targets compared by distinct objectives</caption>',
   '<thead><tr><th scope="col">Target</th><th scope="col">Fewest final levels</th>'+
   '<th scope="col">Fewest upgrade runes</th><th scope="col">Try</th></tr></thead><tbody>',
   rows,'</tbody></table></div>',
   '<p class="note">Example inputs, not recommended builds: strength VIG 40/MND 12/END 25/STR 35/DEX 15/INT 9/FAI 9/ARC 7;'+
-  ' dexterity 40/15/25/12/35/9/9/7; sorcery 35/25/20/8/12/40/8/7.'+
+  ' dexterity 40/15/25/12/35/9/9/7; sorcery 35/25/20/8/12/40/8/7;'+
+  ' Faith/Arcane starter 10/11/8/10/5/5/13/15 (the two objectives select different origins).'+
   ' Costs use the existing <a href="../level-rune-calculator/">rune-per-level calculator</a>'+
   ' and origin vectors, not a new game-client measurement. Farming, lost runes, gear,'+
   ' respec and extra-content classes are not included in these static examples.</p>',
