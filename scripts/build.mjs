@@ -15,19 +15,21 @@ import {injectRespecSeoContent} from './respec-seo-content.mjs';
 import {injectSoftCapsReference} from './soft-caps-seo-page.mjs';
 import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
 import {injectStatSourceMilestones} from './stat-source-seo.mjs';
+import {HUB_ROUTES,renderKeywordHub} from './keyword-hubs.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
 const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'public');
-// Reviewed SEO release, wave 3: five calculators/home + audited trust/privacy pages.
-// Each release is explicitly allowlisted; never toggle global indexing.
+// Owner-approved production indexing for 32 individually useful HTML routes.
+// Source/game-data confidence remains distinct from index permission.
 // Local builds, CI and every Cloudflare preview remain noindex by default.
 // Cloudflare injects CF_PAGES and CF_PAGES_BRANCH automatically on its builds.
 const PRODUCTION_ORIGIN='https://eldenringcalculator.com';
 const RELEASE_INDEX_ROUTES=Object.freeze([
  '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
  'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements',
- 'armor-optimizer','damage-calculator','game-evidence-queue','spell-calculator','stat-calculator','updates','validation-status','weapon-ar-calculator','weapon-ar-lab','weapon-ar-validation','weapon-compare','weapon-data-workbench','weapon-database','weapon-source-review'
+ 'armor-optimizer','damage-calculator','game-evidence-queue','spell-calculator','stat-calculator','updates','validation-status','weapon-ar-calculator','weapon-ar-lab','weapon-ar-validation','weapon-compare','weapon-data-workbench','weapon-database','weapon-source-review',
+ 'weapons','armor','talismans','spells','great-runes','builds','spell-scaling-calculator'
 ]);
 const productionDeployment=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
 const indexApproved=process.env.RELEASE_INDEX_APPROVED==='1';
@@ -93,6 +95,13 @@ await writeFile(statFile,injectStatSourceMilestones(await readFile(statFile,'utf
 // material math as the visitor tool; no duplicated per-keyword URLs.
 const smithingFile=path.join(dist,'weapon-upgrade-calculator','index.html');
 await writeFile(smithingFile,injectSmithingSeoContent(await readFile(smithingFile,'utf8')),'utf8');
+// Seven source-driven, distinct keyword destinations. They are built as
+// real crawlable HTML under dist; third-party armor data is never bundled.
+for(const slug of HUB_ROUTES){
+ const dir=path.join(dist,slug);
+ await mkdir(dir,{recursive:true});
+ await writeFile(path.join(dir,'index.html'),renderKeywordHub(slug,catalog),'utf8');
+}
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
@@ -107,7 +116,7 @@ for(const file of htmlPages){
  const directives=indexable?'index,follow':strictResearch.includes(uri)?'noindex,nofollow':'noindex,follow';
  // The build output, not an optional handwritten page tag, owns the SEO gate.
  // Remove any stale duplicate robots/canonical tags in HEAD before injecting
- // exactly one authoritative set. No research URL enters an approved sitemap.
+ // exactly one authoritative set. Preview URLs never enter a sitemap.
  const end=html.indexOf('</head>');
  if(end<0)throw Error('Missing HTML head end tag: '+pathname);
  const before=html.slice(0,end)
@@ -143,8 +152,7 @@ let robots=releaseEnabled?`User-agent: *\nAllow: /\nSitemap: ${url}/sitemap.xml\
 await writeFile(path.join(dist,'robots.txt'),robots);
 // Cloudflare Pages also uses an HTTP X-Robots-Tag response header. This is
 // defense in depth, NOT a replacement for the per-page HTML robots meta.
-// Research previews block every route. Approved sites block permanently
-// withheld research/limited-data routes independently of author HTML.
+// Preview builds block all routes; production publishing permits all 32 routes.
 const headers=releaseEnabled?'':'/*\n  X-Robots-Tag: noindex\n';
 await writeFile(path.join(dist,'_headers'),headers,'utf8');
 if(releaseEnabled){const body=indexed.sort().map(p=>`  <url><loc>${url+p}</loc></url>`).join('\n');await writeFile(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`)}
@@ -162,9 +170,9 @@ const buildInfo={
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),
- releaseMode:productionDeployment?'cloudflare-main-all-twentyfive-routes':
+ releaseMode:productionDeployment?'cloudflare-main-all-thirtytwo-routes':
   releaseEnabled?'explicit-review-fixture':'research-noindex',catalog:coverage
 };
 await writeFile(path.join(dist,'deployment-info.json'),JSON.stringify(buildInfo,null,2)+'\n','utf8');
-if(!releaseEnabled)console.warn('[SEO GATE] Nonproduction/preview build: all 25 HTML routes remain noindex with no sitemap.');
+if(!releaseEnabled)console.warn('[SEO GATE] Nonproduction/preview build: all 32 HTML routes remain noindex with no sitemap.');
 console.log(`Built ${indexed.length} indexable pages; ${releaseEnabled?url:'RESEARCH MODE / noindex'}. Output: dist/`);
