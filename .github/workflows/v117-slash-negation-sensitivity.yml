@@ -1,0 +1,60 @@
+name: v1.17 real first-table Slash negation 0.5 source sensitivity (two Chrome)
+on:
+  pull_request:
+    paths:
+      - 'scripts/probe-v117-slash-negation-sensitivity.mjs'
+      - 'scripts/check-v117-slash-negation-sensitivity.mjs'
+      - '.github/workflows/v117-slash-negation-sensitivity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Real first-table enemy Slash Dmg Negation raw 0.5, Slash Def 100, Physical Def 100
+        env:
+          V117_NEGATION_SENSITIVITY_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-slash-negation-sensitivity.mjs
+      - name: Preserve actual public input and four displayed source hit values
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v117-negation-0p5-source-${{ matrix.pass }}
+          path: .audit/v117-fresh-slash-neg-0p5-damage-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
+  consensus:
+    runs-on: ubuntu-latest
+    needs: observe
+    if: always()
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v117-negation-0p5-source-*
+          path: .audit
+          merge-multiple: true
+      - name: Require two independent aligned source site rows
+        run: node scripts/check-v117-slash-negation-sensitivity.mjs
+      - name: Preserve reviewed raw-observation consensus
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v117-slash-neg-0p5-consensus
+          path: .audit/v117-slash-negation-sensitivity-consensus.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -4,6 +4,7 @@ import {parseDamageHandoffContext,makeReturnToArUrl,appendDamageHandoffContext}
 import {SPECIAL_TALISMAN_EFFECTS,calculateSituationalEquipmentEffects,previewSpecialDamage} from './damage-special-effects.mjs';
 import {compareV117FourUchiActionHits} from './v117-four-uchi-real-moves.mjs';
 import {auditV117FourActionRounding} from './damage-v117-four-action-rounding-audit.mjs';
+import {getV117SourceDamageReactivityEvidence} from './damage-v117-source-reactivity.mjs';
 import {makeObservedUchigatanaArQuickStart,makeObservedUchigatanaActionQuickStart} from './damage-reviewed-quickstart.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
@@ -703,6 +704,38 @@ addFrame();
 // The numerical audit is deliberately separate from mutable player attack
 // inputs. Only the four original twice-observed public source hits are compared;
 // no arbitrary build, enemy target or DPS is silently advertised as validated.
+// Read-only provenance ledger: three separate public-source browser
+// observations. It is not an additional damage model and never mutates
+// the user's current attack/defense form. No browser network calls.
+function renderSourceReactivityLedger(){
+ const root=$('damage-reactivity-rows'),status=$('damage-reactivity-status');
+ root.replaceChildren();
+ try{
+  const report=getV117SourceDamageReactivityEvidence();
+  for(const scenario of report.rows){
+   const tr=make('tr',root);
+   const name=make('th',tr);
+   name.scope='row';name.textContent=scenario.label;
+   make('td',tr).textContent=scenario.input;
+   for(const hit of scenario.values)make('td',tr).textContent=String(hit);
+   const evidence=make('td',tr);
+   const proof=make('a',evidence);
+   proof.href=scenario.sourceUrl;
+   proof.target='_blank';
+   proof.rel='noopener noreferrer';
+   proof.textContent='Two-browser source log';
+  }
+  $('damage-reactivity-caveat').textContent=report.caveat;
+  status.dataset.state='unverified';
+  status.textContent='Three documented SOURCE WEBSITE contexts; all four displayed hit values stayed unchanged in these readings. Two new controlled scenarios were each captured in two fresh browsers. Source input reactivity, raw negation units and actual in-game damage remain UNVERIFIED.';
+ }catch(error){
+  root.replaceChildren();
+  status.dataset.state='error';
+  status.textContent='Source-site evidence withheld: '+error.message;
+ }
+}
+renderSourceReactivityLedger();
+
 let roundingAuditReady=false;
 const invalidateRoundingAudit=()=>{
  if(!roundingAuditReady)return;

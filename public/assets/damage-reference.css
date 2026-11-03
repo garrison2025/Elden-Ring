@@ -156,3 +156,16 @@
 .damage-rounding-evidence-links{display:flex;flex-wrap:wrap;gap:.85rem 1.25rem;margin:.8rem 0}
 @media(max-width:990px){.damage-rounding-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.damage-rounding-controls>.btn{grid-column:span 2;width:100%}}
 @media(max-width:740px){.damage-rounding-controls{grid-template-columns:1fr}.damage-rounding-controls>.btn{grid-column:auto}}
+
+
+/* Three archived public-site input sensitivity scenes; no auto animation. */
+.damage-source-reactivity{margin:1.5rem 0;min-width:0}
+.damage-source-reactivity p{line-height:1.65}
+.damage-reactivity-table-wrap{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;border:1px solid #465b50;border-radius:12px;margin:1rem 0}
+.damage-reactivity-table{width:100%;min-width:850px}
+.damage-reactivity-table th,.damage-reactivity-table td{padding:.7rem .75rem;font-variant-numeric:tabular-nums;vertical-align:top}
+.damage-reactivity-table thead th:first-child,.damage-reactivity-table tbody th:first-child{position:sticky;left:0;z-index:1;background:#202e2a;max-width:180px}
+.damage-reactivity-table tbody th{line-height:1.5;white-space:normal}
+.damage-reactivity-table tbody td:nth-child(2){min-width:260px;line-height:1.55}
+.damage-reactivity-table a{color:#e4ca94;white-space:nowrap}
+#damage-reactivity-status[data-state=error]{color:#ffb4a9}
