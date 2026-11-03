@@ -72,7 +72,7 @@ async function run(withFiles){
    'UNREVIEWED: the record recomputed successfully but one or both ORIGINAL screenshot files DIFFER from stored SHA-256 hashes. No source/game validation.':
    withFiles?
    'UNREVIEWED: JSON recomputed and both local screenshot file hashes match. This proves byte identity only, NOT genuine game evidence.':
-   'UNREVIEWED: JSON recomputation is consistent. Screenshots not rechecked and game-client evidence is NOT certified.';
+   'UNREVIEWED: JSON recomputation is consistent with its own inputs. Original metadata and screenshot hashes are NOT authenticated; game-client evidence is NOT certified.';
  }catch(error){
   clearResult('Recheck rejected: '+String(error.message).slice(0,330)+
    ' No record or screenshot was certified.');
