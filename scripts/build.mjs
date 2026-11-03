@@ -1,6 +1,7 @@
 import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
+import {injectContactFooter} from './site-contact.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {injectRuneMilestoneChart} from './rune-level-chart.mjs';
 import {injectBuildSeoExamples} from './build-seo-examples.mjs';
@@ -20,7 +21,7 @@ const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'publ
 // Each release is explicitly allowlisted; never toggle global indexing.
 // Local builds, CI and every Cloudflare preview remain noindex by default.
 // Cloudflare injects CF_PAGES and CF_PAGES_BRANCH automatically on its builds.
-const PRODUCTION_ORIGIN='https://elden-ring-5i9.pages.dev';
+const PRODUCTION_ORIGIN='https://eldenringcalculator.com';
 const RELEASE_INDEX_ROUTES=Object.freeze([
  '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator',
  'about','privacy','respec-planner','soft-caps','weapon-upgrade-calculator'
@@ -122,6 +123,8 @@ for(const file of htmlPages){
   indexed.push(pathname);
  }
  html=injectToolNavigation(html,uri);
+ // Always display the verified support address; leave all index gates intact.
+ html=injectContactFooter(html,{required:RELEASE_INDEX_ROUTES.includes(uri)});
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
