@@ -7,6 +7,7 @@ import {injectBuildSeoExamples} from './build-seo-examples.mjs';
 import {injectBuildTargetBudgetReference} from './build-target-budget-seo.mjs';
 import {injectClassEquipTables} from './seo-class-equip-tables.mjs';
 import {injectEnduranceSeoExamples} from './equip-endurance-seo.mjs';
+import {injectEquipGoalExamples} from './equip-goal-seo-content.mjs';
 import {injectRespecSeoContent} from './respec-seo-content.mjs';
 import {injectSoftCapsReference} from './soft-caps-seo-page.mjs';
 import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
@@ -72,6 +73,9 @@ for(const slug of ['class-optimizer','equip-load-calculator']){
 // approved Equip Load page from its prior read-only source observations.
 const equipFile=path.join(dist,'equip-load-calculator','index.html');
 await writeFile(equipFile,injectEnduranceSeoExamples(await readFile(equipFile,'utf8')),'utf8');
+// Original, statically readable roll-goal answers share the exact local
+// pure formula with the live calculator. No new SEO URL or source dataset.
+await writeFile(equipFile,injectEquipGoalExamples(await readFile(equipFile,'utf8')),'utf8');
 const respecFile=path.join(dist,'respec-planner','index.html');
 await writeFile(respecFile,injectRespecSeoContent(await readFile(respecFile,'utf8')),'utf8');
 const softFile=path.join(dist,'soft-caps','index.html');
