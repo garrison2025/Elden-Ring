@@ -15,7 +15,7 @@ export const INDEX_PATHS=Object.freeze([
 ]);
 const LAB_PATHS=Object.freeze(['/weapon-ar-calculator/','/damage-calculator/']);
 const matchAll=(body,re)=>[...body.matchAll(re)].map(m=>m[1]);
-const meta=(html,name)=>matchAll(html,new RegExp('<meta\\s+name=["\\']'+name+'["\\']\\s+content=["\\']([^"\\']+)["\\']','gi'));
+const meta=(html,name)=>[...html.matchAll(/<meta\s+name=["']([^"']+)["']\s+content=["']([^"']+)["']/gi)].filter(m=>m[1].toLowerCase()===name.toLowerCase()).map(m=>m[2]);
 const canonical=html=>matchAll(html,/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/gi);
 const ogUrl=html=>matchAll(html,/<meta\s+property=["']og:url["']\s+content=["']([^"']+)["']/gi);
 const jsonLd=html=>matchAll(html,/<script\s+type=["']application\/ld\+json["']>([\s\S]*?)<\/script>/gi);
