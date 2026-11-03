@@ -1,0 +1,29 @@
+name: Mobile Web Vitals local lab
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  mobile-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Find Chrome or Chromium
+        run: |
+          command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser
+      - name: Build local deployment
+        run: npm run build
+      - name: Collect 375px lab LCP, CLS and synthetic INP sample
+        run: node scripts/audit-mobile-vitals.mjs
+      - name: Archive actual measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eldenring-mobile-vitals-lab
+          path: .audit/mobile-vitals-lab.json
+          if-no-files-found: warn
+          retention-days: 30
