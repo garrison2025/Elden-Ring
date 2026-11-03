@@ -6,7 +6,7 @@ import {injectReviewedSeo,SEO_PAGE_INTENT} from '../scripts/seo-reviewed-metadat
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const brand='Elden Ring Calculator';
-const rawPages=['public/404.html',...readdirSync(new URL('../public/',import.meta.url),{withFileTypes:true})
+const rawPages=['public/404.html','public/index.html',...readdirSync(new URL('../public/',import.meta.url),{withFileTypes:true})
  .filter(x=>x.isDirectory()).map(x=>'public/'+x.name+'/index.html')
  .filter(p=>{try{read(p);return true}catch{return false}})];
 const origin='https://eldenringcalculator.com';
