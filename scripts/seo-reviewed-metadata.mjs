@@ -38,9 +38,15 @@ export function injectReviewedSeo(html,route,origin){
  const titleMatch=html.match(/<title>([\s\S]*?)<\/title>/i);
  const h1Match=html.match(/<h1(?:\s[^>]*)?>([\s\S]*?)<\/h1>/i);
  if(!titleMatch||!h1Match)throw new Error('Index route needs a visible H1 and title: '+pathname);
- const description=html.match(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']/i)?.[1];
- if(!description||description.length<65||description.length>260)
-  throw new Error('Index route needs descriptive search snippet: '+pathname);
+ const descriptionTags=[...html.matchAll(/<meta\s+name=["']description["']\s+content=["']([^"']+)["']\s*\/?>/gi)];
+ if(descriptionTags.length!==1||!descriptionTags[0][1]||
+  descriptionTags[0][1].length<65||descriptionTags[0][1].length>260)
+  throw new Error('Index route needs exactly one descriptive search snippet: '+pathname);
+ // Production HTML, social previews and schema must express the same
+ // reviewed scope. Source file descriptions remain available in noindex
+ // previews, but release metadata is owned by SEO_PAGE_INTENT.
+ if(meta.description.length<65||meta.description.length>260)
+  throw new Error('Reviewed release description is not sufficiently descriptive: '+pathname);
  if(!html.includes('lang="en"'))throw new Error('Index route requires English language metadata: '+pathname);
  const graph=[
   {
@@ -91,7 +97,9 @@ export function injectReviewedSeo(html,route,origin){
   throw new Error('Unexpected existing JSON-LD; review duplicate schema before injecting: '+pathname);
  // Visible navigation and BreadcrumbList are one release-owned unit. Never
  // assert a structured breadcrumb without its accessible HTML counterpart.
- let result=html.replace('</head>',cards+jsonLd+'</head>');
+ let result=html.replace(descriptionTags[0][0],
+  '<meta name="description" content="'+xmlEscape(meta.description)+'">');
+ result=result.replace('</head>',cards+jsonLd+'</head>');
  if(route){
   const main='<main class="container">';
   if(result.split(main).length!==2||result.includes('class="seo-breadcrumb"'))
