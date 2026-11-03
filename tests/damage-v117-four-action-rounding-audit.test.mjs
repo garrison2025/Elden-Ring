@@ -9,6 +9,8 @@ import {V117_UCHI_R1_1_REFERENCE}
  from '../public/src/v117-damage-uchi-first-r1.mjs';
 import {V117_FOUR_UCHI_ACTIONS,V117_FOUR_ACTIONS_SCENE}
  from '../public/src/v117-four-uchi-real-moves.mjs';
+import {V117_FRESH_SLASH150_SOURCE}
+ from '../public/src/v117-fresh-slash150-site-goldens.mjs';
 const actualReference=[294,298,389,526];
 const localUnobservedSlash150=[263,267,349,479];
 
@@ -52,26 +54,50 @@ test('source site physical readout 150 did NOT change the effective Slash-100 ar
   assert.equal(p.activeDefenseChannel,'slash');
   assert.equal(p.activeDefense,100);
  }
- assert.match(b.note,/separate R1 source record actually shows Physical 150 AND Slash 100/);
+ assert.match(b.note,/Archived public v1.17 hit values/);
  assert.equal(V117_UCHI_R1_1_REFERENCE.physicalType,'slash');
  assert.equal(V117_UCHI_R1_1_REFERENCE.physicalDefense,150);
  assert.equal(V117_UCHI_R1_1_REFERENCE.slashDefense,100);
  assert.equal(V117_UCHI_R1_1_REFERENCE.siteHitDamage,294);
  assert.equal(V117_FOUR_ACTIONS_SCENE.actualAttackOutputsIdenticalDespiteDefenseChange,true);
 });
-test('SLASH 150 hypothetical is NOT given archived site match or mismatch counts',()=>{
+test('new TWICE-OBSERVED first-table Slash150 source outputs remain unchanged while local model predicts different site integers',()=>{
+ const b=auditV117FourActionRounding({displayedPhysicalDefense:100,modelSlashDefense:150});
+ assert.equal(b.status,'FOUR_NEW_SOURCE_SLASH150_FIRST_TABLE_HITS__LOCAL_MODEL_DIVERGES');
+ assert.equal(b.sourceComparable,true);
+ assert.equal(b.hasFreshSlash150SiteObservation,true);
+ assert.equal(b.siteTableFromFreshBrowserFirstRender,true);
+ assert.equal(b.sourceWorkflowUsed,41553272189);
+ assert.equal(V117_FRESH_SLASH150_SOURCE.sourceWorkflow,41553272189);
+ assert.equal(V117_FRESH_SLASH150_SOURCE.independentChromeProfiles,2);
+ assert.equal(V117_FRESH_SLASH150_SOURCE.enemyPhysicalDefense,100);
+ assert.equal(V117_FRESH_SLASH150_SOURCE.enemySlashDefense,150);
+ assert.equal(V117_FRESH_SLASH150_SOURCE.enemySlashNegation,0);
+ assert.deepEqual(b.rows.map(x=>x.publishedSiteHit),actualReference);
+ assert.deepEqual(b.rows.map(x=>x.stagedModelDisplayedInteger),localUnobservedSlash150);
+ assert.deepEqual(b.rows.map(x=>x.stagedDeltaVsSite),[-31,-31,-40,-47]);
+ assert.equal(b.stagedRoundedMatches,0);
+ assert.equal(b.continuousRoundedMatches,0);
+ assert.equal(b.sourceWebsiteAppliesEnemySlashDefenseCausallyVerified,false);
+ assert.equal(b.sameInputGameClientVerified,false);
+ assert.equal(b.publicationApproved,false);
+ assert.match(b.note,/NEW TWICE-OBSERVED SOURCE WEBSITE BEHAVIOR/);
+ assert.match(b.note,/NOT evidence of actual in-game damage/);
+ assert.match(b.evidenceLink,/41553272189/);
+});
+test('generic Physical150 PLUS Slash150 still has no same-input freshly observed source data',()=>{
  const b=auditV117FourActionRounding({displayedPhysicalDefense:150,modelSlashDefense:150});
- assert.equal(b.status,'HYPOTHETICAL_SLASH_150__NO_MATCHING_SITE_OBSERVATION');
+ assert.equal(b.status,'GENERIC_PHYSICAL150_PLUS_SLASH150__NO_SAME_INPUT_SITE_DATA');
  assert.equal(b.sourceComparable,false);
+ assert.equal(b.hasFreshSlash150SiteObservation,false);
  assert.deepEqual(b.rows.map(x=>x.stagedModelDisplayedInteger),localUnobservedSlash150);
  assert.deepEqual(b.rows.map(x=>x.publishedSiteHit),[null,null,null,null]);
  assert.deepEqual(b.rows.map(x=>x.stagedDeltaVsSite),[null,null,null,null]);
- assert.deepEqual(b.rows.map(x=>x.manualDeltaVsSite),[null,null,null,null]);
  assert.deepEqual(b.rows.map(x=>x.archivedBaselineSiteHit),actualReference);
  assert.equal(b.stagedRoundedMatches,null);
  assert.equal(b.continuousRoundedMatches,null);
  assert.equal(b.externalDefenseControlSemanticsVerified,false);
- assert.match(b.note,/NOT recorded as an exact public-site four-action observation/);
+ assert.match(b.note,/NO SAME-INPUT SOURCE/);
 });
 test('source-independent manual formula really uses SLASH defense when physical style is Slash',()=>{
  const b=auditV117FourActionRounding({displayedPhysicalDefense:150,modelSlashDefense:100});
@@ -109,6 +135,7 @@ test('research UI separates Physical readout from active Slash channel, noindex,
  assert.match(html,/id="damage-rounding-results" hidden/);
  assert.match(html,/Physical Defense 150, Slash Defense 100, hit 294/);
  assert.match(html,/noindex,follow/);
+ assert.match(html,/two fresh VS Slash 150 source runs/);
  assert.match(app,/auditV117FourActionRounding\(\{/);
  assert.match(app,/modelSlashDefense:Number\(\$\('damage-rounding-slash-defense'\)\.value\)/);
  assert.match(app,/profile\.sourceComparable\?/);

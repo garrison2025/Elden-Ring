@@ -380,21 +380,21 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 <section class="panel damage-rounding-audit" id="damage-v117-rounding-audit" aria-labelledby="damage-v117-rounding-heading">
 <div class="eyebrow">Repeatable evidence / bounded four-move check</div>
 <h2 id="damage-v117-rounding-heading">Why 297 and 298 differ · separate Physical and Slash defenses</h2>
-<p>Compare the existing <strong>continuous community defense formula</strong> to a <strong>candidate integer motion-stage</strong> and four separately recorded Tarnished.dev v1.17 hit outputs. The archived source scene is strictly fixed: Wretch STR 15 / DEX 20 (other stats 10), Uchigatana Standard +25, one-handed, physical AR 376, no buffs, Default enemy, NG. This tool replays those <em>existing reference records</em>, not live site data or your current custom attack form.</p>
+<p>Compare the existing <strong>continuous community defense formula</strong> to a <strong>candidate integer motion-stage</strong> and four separately recorded Tarnished.dev v1.17 hit outputs. The archived source scene is strictly fixed: Wretch STR 15 / DEX 20 (other stats 10), Uchigatana Standard +25, one-handed, physical AR 376, no buffs, Default enemy, NG. This tool replays previously captured v1.17 site result records (including a <strong>new twice-observed Slash Defense 150 first-table source run</strong>), not a new live fetch or your current custom attack inputs.</p>
 <div class="damage-rounding-controls">
 <label class="field" for="damage-rounding-display-defense">Reference website's generic Physical Defense field
 <select id="damage-rounding-display-defense">
 <option value="100">100 · archived source display</option>
 <option value="150">150 · archived source display (Slash remained 100)</option>
 </select></label>
-<label class="field" for="damage-rounding-slash-defense">Locally modeled Slash defense · actual attack channel
+<label class="field" for="damage-rounding-slash-defense">Locally modeled Slash defense / source-site comparison
 <select id="damage-rounding-slash-defense">
-<option value="100">100 · supported baseline (independent R1 evidence)</option>
-<option value="150">150 · hypothetical ONLY (no matching source hit)</option>
+<option value="100">100 · original twice-read public website baseline</option>
+<option value="150">150 · NEW public-site first-result evidence (only with Physical 100)</option>
 </select></label>
 <button id="damage-rounding-run" class="btn alt" type="button">Run four-step numerical audit</button>
 </div>
-<p id="damage-rounding-status" class="note" role="status" aria-live="polite">Click Run to reproduce the four existing source observations. No network data is loaded.</p>
+<p id="damage-rounding-status" class="note" role="status" aria-live="polite">Click Run to compare previously verified source-site display rows with two local model paths. No network data is loaded; this is not in-game damage evidence.</p>
 <div id="damage-rounding-results" hidden>
 <div class="damage-rounding-metrics">
 <div><span>Recorded source rows</span><strong id="damage-rounding-source-count">—</strong></div>
@@ -409,9 +409,9 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 <tbody id="damage-rounding-rows"></tbody>
 </table></div>
 <p id="damage-rounding-note" class="note"></p>
-<div class="damage-rounding-evidence-links"><a id="damage-rounding-proof" href="https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818" target="_blank" rel="noopener noreferrer">Four-action double-browser source</a><a id="damage-rounding-r1-proof" href="https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251" target="_blank" rel="noopener noreferrer">Independent R1: Physical 150 / Slash 100</a></div>
+<div class="damage-rounding-evidence-links"><a id="damage-rounding-proof" href="https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818" target="_blank" rel="noopener noreferrer">Source site: evidence for currently selected scenario</a><a id="damage-rounding-r1-proof" href="https://github.com/garrison2025/Elden-Ring/actions/runs/41376804251" target="_blank" rel="noopener noreferrer">Independent R1: Physical 150 / Slash 100</a><a href="https://github.com/garrison2025/Elden-Ring/actions/runs/41553272189" target="_blank" rel="noopener noreferrer">NEW: two fresh VS Slash 150 source runs</a></div>
 </div>
-<p class="note"><strong>Evidence correction:</strong> an independently recorded v1.17 <em>first Uchigatana R1</em> source scenario explicitly displayed <strong>Physical Defense 150, Slash Defense 100, hit 294</strong>. Changing the generic Physical field without changing Slash can therefore explain the unchanged hit table: <strong>Slash-type physical attacks use the Slash defense channel</strong> in our community model. The four-action browser run did not separately certify every move's damage-type routing or source website control semantics. Slash Defense 150 above is a <strong>local-only hypothetical</strong> and hides nonmatching site reference comparisons. This does not establish the game's universal rounding order, DPS timing or Regulation 1.17.3 parity.</p>
+<p class="note"><strong>New source finding (2026-11-03):</strong> in TWO brand-new Chromium profiles, the actual Tarnished.dev v1.17 <strong>Enemy Def/Neg → Slash Def. (input ID VS Slash) was set to 150</strong>, while generic Physical Defense stayed 100 and Slash Negation stayed 0, <strong>before the first Show Table click</strong>. The real website still displayed 294 / 298 / 389 / 526, the same numbers previously observed at Slash 100. Our local model at Slash 150 produces different figures; this is a discrepancy with <em>website display behavior</em>, not proof that the game's actual damage stays unchanged or that our model matches the current game. The source site's internal calculation and effective input behavior are unresolved. A separate earlier R1 site record had Physical Defense 150, Slash Defense 100, hit 294. The combination generic Physical 150 AND Slash 150 has not been tested in a freshly generated source table. Damage/DPS, source data rights and current game-client Regulation 1.17.3 certification are not established.</p>
 </section>
 <section class="panel" id="damage-frame-sequence" aria-labelledby="damage-frame-heading">
 <h2 id="damage-frame-heading">Independent animation-frame damage &amp; sequence DPS</h2>

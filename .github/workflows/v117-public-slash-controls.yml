@@ -1,0 +1,60 @@
+name: Verify live v1.17 public Slash defense control (two independent browsers)
+on:
+  pull_request:
+    paths:
+      - 'scripts/probe-v117-public-slash-control.mjs'
+      - 'scripts/check-v117-public-slash-controls.mjs'
+      - '.github/workflows/v117-public-slash-controls.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect actual public v1.17 source defense controls and four hit rows
+        env:
+          V117_SLASH_CONTROL_PASS: ${{ matrix.pass }}
+        run: node scripts/probe-v117-public-slash-control.mjs
+      - name: Preserve independent DOM controls and visible hit rows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v117-source-slash-${{ matrix.pass }}
+          path: .audit/v117-slash-control-damage-pass-${{ matrix.pass }}.json
+          if-no-files-found: warn
+          retention-days: 30
+  consensus:
+    runs-on: ubuntu-latest
+    needs: observe
+    if: always()
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v117-source-slash-*
+          path: .audit
+          merge-multiple: true
+      - name: Verify two independent source snapshots agree and do not invent Slash input
+        run: node scripts/check-v117-public-slash-controls.mjs
+      - name: Preserve dual-reader source observability verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v117-public-slash-control-consensus
+          path: .audit/v117-public-slash-control-consensus.json
+          if-no-files-found: warn
+          retention-days: 30

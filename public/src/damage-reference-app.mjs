@@ -751,24 +751,29 @@ $('damage-rounding-run').addEventListener('click',()=>{
    profile.scene.str+' / DEX '+profile.scene.dex+' · '+profile.scene.weapon+
    ' '+profile.scene.affinity+' +'+profile.scene.upgrade+' · physical AR '+
    profile.scene.ar+' · Default enemy · NG. No animation-frame or current-game hit proof.';
-  $('damage-rounding-routing').textContent='LOCAL damage type: Slash → effective Slash defense '+
+  $('damage-rounding-routing').textContent='LOCAL attack type: Slash → selected Slash defense '+
    profile.modelSlashDefense+'. Source GENERIC Physical Defense readout: '+
    profile.displayedPhysicalDefense+'. These are DIFFERENT enemy input fields. '+
-   (profile.sourceComparable?
-    'The previous source table can be compared under the archived Slash 100 baseline.':
-    'Slash 150 is hypothetical: no equal-input site hit values exist; comparison withheld.');
+   (profile.hasFreshSlash150SiteObservation?
+    'New source site proof: two fresh Chromium first-result tables with generic Physical100 and VS Slash150 both displayed the same 294/298/389/526 hits. A displayed source difference is NOT current-game damage validation.':
+    profile.sourceComparable?
+    'Archived source website Slash100 scenario: four stored observed hit integers; these are not in-game goldens.':
+    'Generic Physical150 AND Slash150 were never observed together in a fresh site result; comparison withheld.');
   $('damage-rounding-note').textContent=profile.note;
   $('damage-rounding-proof').href=profile.evidenceLink;
   $('damage-rounding-r1-proof').href=profile.separateR1EvidenceLink;
   $('damage-rounding-results').hidden=false;
   roundingAuditReady=true;
   status.dataset.state=profile.sourceComparable?'ready':'unverified';
-  status.textContent=profile.sourceComparable?
-   'Archived reference display comparison: continuous '+profile.continuousRoundedMatches+
+  status.textContent=profile.hasFreshSlash150SiteObservation?
+   'NEW PUBLIC-SITE NUMERIC EVIDENCE: Two independent, fresh v1.17 source first-result tables with VS Slash150 show 294/298/389/526. Our staged local model matches '+profile.stagedRoundedMatches+
+   '/4 displayed integers in this restricted scenario. SITE DISPLAY DOES NOT EQUAL IN-GAME DAMAGE CERTIFICATION.':
+   profile.sourceComparable?
+   'ARCHIVED SOURCE-SITE baseline: continuous '+profile.continuousRoundedMatches+
    '/4, staged '+profile.stagedRoundedMatches+
-   '/4, using SLASH 100 at generic Physical '+profile.displayedPhysicalDefense+
-   '. Only independent first-R1 source explicitly documents Slash attack routing; no new live observation occurred.':
-   'NO SOURCE PARITY CLAIM: Slash 150 has no matching observed four-action site results. Local sensitivity only; previous source output comparisons are withheld.';
+   '/4 at Slash100 / generic Physical '+profile.displayedPhysicalDefense+
+   '. Source website evidence only, not client game validation.':
+   'NO EQUIVALENT WEBSITE SAMPLE: generic Physical150 and Slash150 were never observed together in the fresh source table; the site comparison is withheld.';
  }catch(error){
   status.dataset.state='error';
   status.textContent='Numerical audit blocked: '+error.message;
