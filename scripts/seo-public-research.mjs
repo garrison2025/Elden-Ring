@@ -24,12 +24,12 @@ const safeJson=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003
 export function injectPublicResearchSeo(html,slug,origin){
  if(!Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug))throw Error('Unlisted public research page: '+slug);
  if(typeof html!=='string'||!origin.startsWith('https://'))throw Error('SEO metadata requires trusted HTML/HTTPS origin');
- const match=html.match(/<title>([^<]+)<\\/title>/i);
+ const match=html.match(/<title>([^<]+)<\/title>/i);
  if(!match)throw Error('Research page missing title: '+slug);
  const title=match[1].replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
  const description=PUBLIC_RESEARCH_PAGE_DESCRIPTIONS[slug];
  const descriptionTag='<meta name="description" content="'+htmlEscape(description)+'">';
- const prior=html.match(/<meta\\s+name=["']description["']\\s+content=["'][^"']*["']\\s*\\/?>/i);
+ const prior=html.match(/<meta\s+name=["']description["']\s+content=["'][^"']*["']\s*\/?>/i);
  if(prior)html=html.replace(prior[0],descriptionTag);
  else html=html.replace('</head>',descriptionTag+'</head>');
  const url=origin+'/'+slug+'/';
@@ -45,6 +45,6 @@ export function injectPublicResearchSeo(html,slug,origin){
   {'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Elden Ring Calculator',inLanguage:'en-US'},
   {'@type':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:'en-US',isPartOf:{'@id':origin+'/#website'}}
  ]};
- if(/<script\\s+type=["']application\\/ld\\+json["']/i.test(html))throw Error('Duplicate JSON-LD on public page: '+slug);
+ if(/<script\s+type=["']application\/ld\+json["']/i.test(html))throw Error('Duplicate JSON-LD on public page: '+slug);
  return html.replace('</head>',tags+'<script type="application/ld+json">'+safeJson(graph)+'</script></head>');
 }
