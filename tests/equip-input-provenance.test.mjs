@@ -70,7 +70,7 @@ test('catalog disputes and provenance counts remain unchanged',()=>{
 
 test('initial simple calculator is blank; DOM script handles empties without yielding tiers',()=>{
  const html=read('equip-load-calculator/index.html');
- const app=read('src/app.mjs');
+ const app=read('src/equip-app.mjs');
  const weight=html.match(/<input id="gear-weight"[^>]*>/)?.[0]??'';
  const maximum=html.match(/<input id="max-load"[^>]*>/)?.[0]??'';
  assert.ok(weight&&!/\svalue=/.test(weight));
