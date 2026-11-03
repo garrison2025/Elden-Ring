@@ -19,6 +19,8 @@ export const SEO_PAGE_INTENT=Object.freeze({
   description:'How the independent Build Lab calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
  'soft-caps':Object.freeze({name:'Elden Ring Soft Caps – Every Stat and Effect',kind:'editorial',
   description:'Elden Ring soft caps for all eight attributes. Compare HP, FP, stamina, equip load, weapon and spell scaling separately, with official 2023 source limitations.'}),
+ 'weapon-upgrade-calculator':Object.freeze({name:'Elden Ring Smithing Stone Calculator – Regular & Somber Upgrades',kind:'tool',
+  description:'Calculate Elden Ring regular and somber Smithing Stones from current to target weapon levels. Plan up to eight weapons, subtract shared inventory and export a checklist.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
   description:'Reallocate eight character stats without gaining levels. Check before and after point budgets, starting class limits, and three reproducible respec examples.'}),
  'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
