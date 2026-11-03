@@ -245,6 +245,8 @@ try{
   'Obsidian theme must not introduce Build Planner horizontal overflow at 375px');
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[OBSIDIAN GOLD BROWSER] Computed home, workbench, invalid-state, theme meta and 375px layout PASS.');
+ // Restore the expected homepage before the existing home guide smoke step.
+ await navigate('/');
  // Answer-first SEO/GEO content must be real visible HTML, without JS and
  // without linking into a new unreviewed indexable keyword route.
  const homeGuide=await evaluate(`({
