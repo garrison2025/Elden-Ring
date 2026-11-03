@@ -2319,11 +2319,34 @@ try{
   [12,11,13,12,15,9,8,8]);
  assert.equal(await evaluate("document.getElementById('include-dlc').checked"),false);
  assert.equal(await evaluate("location.search"),'');
+ // New class cost objective: keep the original rank when sorting by level,
+ // but demonstrate a REAL scenario where a fresh character's cheapest rune
+ // path is a different origin. Exercise the shipped live browser UI.
+ assert.equal(await evaluate("document.querySelectorAll('#class-rune-examples tbody tr').length"),4);
+ await evaluate("(()=>{const target=[10,11,8,10,5,5,13,15];const fields=document.querySelectorAll('#target-grid [data-stat]');fields.forEach((x,i)=>x.value=String(target[i]));fields[0].dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('best-class').textContent"),'Wretch · Lv 10');
+ assert.match(await evaluate("document.querySelector('#class-results tr:first-child').textContent"),/6,667/);
+ await evaluate("(()=>{const x=document.getElementById('class-sort');x.value='runes';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('best-class').textContent"),'Prophet · Lv 12');
+ assert.match(await evaluate("document.querySelector('#class-results tr:first-child').textContent"),/4,055/);
+ assert.equal(await evaluate("new URL(document.getElementById('edit-build-link').href).searchParams.get('origin')"),'Prophet');
+ assert.equal(await evaluate("new URL(document.getElementById('edit-build-link').href).searchParams.get('stats')"),'10,14,8,11,10,7,16,15');
+ await evaluate("(()=>{const x=document.getElementById('include-dlc');x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelectorAll('#class-results tr').length"),12);
+ assert.equal(await evaluate("(()=>{const row=[...document.querySelectorAll('#class-results tr')].find(x=>x.textContent.includes('Idus Knight'));return new URL(row.querySelector('.class-plan-link').href).searchParams.get('tarnished')})()"),'1',
+  'Extra-content Build link must preserve class entitlement');
+ await evaluate("document.querySelector('[data-class-preset=\"faith-arcane\"]').click()");
+ assert.equal(await evaluate("document.getElementById('include-dlc').checked"),false);
+ assert.equal(await evaluate("document.getElementById('class-sort').value"),'level');
+ assert.equal(await evaluate("document.getElementById('best-class').textContent"),'Wretch · Lv 10');
+ assert.equal(await evaluate("location.search"),'');
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  const clsMobile=await evaluate("({width:window.innerWidth,scroll:document.documentElement.scrollWidth,tableScroll:document.querySelector('.seo-class-stats').closest('.seo-table-scroll').scrollWidth>document.querySelector('.seo-table-scroll').clientWidth})");
  assert.ok(clsMobile.scroll<=clsMobile.width+5,
   '375px class page must not overflow document: '+JSON.stringify(clsMobile));
  assert.equal(clsMobile.tableScroll,true);
+ assert.equal(await evaluate("document.querySelector('.class-rune-table').scrollWidth>document.querySelector('.class-rune-table').clientWidth"),true,
+  'New class level/rune comparison must scroll inside its panel at 375px');
  await send('Emulation.clearDeviceMetricsOverride');
  await navigate('/equip-load-calculator/');
  await waitFor("document.querySelectorAll('.seo-equip-table tbody tr').length===5",
