@@ -578,3 +578,13 @@ body{background:radial-gradient(ellipse 72% 48% at 96% 0%,#293536 0%,transparent
 .build-portable-json .workbench-actions button{min-height:44px}
 #build-portable-feedback[data-state=error]{color:var(--danger)}
 @media(max-width:570px){.build-portable-json .workbench-actions{display:grid;grid-template-columns:1fr}.build-portable-json .workbench-actions button{width:100%}}
+
+
+/* One-file Build + equipped slots backup: works with existing two modules. */
+.build-combined-backup{border-top:1px solid var(--line);margin-top:24px;padding-top:24px;min-width:0}
+.build-combined-backup .field{max-width:550px}
+.build-combined-backup input[type=file]{display:block;min-height:44px;width:100%;max-width:100%;overflow:hidden;margin-top:8px}
+.build-combined-backup .workbench-actions{display:flex;flex-wrap:wrap;gap:10px}
+.build-combined-backup .workbench-actions button{min-height:44px}
+#build-combined-status[data-state=error]{color:var(--danger)}
+@media(max-width:570px){.build-combined-backup .workbench-actions{display:grid;grid-template-columns:1fr}.build-combined-backup .workbench-actions button{width:100%}}
