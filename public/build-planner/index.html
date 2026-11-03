@@ -63,6 +63,22 @@
  <p id="build-portable-feedback" class="note" role="status" aria-live="polite">No file selected. Imports replace the current character editor and target level <strong>only after full validation</strong>. Temporary weapon shortlist and pinned A/B comparison are cleared; saved local Builds are untouched. No file is uploaded or stored.</p>
  <p class="note"><strong>Exact scope:</strong> optional weapon IDs must still exist in the current local catalog. Your chosen extra-content flags are transferred, but ownership is not checked. These files are unverified player drafts, not game save files or certified current-patch equipment calculations. Never import files from unknown senders unless you trust the source.</p>
 </section>
+<section id="build-combined-backup" class="build-portable-json build-combined-backup" aria-labelledby="build-combined-heading">
+ <h3 id="build-combined-heading">One-file backup · character + equipped slots</h3>
+ <p>Want to move your complete <strong>character draft AND manually configured equipment</strong> together? Open the equipment planner below and enter the actual slots first. This combines both existing local modules into ONE versioned JSON file, without a game account or upload.</p>
+ <div class="workbench-actions">
+  <button type="button" class="btn alt" id="build-combined-export">Download character + equipment JSON</button>
+ </div>
+ <label class="field" for="build-combined-file">Previously exported combined .json file (maximum 20 KiB)
+  <input type="file" id="build-combined-file" accept=".json,application/json">
+ </label>
+ <div class="workbench-actions">
+  <button type="button" class="btn alt" id="build-combined-apply">Validate and load BOTH parts</button>
+  <button type="button" class="btn alt" id="build-combined-clear">Clear selected file</button>
+ </div>
+ <p class="note" id="build-combined-status" role="status" aria-live="polite">No file selected. A single successful import updates the character fields and all 6 weapon slots, 4 armor pieces, 4 talismans, 10 spell slots, 2 tears, Great Rune name and manually entered maximum load. Invalid files are rejected without replacing either part.</p>
+ <p class="note"><strong>Scope and limitations:</strong> this is a user-entered planning backup, not a game save or certified item data. It does not export the temporary Smithing shortlist, pinned A/B Build, rune inventory, saved local drafts, loaded external armor roster, real-game combat results, or Rune/Physick <em>activation switches</em>. Reopened community armor weights are still source-dependent and may be shown as unknown until you separately load that reference. The selected content flags are preferences, not proof of DLC ownership. Existing separate character-only and equipment-only JSON tools continue working.</p>
+</section>
 <div class="feedback" id="feedback" role="status" aria-live="polite"></div></section><section class="panel results"><div class="metric-label">Resulting character level</div><div class="kpi" id="build-level">—</div><div class="metric-grid"><div class="metric"><div class="metric-label">Allocated points</div><strong id="spent-points">—</strong></div><div class="metric"><div class="metric-label">Runes since origin</div><strong id="build-runecost">—</strong></div></div><p class="note" id="build-summary" style="margin-top:24px">—</p>
 <section id="build-target-level-budget" class="panel build-target-budget" aria-labelledby="build-target-budget-heading" style="margin-top:20px">
  <div class="eyebrow">Character level budget · live build</div>
