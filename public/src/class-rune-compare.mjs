@@ -9,7 +9,8 @@ import {CLASSES,optimizeClasses,runeRange} from './core.mjs';
 export const CLASS_RUNE_PRESETS=Object.freeze([
  Object.freeze({id:'strength',label:'Strength example',stats:Object.freeze([40,12,25,35,15,9,9,7])}),
  Object.freeze({id:'dexterity',label:'Dexterity example',stats:Object.freeze([40,15,25,12,35,9,9,7])}),
- Object.freeze({id:'sorcery',label:'Sorcery example',stats:Object.freeze([35,25,20,8,12,40,8,7])})
+ Object.freeze({id:'sorcery',label:'Sorcery example',stats:Object.freeze([35,25,20,8,12,40,8,7])}),
+ Object.freeze({id:'faith-arcane',label:'Faith / Arcane starter trade-off',stats:Object.freeze([10,11,8,10,5,5,13,15])})
 ]);
 
 export function compareClassRunePaths(target,{allowExtra=false,sortBy='level'}={}){
