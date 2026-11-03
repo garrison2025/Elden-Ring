@@ -20,7 +20,7 @@ export const SEO_PAGE_INTENT=Object.freeze({
  'soft-caps':Object.freeze({name:'Elden Ring Soft Caps – Every Stat and Effect',kind:'editorial',
   description:'Elden Ring soft caps for all eight attributes. Compare HP, FP, stamina, equip load, weapon and spell scaling separately, with official 2023 source limitations.'}),
  'weapon-upgrade-calculator':Object.freeze({name:'Elden Ring Smithing Stone Calculator – Regular & Somber Upgrades',kind:'tool',
-  description:'Calculate Elden Ring regular and somber Smithing Stones from current to target weapon levels. Plan up to eight weapons, subtract shared inventory and export a checklist.'}),
+  description:'Calculate regular and somber Smithing Stone needs, subtract owned inventory once across up to eight weapons, and copy missing-only stone checklists without an API.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
   description:'Transfer points between character attributes without gaining levels. Fix remaining or over-budget respec points, compare builds and review starting class minimums.'}),
  'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
