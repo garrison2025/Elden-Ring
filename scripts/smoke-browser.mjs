@@ -1691,6 +1691,44 @@ try{
  assert.equal(await evaluate("document.getElementById('damage-evidence-export').disabled"),true);
  console.log('[DAMAGE EVIDENCE BROWSER SMOKE] PASS: source preset, blank frames, three-hit trace, screenshot gate and invalidation.');
 
+ // Real Chromium only; all rechecked PNGs and model values here are SYNTHETIC
+ // QA fixtures, never images of real gameplay or release certification.
+ await evaluate("document.getElementById('damage-recheck-math').click()");
+ await waitFor("document.getElementById('damage-recheck-feedback')?.textContent.includes('Select an exported UNREVIEWED .json')",
+  'Offline recheck rejects absent exported JSON');
+ const recheckFixture=await evaluate("(async()=>{\n const {makeUnreviewedHitEvidence}=await import('/src/damage-observation-audit.mjs');\n const {fingerprintLocalScreenshot}=await import('/src/ar-screenshot-fingerprint.mjs');\n const pn=[137,80,78,71,13,10,26,10,0,1,2,3,4,5,6,7];\n const title=new File([new Uint8Array(pn)],'title.png',{type:'image/png'});\n const play=new File([new Uint8Array([...pn.slice(0,-1),8])],'hit.png',{type:'image/png'});\n const a=await fingerprintLocalScreenshot(title),b=await fingerprintLocalScreenshot(play);\n const enemy=Object.fromEntries(['physical','strike','slash','pierce','magic','fire','lightning','holy'].map(k=>[k,{defense:0,negation:0}]));\n const draft=makeUnreviewedHitEvidence({scenario:{attack:{physical:200,magic:0,fire:0,lightning:0,holy:0},\n  enemy,status:'blood',threshold:200,startingBuildup:0,framesPerSecond:60,\n  moves:[{label:'Three landed hits',frames:60,hits:3,hitMotionValues:[50,100,150],hitBuildups:[80,120,40]}]},\n  observedHitDamageCsv:'90,180,270',observedProcHitsCsv:'2',sampleId:'browser-test-0001',\n  appVersion:'1.17.2',regulationVersion:'1.17.3',platform:'PC / Windows',\n  observedAt:'2026-11-02',titleScreenshot:a,gameplayScreenshot:b});\n window.__damageRecheckTestRecord=draft;\n const set=(id,file)=>{const x=document.getElementById(id),t=new DataTransfer();t.items.add(file);\n  x.files=t.files;x.dispatchEvent(new Event('change',{bubbles:true}));};\n set('damage-recheck-json',new File([JSON.stringify(draft)],'synthetic.json',{type:'application/json'}));\n set('damage-recheck-title',title);set('damage-recheck-gameplay',play);\n return{recordType:draft.recordType,hitCount:draft.perHit.length};\n})()");
+ assert.equal(recheckFixture.recordType,'UNREVIEWED-PLAYER-COMBAT-TRANSCRIPTION');
+ assert.equal(recheckFixture.hitCount,3);
+ await evaluate("document.getElementById('damage-recheck-math').click()");
+ await waitFor("document.getElementById('damage-recheck-feedback')?.textContent.includes('JSON recomputation is consistent')",
+  'Locally exported synthetic JSON fully regenerated and unreviewed');
+ assert.equal(await evaluate("document.getElementById('damage-recheck-title-status').textContent"),'Not checked');
+ await evaluate("document.getElementById('damage-recheck-originals').click()");
+ await waitFor("document.getElementById('damage-recheck-feedback')?.textContent.includes('both local screenshot file hashes match')",
+  'Two original synthetic PNG SHA-256 fingerprints independently match');
+ assert.deepEqual(await evaluate("['integrity','title-status','gameplay-status'].map(k=>document.getElementById('damage-recheck-'+k).textContent)"),
+  ['Consistent','Bytes match','Bytes match']);
+ await evaluate("(()=>{\n const f=new File([new Uint8Array([137,80,78,71,13,10,26,10,0,1,2,3,4,5,6,9])],'title.png',{type:'image/png'});\n const t=new DataTransfer();t.items.add(f);\n const x=document.getElementById('damage-recheck-title');\n x.files=t.files;x.dispatchEvent(new Event('change',{bubbles:true}));\n})()");
+ assert.equal(await evaluate("document.getElementById('damage-recheck-results').hidden"),true,
+  'Changed screenshots must clear earlier status');
+ await evaluate("document.getElementById('damage-recheck-originals').click()");
+ await waitFor("document.getElementById('damage-recheck-feedback')?.textContent.includes('DIFFER from stored SHA-256')",
+  'Altered original screenshot bytes are not accepted');
+ assert.equal(await evaluate("document.getElementById('damage-recheck-title-status').textContent"),'Mismatch');
+ await evaluate("(()=>{\n const rec=structuredClone(window.__damageRecheckTestRecord);\n rec.perHit[0].predictedTotalWithBurst=9000;\n const f=new File([JSON.stringify(rec)],'tampered.json',{type:'application/json'});\n const t=new DataTransfer();t.items.add(f);\n const x=document.getElementById('damage-recheck-json');\n x.files=t.files;x.dispatchEvent(new Event('change',{bubbles:true}));\n})()");
+ await evaluate("document.getElementById('damage-recheck-math').click()");
+ await waitFor("document.getElementById('damage-recheck-feedback')?.textContent.includes('Recheck rejected:')",
+  'Import rejects modified predicted model outputs');
+ assert.equal(await evaluate("document.getElementById('damage-recheck-results').hidden"),true);
+ await evaluate("document.getElementById('damage-recheck-clear').click()");
+ assert.equal(await evaluate("document.getElementById('damage-recheck-json').files.length"),0);
+ const recheckWidth=await evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth})");
+ assert.ok(recheckWidth.scroll<=recheckWidth.width+5,
+  '375px recheck interface must not overflow '+JSON.stringify(recheckWidth));
+ console.log('[DAMAGE GAME EVIDENCE RECHECK BROWSER] synthetic UNREVIEWED JSON, two original PNG SHA-256 matches, changed photo and tampered prediction fail, 375px PASS.');
+
+
+
  // Reuse finite exact-input reference data rather than repeating source checks.
  // Only the confirmed AR channels and MV are filled; never presume opponent,
  // hit times, status buildup, or source-site DPS to be derived by this calculator.
