@@ -1749,7 +1749,7 @@ try{
  assert.deepEqual(audit100.rows.map(x=>x[4]),['294','298','389','526']);
  assert.deepEqual(audit100.rows.map(x=>x[5]),['294','297','389','526']);
  assert.deepEqual(audit100.rows.map(x=>x[6]),['294','298','389','526']);
- assert.match(audit100.note,/using SLASH 100/);
+ assert.match(audit100.note,/ARCHIVED SOURCE-SITE baseline/);
  await evaluate("(()=>{const x=document.getElementById('damage-rounding-display-defense');x.value='150';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
  assert.equal(await evaluate("document.querySelector('#damage-rounding-results').hidden"),true,
   'Changing generic source readout hides stale audit');
