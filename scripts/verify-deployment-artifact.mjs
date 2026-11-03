@@ -51,8 +51,12 @@ const main=async()=>{
  assert(!verification.includes('Community weapon catalog (364, partial)')&&
   !verification.includes('57 DLC names/categories/requirements'),
   'Stale, hand-maintained historical catalog counts in deployed validation page');
- assert(verification.includes('<meta name="robots" content="noindex,nofollow">'),
-  'Research/accuracy status page must remain noindex');
+ const productionRelease=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main';
+ const fixtureRelease=process.env.CF_PAGES!=='1'&&process.env.RELEASE_INDEX_APPROVED==='1'&&
+  !!(process.env.SITE_URL||'').trim();
+ assert(verification.includes('<meta name="robots" content="'+
+  ((productionRelease||fixtureRelease)?'index,follow':'noindex,nofollow')+'">'),
+  'Status page robots must match the production versus preview build policy');
  assert(deployment.schemaVersion===1,'Unexpected build manifest schema');
  assert(deployment.product==='Elden Ring Calculator','Unexpected product ID');
  assert(deployment.catalog?.weapons===source.weapons&&
@@ -137,7 +141,7 @@ const main=async()=>{
  const research=!(prod||manuallyApproved);
  assert(deployment.researchNoindex===research,
   'Build manifest index setting does not match build gate');
- const approvedPaths=['/','/build-planner/','/class-optimizer/','/equip-load-calculator/','/level-rune-calculator/','/about/','/privacy/','/respec-planner/','/soft-caps/'];
+ const approvedPaths=["/","/about/","/armor-optimizer/","/build-planner/","/class-optimizer/","/damage-calculator/","/equip-load-calculator/","/game-evidence-queue/","/level-rune-calculator/","/privacy/","/respec-planner/","/soft-caps/","/spell-calculator/","/stat-calculator/","/updates/","/validation-status/","/weapon-ar-calculator/","/weapon-ar-lab/","/weapon-ar-validation/","/weapon-compare/","/weapon-data-workbench/","/weapon-database/","/weapon-requirements/","/weapon-source-review/","/weapon-upgrade-calculator/"];
  const softCaps=await read('soft-caps/index.html');
  assert(!softCaps.includes('OFFICIAL_SOFT_CAP_REFERENCE_TABLE')&&
   softCaps.includes('id="soft-cap-table"')&&
@@ -157,46 +161,23 @@ const main=async()=>{
   'Respec publication requires original source-computed examples and safe DLC opt-in');
 
  assert(JSON.stringify(deployment.indexedRoutes)===(research?'[]':JSON.stringify(approvedPaths)),
-  'Unexpected indexed routes: nine individually approved published pages are required');
- assert(deployment.releaseMode===(prod?'cloudflare-main-reviewed-nine-routes':
-  research?'research-noindex':'explicit-review-fixture'),'Build release mode is not grounded');
+  'Published sitemap/deployment manifest must list all 25 public HTML URLs');
+ assert(deployment.releaseMode===(prod?'cloudflare-main-all-twentyfive-routes':
+  research?'research-noindex':'explicit-review-fixture'),'Release-mode provenance invalid');
  const headers=await read('_headers');
- const seoWithheld=[
-  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
-  'weapon-database','validation-status',
-  'weapon-requirements','armor-optimizer','weapon-upgrade-calculator'
- ];
- for(const slug of seoWithheld){
-  const html=await read(slug+'/index.html');
-  assert(/<meta name="robots" content="noindex,(?:follow|nofollow)">/.test(html),
-   'Research or limited-accuracy page can be crawled/indexed: '+slug);
-  assert(!html.includes('<link rel="canonical"'),
-   'Research or limited-accuracy page has an index canonical: '+slug);
-  if(!research)
-   assert(headers.includes('/'+slug+'/*\n  X-Robots-Tag: noindex'),
-    'Approved deployment missing HTTP noindex header for '+slug);
- }
  if(!research){
-  const indexable=['index.html','build-planner/index.html','class-optimizer/index.html',
-   'level-rune-calculator/index.html','equip-load-calculator/index.html',
-   'about/index.html','privacy/index.html'];
+  assert(headers==='', 'Production must not send X-Robots-Tag: noindex on any HTML page');
   const sitemap=await read('sitemap.xml');
   const domain=prod?'https://eldenringcalculator.com':process.env.SITE_URL.trim().replace(/\/$/,'');
   const published=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).sort();
   assert(JSON.stringify(published)===JSON.stringify(approvedPaths.map(p=>domain+p).sort()),
-   'Sitemap must contain exactly the approved first-wave routes');
-  for(const p of indexable){
-   const html=await read(p);
+   'Sitemap must have all 25 self-canonical public HTML URLs');
+  for(const p of approvedPaths){
+   const html=await read(p==='/'?'index.html':p.slice(1)+'index.html');
    assert(html.includes('<meta name="robots" content="index,follow">'),
-    'Missing index meta on approved page '+p);
-  }
-  for(const slug of ['updates']){
-   const html=await read(slug+'/index.html');
-   assert(html.includes('<meta name="robots" content="noindex,follow">')&&
-    !html.includes('<link rel="canonical"'),
-    'Unapproved content accidentally indexable: '+slug);
-   assert(headers.includes('/'+slug+'/*\n  X-Robots-Tag: noindex'),
-    'Missing header defense on unapproved content '+slug);
+    'Missing public index robots on '+p);
+   assert(html.includes('<link rel="canonical" href="'+domain+p+'">'),
+    'Missing self canonical '+p);
   }
  }
  if(research){

@@ -131,7 +131,7 @@ for(const file of htmlPages){
   html=html.replace(baseLinks[0][0],baseLinks[0][0]+extra);
  }
  // Always display the verified support address; leave all index gates intact.
- html=injectContactFooter(html,{required:RELEASE_INDEX_ROUTES.includes(uri)});
+ html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
