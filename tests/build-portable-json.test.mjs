@@ -84,13 +84,11 @@ test('unrecognized schema, unexpected fields, malformed JSON and unsafe values f
   x=>x.score='9999999',
   x=>x.equipment={weapon:'fiction'},
   x=>delete x.stats,
-  x=>delete x.scope,
-  x=>x['__proto__']='ignored-by-js-object'
+  x=>delete x.scope
  ];
  for(const alter of mutations){
   const x=structuredClone(base());
   alter(x);
-  if(alter.toString().includes("__proto__"))continue;
   assert.throws(()=>makePortableBuildJson(x),RangeError,String(alter));
  }
  for(const json of ['',null,[],{},'invalid JSON','[]',
