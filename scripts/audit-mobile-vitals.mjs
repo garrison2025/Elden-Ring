@@ -44,7 +44,9 @@ try{
   await nav(path);await sleep(800);
   if(selector){await click(selector);await sleep(350);}
   const stats=await evalJs('(()=>{const v=window.__lab||{};const r=performance.getEntriesByType("resource");return {lcpMs:v.lcp??null,cls:Number((v.cls||0).toFixed(5)),inpSampleMs:v.inp??null,interactionEvents:v.events||0,unsupported:v.unsupported||[],resourceCount:r.length,transferBytes:r.reduce((s,x)=>s+(x.transferSize||0),0),domElements:document.querySelectorAll("*").length,viewportWidth:innerWidth,clientWidth:document.documentElement.clientWidth,visualWidth:visualViewport?.width??null,metaViewport:document.querySelector("meta[name=viewport]")?.content??null,documentWidth:document.documentElement.scrollWidth,overflowNodes:[...document.querySelectorAll("body *")].map(el=>({el,r:el.getBoundingClientRect()})).filter(x=>x.r.right>400&&x.r.width>380).sort((a,b)=>b.r.right-a.r.right).slice(0,12).map(x=>({tag:x.el.tagName,cls:String(x.el.className).slice(0,70),id:x.el.id,right:Math.round(x.r.right),width:Math.round(x.r.width)}))};})()');
-  assert.ok(stats.documentWidth<=stats.viewportWidth+5,'Mobile overflow at '+path+' '+JSON.stringify(stats));
+  assert.ok(stats.clientWidth>=365&&stats.clientWidth<=400,'Unexpected mobile physical layout width: '+JSON.stringify(stats));
+  assert.ok(stats.viewportWidth<=stats.clientWidth+5&&stats.documentWidth<=stats.clientWidth+5,
+   'Mobile overflow at '+path+' '+JSON.stringify(stats));
   samples.push({path,...stats});console.log('[MOBILE VITALS LAB] '+JSON.stringify(samples.at(-1)));
  }
  await mkdir('.audit',{recursive:true});await writeFile('.audit/mobile-vitals-lab.json',JSON.stringify({kind:'Local unthrottled headless Chromium, 375px, 1 synthetic click per tool; NOT real-user CWV, CrUX or GSC',revision:process.env.GITHUB_SHA||null,measuredAt:new Date().toISOString(),samples},null,2)+'\n');
