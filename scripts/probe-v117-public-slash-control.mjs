@@ -145,6 +145,54 @@ async function damage(){
   if(!item.ok)throw Error('Source move was not actually selected: '+name);
   moves.push({name,selected:item.ok});
  }
+ // DOM reconnaissance: source's Enemy Def/Neg panel is distinct from
+ // character own VS Slash / Slash Dmg Negation stats. Do not infer enemy data
+ // from generic player character defensive fields.
+ const enemyPanelTargets=await page(function(){
+  const leaf=[...document.querySelectorAll('*')].filter(el=>
+   el.children.length===0&&el.textContent?.trim()==='Enemy Def/Neg');
+  return leaf.slice(0,8).map(el=>{
+   const ancestors=[],a=el;
+   for(let n=0;n<5&&a;n++,a=a.parentElement){
+    const r=a.getBoundingClientRect();
+    ancestors.push({tag:a.tagName,role:a.getAttribute('role'),cls:String(a.className||'').slice(0,160),
+     text:(a.textContent||'').trim().slice(0,130),
+     html:a.outerHTML.slice(0,370),visible:r.width>0&&r.height>0});
+   }
+   return{ancestors};
+  });
+ });
+ console.log('[V117 ENEMY PANEL RAW DOM] '+JSON.stringify(enemyPanelTargets).slice(0,8800));
+ const enemyToggle=await button('Enemy Def/Neg');
+ let opened=enemyToggle.ok;
+ if(!opened){
+  const fallback=await page(function(){
+   const leaf=[...document.querySelectorAll('*')].find(el=>
+    el.children.length===0&&el.textContent?.trim()==='Enemy Def/Neg');
+   const trigger=leaf?.closest('button,[role="button"],.p-accordion-header-link,.p-accordion-header,.p-panel-header')
+    ||leaf?.parentElement;
+   if(!trigger)return{found:false};
+   trigger.scrollIntoView({block:'center',behavior:'instant'});
+   const r=trigger.getBoundingClientRect();
+   return{found:true,x:r.left+r.width/2,y:r.top+r.height/2,width:innerWidth,height:innerHeight,
+    html:trigger.outerHTML.slice(0,450)};
+  });
+  opened=fallback.found&&await pointer(fallback);
+  console.log('[V117 ENEMY PANEL FALLBACK CLICK] '+JSON.stringify({opened,info:fallback}).slice(0,850));
+ }
+ await sleep(500);
+ const enemyPanelAfter=await page(function(){
+  const inputs=[...document.querySelectorAll('input')].filter(x=>/slash|def|neg|phys/i.test(x.id+' '+x.name))
+   .map(x=>({id:x.id,value:x.value,disabled:x.disabled,readOnly:x.readOnly,
+    context:(x.parentElement?.parentElement?.textContent||'').trim().slice(0,125)}));
+  const text=document.body?.innerText||'';
+  const idx=text.indexOf('Enemy Def/Neg');
+  return{inputs,around:idx>=0?text.slice(Math.max(0,idx-70),idx+950):'not in body',
+   sectionExpanded:!!document.querySelector('input[id*="Slash Def"],input[id*="Slash Def."]')};
+ });
+ console.log('[V117 ENEMY PANEL OPEN INSPECTION] '+JSON.stringify({
+  toggle:enemyToggle,opened,after:enemyPanelAfter
+ }).slice(0,12500));
  const parseScene=async()=>{
   const site=await page(capture);
   if(site.version!=='Elden Ring Version: v1.17')throw Error('Source v1.17 changed during action');
