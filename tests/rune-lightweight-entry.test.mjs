@@ -36,8 +36,8 @@ test('one canonical rune formula and interactive code path survives extraction',
  assert.ok(!oldApp.includes('function initRune()'),'Remove duplicate rune event handler');
  assert.ok(!oldApp.includes('optionalNonNegative'));
  assert.ok(oldApp.includes("if(page==='build')initBuild()"));
- assert.ok(oldApp.includes("else if(page==='class')initClass()"));
- assert.ok(oldApp.includes("else if(page==='equip')initEquip()"));
+ assert.ok(!oldApp.includes("initClass()"));
+ assert.ok(!oldApp.includes("initEquip()"));
  assert.ok(shared.includes("el.className=bad?'feedback bad':'feedback'"),
   'Shared error state remains identical');
  assert.ok(shared.includes('Number.isFinite(v)'),
