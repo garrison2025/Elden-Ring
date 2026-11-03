@@ -2523,6 +2523,51 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[BUILD → EQUIP DRAFT HANDOFF BROWSER] one source-scoped weight URL, user click only, reference Endurance rounds up, missing maximum & invalid links gated, mobile 375px PASS.');
 
+
+ // The already-indexed Equip tool must answer HOW MUCH to remove/add, not
+ // merely report a tier. No new database or gameplay claims.
+ await navigate('/equip-load-calculator/');
+ assert.equal(await evaluate("document.querySelectorAll('#equip-goal-rows tr').length"),1);
+ assert.equal(await evaluate("document.querySelector('#equip-goal-rows td[colspan]').textContent.includes('No actionable')"),true);
+ assert.equal(await evaluate("document.querySelectorAll('#equip-goal-worked-examples tbody tr').length"),4,
+  'Source-free original four worked examples are built into HTML');
+ await evaluate("(()=>{for(const [id,value] of [['gear-weight','21'],['max-load','70']]){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}))}})()");
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Medium',
+  'Exactly 30% is not a light roll');
+ const lightGoal=await evaluate("[...document.querySelector('#equip-goal-rows tr').children].map(x=>x.textContent)");
+ assert.deepEqual(lightGoal,[
+  'Light roll · <30%','0.100','20.900','0.100','70.100'
+ ],'To reach Light from 21/70, remove 0.1 or increase max by 0.1');
+ await evaluate("(()=>{const x=document.getElementById('gear-weight');x.value='49';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.getElementById('load-tier').textContent"),'Heavy');
+ const mediumGoal=await evaluate("[...document.querySelector('#equip-goal-rows tr:nth-child(2)').children].map(x=>x.textContent)");
+ assert.deepEqual(mediumGoal,[
+  'Medium roll or lighter · <70%','0.100','48.900','0.100','70.100'
+ ]);
+ await evaluate("(()=>{document.getElementById('gear-weight').value='20';document.getElementById('max-load').value='50';document.getElementById('gear-weight').dispatchEvent(new Event('input',{bubbles:true}))})()");
+ const requestedGoal=await evaluate("[...document.querySelector('#equip-goal-rows tr').children].map(x=>x.textContent)");
+ assert.deepEqual(requestedGoal,[
+  'Light roll · <30%','5.100','14.900','16.700','66.700'
+ ]);
+ await evaluate("(()=>{const x=document.getElementById('gear-weight');x.value='';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelectorAll('#equip-goal-rows tr').length"),1);
+ assert.match(await evaluate("document.getElementById('equip-goals-feedback').textContent"),/Missing numbers remain UNKNOWN/);
+ await navigate('/equip-load-calculator/?source=build-equipment-draft&draftWeight=21.000&draftMax=70.000');
+ assert.equal(await evaluate("document.querySelectorAll('#equip-goal-rows tr').length"),1,
+  'A transferred Build draft stays unentered until the visitor clicks');
+ await evaluate("document.getElementById('equip-draft-use-roll').click()");
+ assert.equal(await evaluate("document.querySelectorAll('#equip-goal-rows tr').length"),3);
+ assert.match(await evaluate("document.getElementById('equip-goals-feedback').textContent"),/SOURCE-MARKED BUILD DRAFT/);
+ assert.equal(await evaluate("document.getElementById('gear-weight').value"),'21.000',
+  'Actionable planning never modifies the actual-value inputs');
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const mobileGoals=await evaluate("({viewport:innerWidth,scroll:document.documentElement.scrollWidth,plan:document.querySelector('.equip-goals-table-scroll').scrollWidth>document.querySelector('.equip-goals-table-scroll').clientWidth,examples:document.querySelector('.equip-goal-examples-scroll').scrollWidth>document.querySelector('.equip-goal-examples-scroll').clientWidth})");
+ assert.ok(mobileGoals.scroll<=mobileGoals.viewport+5,'Equip goal tables must not cause mobile document overflow: '+JSON.stringify(mobileGoals));
+ assert.equal(mobileGoals.plan,true);
+ assert.equal(mobileGoals.examples,true);
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[EQUIP WEIGHT GOALS BROWSER] exact 30/70 boundaries, 0.1 removal/max gain, source draft provenance, empty inputs, 4 static SEO examples and 375px scroll PASS.');
+
  assert.deepEqual(pageErrors,[], 'No uncaught page JavaScript errors expected');
  console.log('[BROWSER SMOKE] PASS: disputed weapon requirement/attack fail-closed UI + local seven-case JSON reimport/original-hash recheck + local unreviewed screenshot SHA256 capture/mobile + seven-way current-game-unreviewed discrepancy ledger + source-derived 408-weapon audit + explicit slot-based equipped load and 375px mobile + wield shortlist targets/mobile + Build A/B pin/edit/share/reopen/origin/mobile + Build shortlist → Smithing import → confirmed levels → shared stock → save/reload/restore/delete + 375px mobile viewport');
 }catch(error){
