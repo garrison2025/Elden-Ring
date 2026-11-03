@@ -27,7 +27,7 @@ test('every released non-home route has one accessible visible breadcrumb matchi
   assert.equal(visible.length,1,'One readable breadcrumb for '+slug);
   assert.equal(structured.length,1,'One structured breadcrumb for '+slug);
   assert.deepEqual(structured[0].itemListElement.map(x=>[x.position,x.name,x.item]),[
-   [1,'Build Lab',origin+'/'],
+   [1,'Elden Ring Calculator',origin+'/'],
    [2,SEO_PAGE_INTENT[slug].name,origin+'/'+slug+'/']
   ]);
   assert.equal(decode(visible[0][1]),structured[0].itemListElement[0].name);

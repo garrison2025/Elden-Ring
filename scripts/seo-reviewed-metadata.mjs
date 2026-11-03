@@ -15,16 +15,16 @@ export const SEO_PAGE_INTENT=Object.freeze({
   description:'Calculate Elden Ring level-up rune costs from level 1 to 713. View a static cost-per-level milestone chart and use the interactive rune budget calculator.'}),
  'equip-load-calculator':Object.freeze({name:'Elden Ring Equip Load & Roll Calculator',kind:'tool',
   description:'Calculate light, medium and heavy roll tiers using your equipped weight and in-game max load. View strict 30% and 70% limits and a safe-weight example table.'}),
- 'about':Object.freeze({name:'About Elden Ring Build Lab',kind:'editorial',
-  description:'How the independent Build Lab calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
+ 'about':Object.freeze({name:'About Elden Ring Calculator',kind:'editorial',
+  description:'How the independent Elden Ring Calculator calculates levels, runes and equip load, checks community references, and separates research tools from published tools.'}),
  'soft-caps':Object.freeze({name:'Elden Ring Soft Caps – Every Stat and Effect',kind:'editorial',
   description:'Elden Ring soft caps for all eight attributes. Compare HP, FP, stamina, equip load, weapon and spell scaling separately, with official 2023 source limitations.'}),
  'weapon-upgrade-calculator':Object.freeze({name:'Elden Ring Smithing Stone Calculator – Regular & Somber Upgrades',kind:'tool',
   description:'Calculate regular and somber Smithing Stone needs, subtract owned inventory once across up to eight weapons, and copy missing-only stone checklists without an API.'}),
  'respec-planner':Object.freeze({name:'Elden Ring Respec Calculator & Stat Planner',kind:'tool',
   description:'Transfer points between character attributes without gaining levels. Fix remaining or over-budget respec points, compare builds and review starting class minimums.'}),
- 'privacy':Object.freeze({name:'Build Lab Privacy & Browser Data',kind:'editorial',
-  description:'How browser-only Build Lab tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
+ 'privacy':Object.freeze({name:'Elden Ring Calculator Privacy & Browser Data',kind:'editorial',
+  description:'How browser-only Elden Ring Calculator tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
 });
 const xmlEscape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const safeJson=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
@@ -45,7 +45,7 @@ export function injectReviewedSeo(html,route,origin){
  const graph=[
   {
    '@type':'WebSite','@id':origin+'/#website',
-   url:origin+'/',name:'Elden Ring Build Lab',
+   url:origin+'/',name:'Elden Ring Calculator',
    inLanguage:'en-US',
    description:'Independent free Elden Ring character-planning and calculation tools.'
   },
@@ -60,7 +60,7 @@ export function injectReviewedSeo(html,route,origin){
  if(route)graph.push({
   '@type':'BreadcrumbList','@id':canonical+'#breadcrumbs',
   itemListElement:[
-   {'@type':'ListItem',position:1,name:'Build Lab',item:origin+'/'},
+   {'@type':'ListItem',position:1,name:'Elden Ring Calculator',item:origin+'/'},
    {'@type':'ListItem',position:2,name:meta.name,item:canonical}
   ]
  });
@@ -80,7 +80,7 @@ export function injectReviewedSeo(html,route,origin){
  // Canonical and robots are build-owned elsewhere, before this injection.
  const cards=[
   '<meta property="og:type" content="website">',
-  '<meta property="og:site_name" content="Elden Ring Build Lab">',
+  '<meta property="og:site_name" content="Elden Ring Calculator">',
   '<meta property="og:title" content="'+xmlEscape(meta.name)+'">',
   '<meta property="og:description" content="'+xmlEscape(meta.description)+'">',
   '<meta property="og:url" content="'+xmlEscape(canonical)+'">',
@@ -97,7 +97,7 @@ export function injectReviewedSeo(html,route,origin){
   if(result.split(main).length!==2||result.includes('class="seo-breadcrumb"'))
    throw new Error('Reviewed page must have one main and no duplicate breadcrumb: '+pathname);
   const nav='<nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol>'+
-   '<li><a href="../">Build Lab</a></li>'+
+   '<li><a href="../">Elden Ring Calculator</a></li>'+
    '<li aria-current="page">'+xmlEscape(meta.name)+'</li>'+
    '</ol></nav>';
   result=result.replace(main,main+nav);

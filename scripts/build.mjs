@@ -150,7 +150,7 @@ const branch=branchCandidate.length>0&&branchCandidate.length<=100&&
  [...branchCandidate].every(c=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/'.includes(c))?
  branchCandidate:null;
 const buildInfo={
- schemaVersion:1,product:'Elden Ring Build Lab',generatedAt:new Date().toISOString(),
+ schemaVersion:1,product:'Elden Ring Calculator',generatedAt:new Date().toISOString(),
  revision,revisionSource:revision?
   (process.env.CF_PAGES_COMMIT_SHA?'CF_PAGES_COMMIT_SHA':'GITHUB_SHA'):'unavailable',
  branch,researchNoindex:!releaseEnabled,indexedRoutes:indexed.slice().sort(),

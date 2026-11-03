@@ -169,6 +169,14 @@ try{
  await send('Emulation.setEmulatedMedia',{media:'screen',
   features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
  await navigate('/');
+ const liveBrand=await evaluate(`({
+  wordmark:document.querySelector('header.site-header .brand .brand-name')?.textContent,
+  footer:document.querySelector('footer.site-footer .footer-brand')?.textContent,
+  homeLink:document.querySelector('header.site-header .brand')?.getAttribute('aria-label')
+ })`);
+ assert.equal(liveBrand.wordmark.trim(),'ELDEN RING CALCULATOR');
+ assert.ok(liveBrand.footer.includes('ELDEN RING CALCULATOR'));
+ assert.equal(liveBrand.homeLink,'Elden Ring Calculator homepage');
  const uiHome=await evaluate(`({
   orbit:getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName,
   cardBorder:getComputedStyle(document.querySelector('.tool-card')).borderTopColor,
@@ -189,8 +197,16 @@ try{
   viewport:innerWidth,scroll:document.documentElement.scrollWidth,
   cta:getComputedStyle(document.querySelector('.hero-actions')).display,
   orbit:getComputedStyle(document.querySelector('.hero-ring.ring-outer')).animationName,
-  tools:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length
+  tools:document.querySelectorAll('.home-section:not(.home-research) .tool-card').length,
+  brandWidth:document.querySelector('header.site-header .brand-name').getBoundingClientRect().width,
+  brandContainerWidth:document.querySelector('header.site-header .brand').getBoundingClientRect().width,
+  brandVisible:getComputedStyle(document.querySelector('header.site-header .brand-name')).display
  })`);
+ assert.ok(uiHomeMobile.brandWidth>100&&uiHomeMobile.brandWidth<uiHomeMobile.viewport,
+  'New Elden Ring Calculator wordmark must fit a 375px phone');
+ assert.ok(uiHomeMobile.brandContainerWidth<=uiHomeMobile.viewport,
+  'Brand header must stay within phone viewport');
+ assert.ok(uiHomeMobile.brandVisible!=='none','Logo is text, not hidden CSS');
  assert.ok(uiHomeMobile.scroll<=uiHomeMobile.viewport+5,
   'Polished home must fit 375px without page-level horizontal overflow: '+JSON.stringify(uiHomeMobile));
  assert.equal(uiHomeMobile.cta,'grid','Mobile CTAs must stack and remain easy to tap');
@@ -2683,7 +2699,7 @@ try{
  assert.equal(await evaluate("document.querySelector('h1').textContent"),'Privacy & Browser Data');
  assert.match(await evaluate("document.title"),/Privacy & Browser Data/);
  await navigate('/class-optimizer/');
- assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Build Lab');
+ assert.equal(await evaluate("document.title"),'Elden Ring Starting Class Calculator & Optimizer | Elden Ring Calculator');
  console.log('[GOOGLE SEO INTEGRITY BROWSER SMOKE] PASS: seven reviewed cards including independent Smithing and publisher-sourced soft caps, five separately labelled research previews, readable H1 and trust title, 375px no overflow.');
 
 
