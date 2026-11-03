@@ -72,8 +72,11 @@ test('build isolates research CSS while publishing eleven reviewed routes',async
     'Each research route loads dedicated CSS exactly once '+slug);
    assert.ok(html.indexOf('href="../assets/style.css"')<html.indexOf('href="../assets/research-tools.css"'),
     'Research CSS follows the shared tokens '+slug);
-   assert.match(html,/<meta name="robots" content="index,follow">/,
-    'Owner-approved research/reference route must allow production indexing '+slug);
+   if(['weapon-ar-validation','weapon-data-workbench','game-evidence-queue','weapon-source-review'].includes(slug))
+    assert.match(html,/<meta name="robots" content="noindex,follow">/,
+     'Developer-only research must not be indexed: '+slug);
+   else assert.match(html,/<meta name="robots" content="index,follow">/,
+     'Search-ready tool must remain indexable: '+slug);
   }
   const resultAudit=await auditSearchBuild(dist);
   assert.equal(resultAudit.missing.length,0);

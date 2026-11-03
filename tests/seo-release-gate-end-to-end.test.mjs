@@ -5,7 +5,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from '../scripts/seo-public-research.mjs';
+import {NONINDEX_RESEARCH_ROUTES} from '../scripts/seo-index-policy.mjs';
 const ROUTES=Object.freeze(["","about","armor-optimizer","armor","build-planner","builds","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","great-runes","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","spell-scaling-calculator","spells","stat-calculator","talismans","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator","weapons"]);
+const INDEXED=ROUTES.filter(slug=>!NONINDEX_RESEARCH_ROUTES.includes(slug));
 const site='https://elden-test.example.org';
 const url=s=>s?'/'+s+'/':'/';
 async function fixture(approved,cloudflareBranch=''){
@@ -20,37 +22,46 @@ async function fixture(approved,cloudflareBranch=''){
  assert.equal(out.status,0,out.stdout+'\n'+out.stderr);
  return tmp;
 }
-test('explicitly approved public build indexes exactly all 32 existing pages',async()=>{
+test('explicitly approved public build indexes 27 user-facing pages and withholds five research pages',async()=>{
  const tmp=await fixture(true);
  try{
   const dist=join(tmp,'dist');
   const urls=(await readFile(join(dist,'sitemap.xml'),'utf8')).match(/<loc>([^<]+)<\/loc>/g)?.map(s=>s.slice(5,-6)).sort();
-  assert.deepEqual(urls,ROUTES.map(s=>site+url(s)).sort());
+  assert.deepEqual(urls,INDEXED.map(s=>site+url(s)).sort());
   assert.equal(await readFile(join(dist,'_headers'),'utf8'),'');
   for(const slug of ROUTES){
    const path=url(slug),html=await readFile(join(dist,slug?slug+'/index.html':'index.html'),'utf8');
-   assert.equal((html.match(/<meta name="robots" content="index,follow">/g)||[]).length,1,path);
-   assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1,path);
-   assert.ok(html.includes('<link rel="canonical" href="'+site+path+'">'),path);
-   assert.match(html,/<meta name="description" content="[^"]+">/,path);
-   assert.match(html,/<script type="application\/ld\+json">/,path);
+   if(INDEXED.includes(slug)){
+    assert.equal((html.match(/<meta name="robots" content="index,follow">/g)||[]).length,1,path);
+    assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1,path);
+    assert.ok(html.includes('<link rel="canonical" href="'+site+path+'">'),path);
+    assert.match(html,/<meta name="description" content="[^"]+">/,path);
+    assert.match(html,/<script type="application\/ld\+json">/,path);
+   }else{
+    assert.match(html,/<meta name="robots" content="noindex,follow">/,path);
+    assert.doesNotMatch(html,/<link rel="canonical"/,path);
+    assert.doesNotMatch(html,/<meta property="og:url"/,path);
+    assert.doesNotMatch(html,/<script type="application\/ld\+json">/,path);
+   }
   }
   assert.equal(Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS).length,21);
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
-  assert.deepEqual(info.indexedRoutes,ROUTES.map(url).sort());
+  assert.deepEqual(info.indexedRoutes,INDEXED.map(url).sort());
+  assert.deepEqual(info.excludedFromSearchRoutes,NONINDEX_RESEARCH_ROUTES.map(url).sort());
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
-test('Cloudflare main publishes all 32 even without manual flag',async()=>{
+test('Cloudflare main indexes only 27 reviewed destinations without manual flag',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
-  assert.equal(info.releaseMode,'cloudflare-main-all-thirtytwo-routes');
-  assert.equal(info.indexedRoutes.length,32);
+  assert.equal(info.releaseMode,'cloudflare-main-reviewed-routes');
+  assert.equal(info.indexedRoutes.length,27);
   assert.equal(await readFile(join(dist,'_headers'),'utf8'),'');
   const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,32);
+  assert.equal((sitemap.match(/<loc>/g)||[]).length,27);
+  for(const slug of NONINDEX_RESEARCH_ROUTES)assert.ok(!sitemap.includes(site+'/'+slug+'/')&&!sitemap.includes('https://eldenringcalculator.com/'+slug+'/'));
   assert.ok(sitemap.includes('https://eldenringcalculator.com/weapon-compare/'));
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
