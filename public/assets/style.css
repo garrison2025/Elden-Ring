@@ -904,3 +904,21 @@ body[data-page="build"] .build-result-nav a:hover{background:#344139;color:#fff0
 @media(prefers-reduced-motion:reduce){
  body[data-page="build"] .build-journey-nav a{transition:none!important}
 }
+
+
+/* Search-visible, accessible route breadcrumbs. Names match BreadcrumbList JSON-LD. */
+.seo-breadcrumb{margin:20px 0 0;max-width:100%;color:#b9c8c0}
+.seo-breadcrumb ol{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0;list-style:none;max-width:100%}
+.seo-breadcrumb li{font-size:12px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+.seo-breadcrumb li+li:before{content:'›';display:inline-block;margin-right:8px;color:#a88e64}
+.seo-breadcrumb a{color:#ead1a6;text-decoration:none;text-underline-offset:3px}
+.seo-breadcrumb a:hover{text-decoration:underline}
+.seo-breadcrumb a:focus-visible{outline:2px solid #f1d39e;outline-offset:3px;border-radius:2px}
+.seo-breadcrumb li[aria-current="page"]{color:#b8c7c1}
+.seo-breadcrumb+.hero{padding-top:20px}
+@media(max-width:570px){
+ .seo-breadcrumb{margin-top:13px}
+ .seo-breadcrumb ol{gap:2px 7px}
+ .seo-breadcrumb li{font-size:11px}
+ .seo-breadcrumb+.hero{padding-top:20px}
+}
