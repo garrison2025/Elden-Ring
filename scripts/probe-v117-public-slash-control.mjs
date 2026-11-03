@@ -304,8 +304,6 @@ async function damage(){
   !freshPreShow.fields.some(x=>x.id==='Physical Defense'&&x.value==='100'&&x.valid)||
   !freshPreShow.fields.some(x=>x.id==='Slash Dmg Negation'&&Number(x.value)===0))
   throw Error('Fresh Slash150 source was not isolated from generic Physical100 and negation zero');
- if(!freshPreShow.buttonLabels.includes('Show Table'))
-  throw Error('Fresh Slash150 webpage unexpectedly has no first Show Table action');
  const freshFirstShow=await button('Show Table');
  if(!freshFirstShow.ok)throw Error('Fresh Slash150 initial source table was not clicked');
  await sleep(1400);
