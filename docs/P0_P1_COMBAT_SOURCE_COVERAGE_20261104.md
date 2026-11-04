@@ -39,3 +39,23 @@ No paid APIs, account logins, CDN images, rented backends or automatic external 
 - The offline unit tests assert that source mismatches are visible, provenance flags stay false, and no in-game screenshot or current game client parity is inferred. The existing pinned-source GitHub Actions audit now retains an anonymous 14-case numerical report (ID and totals only, no raw weapon table) as a downloadable build artifact.
 - Damage search page now visibly displays **both** the archived Slash Defense 100 case (4/4 rounded-stage website matches; continuous stage 3/4) and the independently twice-observed Slash Defense 150 case (**0/4 site-vs-model agreement** with deltas -31/-31/-40/-47). The v1.17 source website did not update the four displayed hit figures as the Slash field changed; that is a recorded **website behavior discrepancy**. It does NOT show that actual in-game hits were unchanged, that the game uses a different defense formula, or that either model passed current-version certification.
 - The explicitly unsatisfied P0 gate remains: **0 reviewed game-client screenshots** with actual App 1.17.2 / Regulation 1.17.3 values and source-legal coverage. Upgrades to formula accuracy must await source-independent same-input actual-game evidence, not merely older website output comparisons.
+
+## 2026-11-04 current-website rounding investigation — PR #256
+
+An actual GitHub Actions run re-downloaded and validated the pinned v1.17 public-regulation JSON **in CI memory** and recomputed 14 fixed named AR benchmarks. We did not alter their external published values.
+
+| Sample | Original v1.17 sum-then-floor | Alternative floor-each-damage-type | Separately published Regulation 1.17.3 website |
+|---|---:|---:|---:|
+| Rellana's Twin Blades | 702 | 700 | 700 |
+| Treespear | 612 | 611 | 611 |
+| Ancient Meteoric Ore Greatsword | 718 | 717 | 717 |
+| Other 11 cases | All match published individually | All match published individually | Same |
+
+- Original v1.17 website-style total `floor(sum(raw damage types))`: **11/14** align.
+- Alternate component-style total `sum(floor(raw damage type))`: **14/14** align.
+- All three mismatches are therefore numerically explained by the floor sequence **on those fixed inputs**, without rewriting any weapon base damage or reinforcement parameters. This is a *cross-publication* calculation agreement, **not** a certification that either 2026 game client or every weapon build uses this formula.
+- The public current-version methodology describes per-damage-type flooring: https://lorearmory.com/eldenring/ar-calculator/.
+- Current publicly catalogued patch notes show no tracked numeric param changes from 1.17.1 to 1.17.3: https://almanauts.com/eldenring/patches/1-17-3/. This cannot prove every formula or projectile/game effect is unchanged.
+- The user-facing calculator now displays **both** rounding methods with separate headings and never silently changes the original older-source arithmetic.
+- The source audit fails closed if the fixed 14-pair per-component reference agreement changes. This is a **site-to-site evidence gate**, not the independent game-client acceptance gate.
+- **Actual-game screenshot evidence remains 0**, and neither global live-game accuracy nor source rights has been approved.

@@ -188,6 +188,14 @@ async function main(){
  // Never turn a public source agreement into a current-game-client claim.
  console.log('[CURRENT 1.17.3 SOURCE DIFFERENCES] '+
   JSON.stringify(current.cases.filter(row=>row.status!=='match')));
+
+ const componentMatches=current.cases.filter(row=>row.componentFloorEqualsReference===true).length;
+ console.log('[CURRENT 1.17.3 COMPONENT FLOOR] '+componentMatches+'/'+current.benchmarkCount+
+  ' published website totals agree under per-damage-type flooring; this is NOT game-client verification.');
+ if(componentMatches!==current.benchmarkCount||
+   current.cases.some(row=>row.sourceTotal===null||
+     row.floorRawSumTotal===null||row.floorDamageTypeComponents===null))
+  throw Error('Current-vs-pinned source per-damage-type arithmetic changed: review dataset, patch and formula; do not silently certify.');
  console.log('[CURRENT 1.17.3 ROUNDING DIAGNOSTIC] '+
   JSON.stringify(current.cases.map(row=>({
    id:row.id,
