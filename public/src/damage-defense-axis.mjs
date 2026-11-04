@@ -12,7 +12,7 @@ const round=n=>Math.round(n*1e6)/1e6;
  */
 const strictDefense=(raw,label)=>{
  if((typeof raw!=='string'&&typeof raw!=='number')||
-   (typeof raw==='string'&&!/^(?:\\d+(?:\\.\\d{1,3})?|\\.\\d{1,3})$/.test(raw.trim())))
+   (typeof raw==='string'&&!/^(?:[0-9]+(?:[.][0-9]{1,3})?|[.][0-9]{1,3})$/.test(raw.trim())))
   fail(label+' must be a nonnegative decimal with at most 3 digits after the point.');
  const n=Number(raw);
  if(!Number.isFinite(n)||n<0||n>100000||Math.abs(Math.round(n*1000)/1000-n)>1e-9)
