@@ -1,5 +1,15 @@
 name: Browser check free public v1.17 Weapon AR calculator
 on:
+  push:
+    branches: [main, 'feat/**']
+    paths:
+      - public/weapon-ar-calculator/**
+      - public/src/weapon-ar-calculator-app.mjs
+      - public/src/ar-workbench-worker.mjs
+      - public/src/current-reference-ar.mjs
+      - scripts/combat-evidence-panels.mjs
+      - scripts/smoke-browser.mjs
+      - .github/workflows/v117-reference-calculator-browser.yml
   pull_request:
     branches:
       - main
