@@ -5,6 +5,7 @@
 import {makeQuickArCalculatorUrl} from './ar-workbench-navigation.mjs';
 import {makeSpellModelUrl} from './spell-model-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
+import {filterHistoricalSpellRecords,parseBuildIncantationContext,makeReturnToBuildUrl} from './spell-build-handoff.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -232,23 +233,46 @@ if(page==='hub-talismans'){
 if(page==='hub-spells'){
  const load=$('hub-spell-roster-load'),status=$('hub-spell-roster-status'),list=$('hub-spell-roster-list'),more=$('hub-spell-roster-more');
  const q=$('hub-spell-roster-query'),type=$('hub-spell-roster-type'),max=$('hub-spell-roster-max-fp');
+ const maxSlots=$('hub-spell-roster-max-slots'),minFaith=$('hub-spell-roster-min-faith');
+ const knownFp=$('hub-spell-roster-known-fp'),conflicts=$('hub-spell-roster-conflicts');
  const cast=$('hub-spell-roster-castable'),stats=['int','fai','arc'].map(s=>$('hub-spell-roster-'+s));
+ const contextInfo=$('hub-spell-build-context'),back=$('hub-spell-build-return');
  let rows=null,visible=40;
+ const context=parseBuildIncantationContext(location.search);
+ if(context.status==='valid'){
+  [context.stats[5],context.stats[6],context.stats[7]].forEach((v,i)=>stats[i].value=String(v));
+  type.value='incantations';cast.checked=true;
+  back.href=makeReturnToBuildUrl(location.href,context);back.hidden=false;
+  contextInfo.textContent='Build imported: '+context.origin+' · level '+context.level+
+   ' · INT '+context.stats[5]+' / FAI '+context.stats[6]+' / ARC '+context.stats[7]+
+   '. Once you click Load, show only historical incantations with fully recorded requirements your Build meets.'+
+   ' Return restores the ORIGINAL eight-stat snapshot; manual filter changes here do not alter your Build.';
+ }else if(context.status==='invalid'){
+  contextInfo.textContent='Invalid Build link: no character attributes imported. Open from Build Planner again; source browsing still works independently.';
+ }
  function render(){
   if(!rows)return;
-  const term=norm(q.value);
-  const limit=max.value.trim()===''?null:num(max.value,0,999);
+  const maxRaw=max.value.trim(),slotsRaw=maxSlots.value.trim(),faithRaw=minFaith.value.trim();
+  const limit=maxRaw===''?null:num(maxRaw,0,999);
+  const slotLimit=slotsRaw===''?null:num(slotsRaw,1,12);
+  const faithFloor=faithRaw===''?null:num(faithRaw,0,99);
   const chosen=stats.map(x=>num(x.value,1,99));
-  if((max.value.trim()!==''&&(limit===null||!Number.isInteger(limit)))||
-    (cast.checked&&chosen.some(v=>v===null||!Number.isInteger(v)))){
-   status.textContent='Enter whole-number FP 0–999 and valid INT, FAI, ARC stats 1–99. Missing requirements are unknown, not zero.';
+  if((maxRaw!==''&&(limit===null||!Number.isInteger(limit)))||
+     (slotsRaw!==''&&(slotLimit===null||!Number.isInteger(slotLimit)))||
+     (faithRaw!==''&&(faithFloor===null||!Number.isInteger(faithFloor)))||
+     (cast.checked&&chosen.some(v=>v===null||!Number.isInteger(v)))){
+   status.textContent='Enter whole-number FP 0–999, memory slots 1–12, Faith 0–99 and valid INT/FAI/ARC 1–99. Unknown source values are never zero.';
    list.replaceChildren();more.hidden=true;return;
   }
-  const found=rows.filter(x=>(!term||norm(x.name).includes(term))&&
-   (!type.value||x.kind===type.value)&&(limit===null||(x.fp!==null&&x.fp<=limit))&&
-   (!cast.checked||(x.requirements&&chosen[0]>=x.requirements.int&&
-     chosen[1]>=x.requirements.fai&&chosen[2]>=x.requirements.arc)));
-  status.textContent=found.length+' of '+rows.length+' historical entries; missing requirements excluded from castable-only results. Not Regulation 1.17.3 verified.';
+  const found=filterHistoricalSpellRecords(rows,{
+   query:q.value,kind:type.value,maxFp:limit,maxSlots:slotLimit,minFaith:faithFloor,
+   knownFpOnly:knownFp.checked,conflictsOnly:conflicts.checked,
+   castableOnly:cast.checked,stats:chosen
+  });
+  const incantations=found.filter(x=>x.kind==='incantations').length;
+  const flagged=found.filter(x=>x.currentReferenceFpConflict!==null).length;
+  status.textContent=found.length+' of '+rows.length+' historical entries ('+incantations+
+   ' incantations, '+flagged+' documented FP conflicts). Unknown requirements are excluded when filtering for castability or Faith minima. No result is certified for Regulation 1.17.3.';
   list.replaceChildren(table(['Spell','Family','Historical FP','Memory slots','INT / FAI / ARC','Current reference status'],found.slice(0,visible).map(x=>[
    x.name,x.kind==='sorceries'?'Sorcery':'Incantation',x.fp??'Unknown',x.slots??'Unknown',
    x.requirements?[x.requirements.int,x.requirements.fai,x.requirements.arc].join(' / '):'Unknown (not 0)',
@@ -266,13 +290,13 @@ if(page==='hub-spells'){
    const [a,b]=await Promise.all([loadCommunityRoster('sorceries',fetch),loadCommunityRoster('incantations',fetch)]);
    rows=[...a.records,...b.records];
    if(rows.length!==169)throw Error('Source count is not the documented 169');
-   for(const element of [q,type,max,cast,...stats])element.disabled=false;
+   for(const element of [q,type,max,maxSlots,minFaith,knownFp,conflicts,cast,...stats])element.disabled=false;
    load.hidden=true;render();
   }catch(error){load.disabled=false;status.textContent='Community roster unavailable: '+String(error.message||error).slice(0,170);}
  });
- for(const el of [q,type,max,cast,...stats]){
+ for(const el of [q,type,max,maxSlots,minFaith,knownFp,conflicts,cast,...stats]){
   el.addEventListener('change',()=>{visible=40;render()});
-  if(el!==cast)el.addEventListener('input',()=>{visible=40;render()});
+  if(![knownFp,conflicts,cast].includes(el))el.addEventListener('input',()=>{visible=40;render()});
  }
  more.addEventListener('click',()=>{visible+=40;render()});
 }
