@@ -439,6 +439,10 @@ function createInputs(){
    placeholder:'Only if source weight is unknown/disputed',
    min:'0',max:'999',step:'0.001',inputmode:'decimal'
   });
+  // A user changing the weapon must not inherit an in-game manual weight
+  // override entered for a different weapon. Programmatic validated imports
+  // still restore both the selected ID and its explicitly saved override.
+  select.addEventListener('change',()=>{w.value='';});
   weaponEntries.push({select,weight:w});
  }
  for(const slot of LOADOUT_ARMOR_SLOTS){
@@ -449,7 +453,9 @@ function createInputs(){
   });
   weight.dataset.source='manual';
   name.addEventListener('input',()=>{
-   if(weight.dataset.source==='community'){weight.value='';weight.dataset.source='manual';}
+   // An entered weight belongs to its old item name, whether it was
+   // manually typed or loaded from an opt-in historical source.
+   weight.value='';weight.dataset.source='manual';
    const match=findExactArmor(armorReference?.armors,slot,name.value);
    if(match&&weight.value.trim()===''){
     weight.value=String(match.weight);weight.dataset.source='community';
