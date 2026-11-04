@@ -18,7 +18,7 @@ export const PUBLIC_RESEARCH_PAGE_DESCRIPTIONS=Object.freeze({
  'weapon-data-workbench':"Explore a browser-only Elden Ring weapon source-data workbench with local JSON, upgrades and affinities; imported parameters require separate verification.",
  'weapon-database':"Browse 487 source-attributed Elden Ring armaments, with field-level coverage, missing entries and source conflicts clearly marked; game-client verification is incomplete.",
  'weapon-source-review':"Review 72 recovered Elden Ring armament reference records and their source conflicts; these candidate values are not independently game-client verified.",
- 'weapons':"Browse 487 Elden Ring armament references by category and minimum attributes, with sourced STR, DEX and Faith examples and clear limits.",
+ 'weapons':"Browse 487 Elden Ring armament references by category, with sourced Strength, Dexterity and Faith requirement examples, not fabricated weapon rankings.",
  'armor':"Explore Elden Ring armor sets and individual armor pieces by name, weight, Poise and slot. Optional pinned community dataset, no copied game images.",
  'talismans':"Compare 14 twice-observed Elden Ring talisman selections, stat bonuses, equipment weight, Wretch HP and stamina with clear stacking limitations.",
  'spells':"Learn how to use Elden Ring incantations with Sacred Seals and FP, browse historical spell references and calculate seven sourced sorcery FP budgets.",
