@@ -132,6 +132,49 @@ try{
  await nav('/spell-calculator/?spell=Comet&spell=Night%20Comet');
  assert.match(await evalJs('document.getElementById("spell-model-handoff-status").textContent'),/Invalid or unsupported spell/);
  console.log('[SEO TOOL HANDOFF BROWSER] weapon and five attributes prefilled; Comet preselected; bad spell rejected; no source auto-fetch.');
+ // SEO task chain: select TWO actual catalog records over separate filters,
+ // pass only source names and edited stats into the existing Compare UI.
+ await nav('/weapons/');
+ await evalJs('document.getElementById("hub-weapon-load").click()');
+ for(let i=0;i<80;i++){
+  if(await evalJs('document.querySelectorAll("#hub-weapon-list input[data-compare-weapon-id]").length')>0)break;
+  await sleep(125);
+ }
+ assert.equal(await evalJs('document.getElementById("hub-weapon-compare-open").disabled'),true);
+ for(const name of ['Uchigatana','Claymore']){
+  await evalJs('(()=>{const q=document.getElementById("hub-weapon-query");q.value='+JSON.stringify(name)+';q.dispatchEvent(new Event("input",{bubbles:true}));})()');
+  assert.equal(await evalJs('document.querySelectorAll("#hub-weapon-list input[data-compare-weapon-id]").length'),1);
+  await evalJs('(()=>{const cb=document.querySelector("#hub-weapon-list input[data-compare-weapon-id]");cb.checked=true;cb.dispatchEvent(new Event("change",{bubbles:true}));})()');
+ }
+ assert.match(await evalJs('document.getElementById("hub-weapon-compare-status").textContent'),/2 of 4 source weapons selected/);
+ assert.equal(await evalJs('document.getElementById("hub-weapon-compare-open").disabled'),false);
+ await evalJs('(()=>{const x=document.getElementById("hub-weapon-str");x.value="20";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
+ await evalJs('document.getElementById("hub-weapon-compare-open").click()');
+ for(let i=0;i<100;i++){if(await evalJs('location.pathname')==='/weapon-compare/')break;await sleep(95);}
+ assert.equal(await evalJs('location.pathname'),'/weapon-compare/');
+ const compareParams=new URLSearchParams(await evalJs('location.search'));
+ assert.deepEqual(compareParams.getAll('candidate'),['Uchigatana','Claymore']);
+ assert.equal(compareParams.get('player'),'20,10,10,10,10');
+ assert.equal(compareParams.has('upgrade'),false);
+ assert.equal(compareParams.has('affinity'),false);
+ assert.equal(await evalJs('document.getElementById("wc-load-source").disabled'),false);
+ assert.equal(await evalJs('document.getElementById("wc-output").hidden'),true);
+ assert.deepEqual(await evalJs('[...document.querySelectorAll("#wc-cards input[type=text]")].map(x=>x.value)'),
+  ['Uchigatana','Claymore']);
+ assert.equal(await evalJs('document.getElementById("wc-str").value'),'20');
+ assert.match(await evalJs('document.getElementById("wc-prefill-note").textContent'),/No affinity, upgrade level or AR was transferred/);
+ await nav('/weapon-compare/?prefill=1&candidate=Uchigatana&candidate=Uchigatana');
+ assert.match(await evalJs('document.getElementById("wc-prefill-note").textContent'),/Candidate URL rejected/);
+ assert.deepEqual(await evalJs('[...document.querySelectorAll("#wc-cards input[type=text]")].map(x=>x.value)'),['','']);
+ await nav('/builds/');
+ const planHref=await evalJs('document.querySelector("#builds-browse .hub-plan a[href*=\"/build-planner/\"]")?.getAttribute("href")');
+ assert.ok(planHref,'Build example must offer a real planner link');
+ assert.equal(await evalJs('document.querySelectorAll("#builds-browse .hub-plan a[href*=\"/build-planner/\"]").length'),7);
+ await nav('/build-planner/'+new URL(planHref,origin+'/builds/').search);
+ assert.equal(await evalJs('document.getElementById("origin").value'),'Wretch');
+ assert.deepEqual(await evalJs('[...document.querySelectorAll("#stat-grid [data-stat]")].map(x=>Number(x.value))'),
+  [15,10,10,15,10,10,10,10]);
+ console.log('[SEO COMPARE/BUILD BROWSER] sourced Uchigatana+Claymore, player input, no assumed upgrades or source auto-fetch, duplicate-rejected and Wretch 11 restored.');
  await mkdir('.audit',{recursive:true});
  await writeFile('.audit/keyword-hub-smoke.json',JSON.stringify({scope:'Local Chromium mobile 375px, seven browser journeys, source-limited and preview-noindex; no external datasets fetched',revision:process.env.GITHUB_SHA||null,checkedAt:new Date().toISOString(),checks},null,2)+'\n');
  console.log('[KEYWORD HUB SMOKE] PASS: all seven mobile keyword hubs, user-visible workflows and no overflowing document.');
