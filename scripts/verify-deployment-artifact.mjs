@@ -144,8 +144,8 @@ const main=async()=>{
   'Build manifest index setting does not match build gate');
  const directories=await readdir(path.join(process.cwd(),'dist'),{withFileTypes:true});
  const routeFolders=await Promise.all(directories.filter(entry=>entry.isDirectory()).map(async entry=>{
-  const index=await stat(path.join(process.cwd(),'dist',entry.name,'index.html'),{throwIfNoEntry:false});
-  return index?.isFile()?entry.name:null;
+  const children=await readdir(path.join(process.cwd(),'dist',entry.name),{withFileTypes:true});
+  return children.some(child=>child.name==='index.html'&&child.isFile())?entry.name:null;
  }));
  const approvedPaths=['/',...routeFolders.filter(slug=>slug&&!NONINDEX_RESEARCH_ROUTES.includes(slug))
   .map(slug=>'/'+slug+'/')].sort();
