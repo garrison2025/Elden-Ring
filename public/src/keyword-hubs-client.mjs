@@ -26,17 +26,45 @@ function table(headers,items){
 if(page==='hub-weapons'){
  const query=$('hub-weapon-query'),category=$('hub-weapon-family'),container=$('hub-weapon-list');
  const status=$('hub-weapon-status'),button=$('hub-weapon-load'),more=$('hub-weapon-more');
+ const maxWeight=$('hub-weapon-max-weight'),sort=$('hub-weapon-sort'),usable=$('hub-weapon-usable');
+ const stats=['str','dex','int','fai','arc'].map(s=>$('hub-weapon-'+s));
  let catalog=null,visible=50,filtered=[];
  function render(){
   if(!catalog)return;
   const term=norm(query.value),family=category.value;
-  filtered=catalog.weapons.filter(x=>(!term||norm(x.name).includes(term)||norm(x.category).includes(term))&&(!family||x.category===family));
-  status.textContent=filtered.length+' matching entries of '+catalog.weapons.length+' source records. Missing or conflicted fields are not current-patch goldens.';
+  const weight=maxWeight.value.trim()===''?null:num(maxWeight.value,0,100);
+  const attrs=stats.map(x=>num(x.value,1,99));
+  if((maxWeight.value.trim()!==''&&weight===null)||
+    (usable.checked&&attrs.some(x=>x===null||!Number.isInteger(x)))){
+   status.textContent='Use a valid maximum weight 0–100 and whole-number character stats 1–99. Unknown source fields are not zero.';
+   container.replaceChildren();more.hidden=true;return;
+  }
+  const conflicted=(w,field)=>Array.isArray(w.flags)&&w.flags.some(flag=>
+    field==='requirement'?/requirement.*conflict|conflict.*requirement/i.test(flag):
+    /weight.*conflict|conflict.*weight/i.test(flag));
+  const knownRequirements=w=>!conflicted(w,'requirement')&&
+    Array.isArray(w.requirements)&&w.requirements.length===5&&
+    w.requirements.every(x=>Number.isInteger(x)&&x>=0&&x<=99);
+  const knownWeight=w=>Number.isFinite(w.weight)&&!conflicted(w,'weight');
+  filtered=catalog.weapons.filter(x=>
+   (!term||norm(x.name).includes(term)||norm(x.category).includes(term))&&
+   (!family||x.category===family)&&
+   (weight===null||(knownWeight(x)&&x.weight<=weight))&&
+   (!usable.checked||(knownRequirements(x)&&x.requirements.every((need,i)=>attrs[i]>=need))));
+  if(sort.value==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort.value==='weight'||sort.value==='heavy')filtered.sort((a,b)=>{
+   const aw=knownWeight(a)?a.weight:null,bw=knownWeight(b)?b.weight:null;
+   if(aw===null&&bw===null)return a.name.localeCompare(b.name);
+   if(aw===null)return 1;if(bw===null)return -1;
+   return (sort.value==='weight'?aw-bw:bw-aw)||a.name.localeCompare(b.name);
+  });
+  status.textContent=filtered.length+' matching entries of '+catalog.weapons.length+
+   ' historical community references. Usability only checks numeric one-handed requirements without conflicting requirement flags, not weapon movesets, patch parity or status.';
   const subset=filtered.slice(0,visible);
   container.replaceChildren(table(['Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags'],subset.map(w=>[
    {label:w.name,href:'../weapon-database/?weapon='+encodeURIComponent(w.id)},
-   w.category,Number.isFinite(w.weight)?w.weight:'Unknown',
-   Array.isArray(w.requirements)?w.requirements.map(v=>Number.isFinite(v)?v:'?').join(' / '):'Unknown',
+   w.category,knownWeight(w)?w.weight:'Disputed / unknown',
+   knownRequirements(w)?w.requirements.join(' / '):'Unknown (not zero)',
    Array.isArray(w.flags)&&w.flags.length?w.flags.join(', '):'Community reference'
   ])));
   more.hidden=visible>=filtered.length;
@@ -52,7 +80,10 @@ if(page==='hub-weapons'){
    catalog=data;button.hidden=true;visible=50;render();
   }catch(err){button.disabled=false;status.textContent='Could not read local source: '+String(err.message||err).slice(0,170);}
  });
- for(const control of [query,category])control.addEventListener(control===query?'input':'change',()=>{visible=50;render()});
+ for(const control of [query,category,maxWeight,sort,usable,...stats]){
+  control.addEventListener(control===query||control===maxWeight||stats.includes(control)?'input':'change',()=>{visible=50;render()});
+  if(stats.includes(control))control.addEventListener('change',()=>{visible=50;render()});
+ }
  more.addEventListener('click',()=>{visible+=50;render()});
 }
 if(page==='hub-armor'){
@@ -113,6 +144,83 @@ if(page==='hub-spells'){
  }
  select.addEventListener('change',update);input.addEventListener('input',update);update();
 }
+
+/* All optional source browsing is user-initiated; never fetch on page load.
+ * Untrusted source values are rendered only through textContent.
+ */
+if(page==='hub-talismans'){
+ const load=$('hub-talisman-roster-load'),status=$('hub-talisman-roster-status');
+ const q=$('hub-talisman-roster-query'),list=$('hub-talisman-roster-list'),more=$('hub-talisman-roster-more');
+ let rows=null,visible=40;
+ function render(){
+  if(!rows)return;
+  const term=norm(q.value);
+  const found=rows.filter(x=>!term||norm(x.name).includes(term)||norm(x.effect).includes(term));
+  status.textContent=found.length+' of '+rows.length+' historical community references. Textual effects are NOT verified numeric stacking mechanics.';
+  list.replaceChildren(table(['Talisman','Source-described effect'],found.slice(0,visible).map(x=>[
+   x.name,x.effect??'Unknown; not assumed to be zero'
+  ])));
+  more.hidden=visible>=found.length;
+ }
+ load.addEventListener('click',async()=>{
+  load.disabled=true;status.textContent='Fetching the pinned community list after your click…';
+  try{
+   const {loadCommunityRoster}=await import('./optional-community-rosters.mjs');
+   rows=(await loadCommunityRoster('talismans',fetch)).records;
+   q.disabled=false;load.hidden=true;render();
+  }catch(error){load.disabled=false;status.textContent='Community list unavailable: '+String(error.message||error).slice(0,160);}
+ });
+ q.addEventListener('input',()=>{visible=40;render()});
+ more.addEventListener('click',()=>{visible+=40;render()});
+}
+if(page==='hub-spells'){
+ const load=$('hub-spell-roster-load'),status=$('hub-spell-roster-status'),list=$('hub-spell-roster-list'),more=$('hub-spell-roster-more');
+ const q=$('hub-spell-roster-query'),type=$('hub-spell-roster-type'),max=$('hub-spell-roster-max-fp');
+ const cast=$('hub-spell-roster-castable'),stats=['int','fai','arc'].map(s=>$('hub-spell-roster-'+s));
+ let rows=null,visible=40;
+ function render(){
+  if(!rows)return;
+  const term=norm(q.value);
+  const limit=max.value.trim()===''?null:num(max.value,0,999);
+  const chosen=stats.map(x=>num(x.value,1,99));
+  if((max.value.trim()!==''&&(limit===null||!Number.isInteger(limit)))||
+    (cast.checked&&chosen.some(v=>v===null||!Number.isInteger(v)))){
+   status.textContent='Enter whole-number FP 0–999 and valid INT, FAI, ARC stats 1–99. Missing requirements are unknown, not zero.';
+   list.replaceChildren();more.hidden=true;return;
+  }
+  const found=rows.filter(x=>(!term||norm(x.name).includes(term))&&
+   (!type.value||x.kind===type.value)&&(limit===null||(x.fp!==null&&x.fp<=limit))&&
+   (!cast.checked||(x.requirements&&chosen[0]>=x.requirements.int&&
+     chosen[1]>=x.requirements.fai&&chosen[2]>=x.requirements.arc)));
+  status.textContent=found.length+' of '+rows.length+' historical entries; missing requirements excluded from castable-only results. Not Regulation 1.17.3 verified.';
+  list.replaceChildren(table(['Spell','Family','Historical FP','Memory slots','INT / FAI / ARC','Current reference status'],found.slice(0,visible).map(x=>[
+   x.name,x.kind==='sorceries'?'Sorcery':'Incantation',x.fp??'Unknown',x.slots??'Unknown',
+   x.requirements?[x.requirements.int,x.requirements.fai,x.requirements.arc].join(' / '):'Unknown (not 0)',
+   x.currentReferenceFpConflict?
+    'FP CONFLICT: historical '+x.currentReferenceFpConflict.communityFp+
+     ', published 1.17.3 '+x.currentReferenceFpConflict.public1173Fp:
+    'Not independently game-client checked'
+  ])));
+  more.hidden=visible>=found.length;
+ }
+ load.addEventListener('click',async()=>{
+  load.disabled=true;status.textContent='Fetching the two pinned community rosters at your request…';
+  try{
+   const {loadCommunityRoster}=await import('./optional-community-rosters.mjs');
+   const [a,b]=await Promise.all([loadCommunityRoster('sorceries',fetch),loadCommunityRoster('incantations',fetch)]);
+   rows=[...a.records,...b.records];
+   if(rows.length!==169)throw Error('Source count is not the documented 169');
+   for(const element of [q,type,max,cast,...stats])element.disabled=false;
+   load.hidden=true;render();
+  }catch(error){load.disabled=false;status.textContent='Community roster unavailable: '+String(error.message||error).slice(0,170);}
+ });
+ for(const el of [q,type,max,cast,...stats]){
+  el.addEventListener('change',()=>{visible=40;render()});
+  if(el!==cast)el.addEventListener('input',()=>{visible=40;render()});
+ }
+ more.addEventListener('click',()=>{visible+=40;render()});
+}
+
 if(page==='hub-great-runes'){
  const inputs=[...document.querySelectorAll('[data-rune-stat]')],active=$('hub-rune-active'),output=$('hub-rune-output');
  const labels=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];

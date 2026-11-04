@@ -1,0 +1,9 @@
+/* Static source evidence for indexed AR and Damage tools: no external dependencies. */
+.combat-evidence{margin:1.6rem 0}.combat-evidence h2{font-size:clamp(1.25rem,2.5vw,1.75rem)}
+.combat-evidence p{max-width:960px;line-height:1.75}
+.combat-evidence-scroll{max-width:100%;overflow-x:auto;border:1px solid #505b55;border-radius:12px;margin:1rem 0}
+.combat-evidence-scroll:focus-visible{outline:2px solid #d2b67d}
+.combat-evidence-table{min-width:650px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.combat-evidence-table th,.combat-evidence-table td{padding:.8rem;border-bottom:1px solid #3d4643;text-align:left;font-size:.84rem}
+.combat-evidence-table thead{background:#242c29}
+.combat-evidence-warning{padding:1rem;background:#292820;border-left:3px solid #d8b776;border-radius:6px;color:#e2d9c8}

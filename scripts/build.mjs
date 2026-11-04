@@ -17,6 +17,7 @@ import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
 import {injectStatSourceMilestones} from './stat-source-seo.mjs';
 import {HUB_ROUTES,renderKeywordHub} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
+import {injectCombatEvidence} from './combat-evidence-panels.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
 import {validateConflictEvidence,injectConflictDossier} from './weapon-conflict-dossier.mjs';
@@ -102,6 +103,11 @@ for(const slug of HUB_ROUTES){
  const dir=path.join(dist,slug);
  await mkdir(dir,{recursive:true});
  await writeFile(path.join(dir,'index.html'),renderKeywordHub(slug,catalog),'utf8');
+}
+// Visible, source-qualified combat evidence generated from pinned reference modules.
+for(const slug of ['weapon-ar-calculator','damage-calculator']){
+ const file=path.join(dist,slug,'index.html');
+ await writeFile(file,injectCombatEvidence(await readFile(file,'utf8'),slug),'utf8');
 }
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));

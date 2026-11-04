@@ -31,12 +31,17 @@ test('seven distinct source-backed keyword pages are crawlable and have independ
 test('real built-in data and manual calculators do not pretend to have full current game coverage',()=>{
  const weapons=renderKeywordHub('weapons',catalog);
  assert.ok(weapons.includes('Uchigatana')&&weapons.includes('487 bundled records'));
+ for(const id of ['hub-weapon-max-weight','hub-weapon-sort','hub-weapon-usable',
+  'hub-weapon-str','hub-weapon-dex','hub-weapon-int','hub-weapon-fai','hub-weapon-arc'])
+  assert.ok(weapons.includes('id="'+id+'"'),'Missing real character constraint control '+id);
  const armor=renderKeywordHub('armor',catalog);
  assert.ok(armor.includes('Load pinned community armor reference')&&armor.includes('568-piece')&&armor.includes('41376492510'));
  const tal=renderKeywordHub('talismans',catalog);
  assert.equal((tal.match(/data-hub-talisman=/g)||[]).length,14);
+ assert.ok(tal.includes('id="hub-talisman-roster-load"')&&tal.includes('id="hub-talisman-roster-query"'));
  const spells=renderKeywordHub('spells',catalog);
  assert.ok(spells.includes('Night Comet')&&spells.includes('full incantation item database'));
+ assert.ok(spells.includes('id="hub-spell-roster-load"')&&spells.includes('71 sorceries and 98 incantations'));
  const runes=renderKeywordHub('great-runes',catalog);
  assert.equal((runes.match(/data-rune-stat=/g)||[]).length,8);
  const builds=renderKeywordHub('builds',catalog);
@@ -47,6 +52,7 @@ test('real built-in data and manual calculators do not pretend to have full curr
  const client=read('public/src/keyword-hubs-client.mjs');
  assert.ok(client.includes("await import('./armor-source-optin.mjs')"));
  assert.ok(!client.includes("import {loadPinnedArmorSource}"));
+ assert.ok(client.includes("await import('./optional-community-rosters.mjs')"));
 });
 const drop=s=>s.replaceAll(String.fromCharCode(96),'');
 function parseOld(s,kind){
