@@ -539,6 +539,13 @@ try{
  await evaluate("document.querySelector('#build-loadout-restore').click()");
  assert.ok((await evaluate("document.querySelector('#build-loadout-results').textContent")).includes('Equipped weight: 9.000'),
   'Local restore is explicit and exact');
+ // A manual weight must never leak to a different equipped item.
+ await evaluate("(()=>{const r=document.querySelectorAll('#build-loadout-weapons .build-loadout-item');const sel=r[1].querySelector('select');sel.value=[...sel.options].find(x=>x.textContent.startsWith('Greatsword'))?.value;sel.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelectorAll('#build-loadout-weapons .build-loadout-item input[type=number]')[1].value"),'',
+  'Changing a selected weapon must clear the previous weapon manual weight');
+ await evaluate("(()=>{const box=document.querySelector('#build-loadout-armor .build-loadout-item');const name=box.querySelector('input[type=text]'),weight=box.querySelector('input[type=number]');name.value='Old Helmet';name.dispatchEvent(new Event('input',{bubbles:true}));weight.value='9.5';weight.dispatchEvent(new Event('input',{bubbles:true}));name.value='New Helmet';name.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#build-loadout-armor .build-loadout-item input[type=number]').value"),'',
+  'Changing armor name must clear the previous armor manual weight');
  await evaluate("document.querySelector('#build-loadout-clear').click()");
  console.log('[BROWSER SMOKE] Six-slot build equipment, direct v1.17 observed shield weight and manual override/save/restore PASS.');
  await selectWeapon('Uchigatana');

@@ -124,10 +124,16 @@ function spellBody(){
  '<p>After your explicit click, browse 71 sorceries and 98 incantations from a pinned community snapshot. This is <strong>not a complete Regulation 1.17.3 spell directory</strong>. Unknown requirements remain unknown; FP values can differ from current published sources; damage, buffs and effectiveness are not calculated.</p>'+
  '<button id="hub-spell-roster-load" class="btn" type="button">Load 169 historical spell references</button>'+
  '<p class="hub-status" role="status" aria-live="polite" id="hub-spell-roster-status">Not loaded. No third-party request has been made.</p>'+
+ '<p id="hub-spell-build-context" class="hub-status" role="status">Open this page from Build Planner to filter historical spell requirements against your exact character attributes. Data is never fetched until you click Load.</p>'+
+ '<p><a id="hub-spell-build-return" class="btn alt" href="../build-planner/" hidden>Return to original Build (unchanged stats)</a></p>'+
  '<div class="hub-controls">'+
  '<label>Search spells<input id="hub-spell-roster-query" type="search" maxlength="90" placeholder="Flame, Comet, Dragon..." disabled></label>'+
  '<label>Spell family<select id="hub-spell-roster-type" disabled><option value="">Both families</option><option value="sorceries">Sorceries</option><option value="incantations">Incantations</option></select></label>'+
  '<label>Max historical FP cost<input id="hub-spell-roster-max-fp" type="number" min="0" max="999" step="1" placeholder="Any" disabled></label>'+
+ '<label>Max memory slots<input id="hub-spell-roster-max-slots" type="number" min="1" max="12" step="1" placeholder="Any" disabled></label>'+
+ '<label>Min reported Faith requirement<input id="hub-spell-roster-min-faith" type="number" min="0" max="99" step="1" placeholder="Any" disabled></label>'+
+ '<label>Only historical FP present<input id="hub-spell-roster-known-fp" type="checkbox" disabled></label>'+
+ '<label>Only documented FP disagreements<input id="hub-spell-roster-conflicts" type="checkbox" disabled></label>'+
  '<label>Only spells I can equip from my stats<input id="hub-spell-roster-castable" type="checkbox" disabled></label>'+
  '<label>My INT<input id="hub-spell-roster-int" type="number" min="1" max="99" value="10" disabled></label>'+
  '<label>My FAI<input id="hub-spell-roster-fai" type="number" min="1" max="99" value="10" disabled></label>'+

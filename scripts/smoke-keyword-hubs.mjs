@@ -175,6 +175,25 @@ try{
  assert.deepEqual(await evalJs('[...document.querySelectorAll("#stat-grid [data-stat]")].map(x=>Number(x.value))'),
   [15,10,10,15,10,10,10,10]);
  console.log('[SEO COMPARE/BUILD BROWSER] sourced Uchigatana+Claymore, player input, no assumed upgrades or source auto-fetch, duplicate-rejected and Wretch 11 restored.');
+ const spellLink=await evalJs('document.getElementById("build-spells-link").getAttribute("href")');
+ assert.ok(spellLink,'Build must provide explicit incantation workflow');
+ const spellParams=new URL(spellLink,origin+'/build-planner/').searchParams;
+ assert.equal(spellParams.get('origin'),'Wretch');
+ assert.equal(spellParams.get('stats'),'15,10,10,15,10,10,10,10');
+ await nav('/spells/'+new URL(spellLink,origin+'/build-planner/').search);
+ assert.equal(await evalJs('document.getElementById("hub-spell-roster-type").value'),'incantations');
+ assert.equal(await evalJs('document.getElementById("hub-spell-roster-castable").checked'),true);
+ assert.deepEqual(await evalJs('["int","fai","arc"].map(s=>document.getElementById("hub-spell-roster-"+s).value)'),['10','10','10']);
+ assert.match(await evalJs('document.getElementById("hub-spell-build-context").textContent'),/Build imported: Wretch/);
+ assert.equal(await evalJs('document.querySelectorAll("#hub-spell-roster-list tbody tr").length'),0);
+ assert.equal(await evalJs('document.getElementById("hub-spell-roster-load").disabled'),false);
+ const returnHref=await evalJs('document.getElementById("hub-spell-build-return").getAttribute("href")');
+ assert.equal(new URL(returnHref).searchParams.get('stats'),'15,10,10,15,10,10,10,10');
+ await nav('/spells/?origin=Samurai&stats=30,11,21,12,30,9,8,7');
+ assert.match(await evalJs('document.getElementById("hub-spell-build-context").textContent'),/Invalid Build link/);
+ assert.equal(await evalJs('document.getElementById("hub-spell-build-return").hidden'),true);
+ console.log('[BUILD / INCANTATION BROWSER] exact stats preserved, historical requirements filter scoped, no third-party prefetch, invalid link blocked.');
+
  await mkdir('.audit',{recursive:true});
  await writeFile('.audit/keyword-hub-smoke.json',JSON.stringify({scope:'Local Chromium mobile 375px, seven browser journeys, source-limited and preview-noindex; no external datasets fetched',revision:process.env.GITHUB_SHA||null,checkedAt:new Date().toISOString(),checks},null,2)+'\n');
  console.log('[KEYWORD HUB SMOKE] PASS: all seven mobile keyword hubs, user-visible workflows and no overflowing document.');
