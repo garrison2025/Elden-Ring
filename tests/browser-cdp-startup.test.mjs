@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {parseChromeDebugPort,waitForChromePage} from '../scripts/browser-cdp-startup.mjs';
 
 const portFile='45123\n/devtools/browser/550e8400-e29b-41d4-a716-446655440000\n';
@@ -23,9 +25,10 @@ test('Chromium ephemeral port parser refuses malformed and unsafe debugging port
 
 test('startup tolerates delayed port file and delayed local page target without hardcoded ports',async()=>{
  const t=mockClock(),urls=[];let reads=0,requests=0;
+ const profile=join(tmpdir(),'fixture-chrome');
  const endpoint=await waitForChromePage({
-  profile:'/tmp/fixture-chrome',
-  readText:async filepath=>{reads++;assert.equal(filepath,'/tmp/fixture-chrome/DevToolsActivePort');
+  profile,
+  readText:async filepath=>{reads++;assert.equal(filepath,join(profile,'DevToolsActivePort'));
    if(reads<3)throw Error('ENOENT');return portFile;},
   request:async url=>{urls.push(url);requests++;
    return response(requests===1?[]:target(page));},

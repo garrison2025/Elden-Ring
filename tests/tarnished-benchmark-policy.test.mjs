@@ -21,8 +21,8 @@ test('weapon catalog links to free versioned reference workbench without pretend
 });
 test('homepage separately labels v1.17 reference AR and unverified current patch AR',()=>{
  const html=read('index.html');
- assert.match(html,/Reference v1\.17 AR passes 50 independently repeated same-input external-site comparisons/);
- assert.match(html,/current-patch certified AR/);
+ assert.match(html,/50 \/ 50 Tarnished\.dev reference checks matched/);
+ assert.match(html,/Current-patch game-certified AR/);
  assert.match(html,/no game installation is needed/);
 });
 
@@ -43,5 +43,5 @@ test('accuracy dashboard distinguishes 86 approved AR, 347/348 expanded AR, 487 
  assert.match(html,/Regulation 1\.17\.3 game client/);
  assert.match(html,/Fire Knight&amp;#39;s Greatsword|Fire Knight&#39;s Greatsword/);
  const home=read('index.html');
- assert.match(home,/50 of 50 independently repeated Tarnished.dev v1.17 browser cases/);
+ assert.match(home,/original and later Tarnished\.dev v1\.17 comparisons by inputs and scope/);
 });

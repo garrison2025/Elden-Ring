@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdir,readFile,stat} from 'node:fs/promises';
-import {join,resolve,dirname,extname} from 'node:path';
+import {join,resolve,dirname,extname,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../public');
 const GENERATED_HUBS=new Set(["weapons","armor","talismans","spells","great-runes","builds","spell-scaling-calculator"]);
@@ -17,12 +17,12 @@ for (const slug of paths){
       const ref=match[1];if(ref.startsWith('#')||/^(https?:|mailto:|data:|javascript:)/.test(ref))continue;
       const path=ref.split(/[?#]/)[0];if(!path)continue;
       const local=resolve(dirname(p),decodeURI(path));
-      assert.ok(local.startsWith(root+'/')||local===root,`path escapes site: ${ref}`);
+      const relativePath=relative(root,local);
+      assert.ok(relativePath!=='..'&&!relativePath.startsWith('..'+sep)&&!isAbsolute(relativePath),`path escapes site: ${ref}`);
       // The seven source-derived hubs are emitted as real static HTML by
       // scripts/build.mjs, not maintained as duplicate public source files.
       // Dedicated build/sitemap tests verify their published output.
-      const relative=local.slice(root.length+1).replace(/\\/g,'/');
-      if(GENERATED_HUBS.has(relative))continue;
+      if(GENERATED_HUBS.has(relativePath.replace(/\\/g,'/')))continue;
       const file=(await stat(local)).isDirectory()?join(local,'index.html'):local;
       assert.ok((await stat(file)).isFile(),`missing local file ${ref}`);
     }

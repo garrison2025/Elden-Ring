@@ -11,6 +11,14 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - name: Verify production publication policy
+        env:
+          CF_PAGES: '1'
+          CF_PAGES_BRANCH: main
+        run: |
+          npm run build
+          npm run verify:deployment
+          npm run audit:seo
       - name: Validate 17 real Tarnished spell goldens using downloaded pinned regulation v1.17 parameters
         run: node scripts/check-v117-pebble-independent.mjs
       - name: Enforce one-shot final four-engine scope and prevent unverified parity promotion

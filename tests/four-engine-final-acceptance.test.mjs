@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 
 const audit=JSON.parse(readFileSync(new URL('../public/v117-verification-closure.json',import.meta.url),'utf8'));
 test('the single final acceptance gate executes 4 engines without granting full game or competitor parity',()=>{
  const output=execFileSync(process.execPath,
-  [new URL('../scripts/check-four-engine-final-disposition.mjs',import.meta.url).pathname],
+  [fileURLToPath(new URL('../scripts/check-four-engine-final-disposition.mjs',import.meta.url))],
   {encoding:'utf8',timeout:20000});
  assert.match(output,/FOUR ENGINES: ONE-SHOT FINITE ACCEPTANCE PASSED/);
  assert.match(output,/"fullEngineParityAccepted":0/);
