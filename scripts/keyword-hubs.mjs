@@ -212,6 +212,27 @@ function sealBody(){
   '<label>Seal B displayed Incant Scaling<input id="hub-seal-b" type="number" step="0.1" min="1" max="9999" value="240" inputmode="decimal"></label></div>'+
   '<p id="hub-seal-result" class="hub-result" aria-live="polite">Compare the two entered scaling values.</p>'+
   '<p>Example: entered 200 vs 240 means Seal B displays <strong>40 more Incant Scaling</strong>, or <strong>20% higher</strong> than Seal A’s displayed number. This <strong>does not</strong> establish 20% more damage from all incantations: spell-family bonuses, hybrid catalysts, heals, buffs, defenses and different scaling paths are not modeled.</p>','seal-compare')+
+ panel('Check 12 Sacred Seals and 20 Glintstone Staffs for your attributes',
+  '<p>Use the exact eight-attribute Build link above, or enter <strong>your actual five weapon-requirement attributes</strong> here. Load the bundled 487-item historical reference only when you click. The 32 catalyst entries have <strong>source-reported equipment requirements</strong>, not current-patch-certified Incant Scaling, staff Sorcery Scaling, upgrades, or damage. Requirements met means only the listed source requirements are met.</p>'+
+  '<p id="hub-catalyst-build-context" class="hub-status" role="status">No Build imported. The five fields below start at 10 as examples; enter your own values before relying on a requirement comparison.</p>'+
+  '<a id="hub-catalyst-build-return" class="btn alt" href="../build-planner/" hidden>Return to original Build attributes ↗</a>'+
+  '<div class="hub-controls">'+
+   ['STR','DEX','INT','FAI','ARC'].map(k=>'<label>'+k+' (1–99)<input id="hub-catalyst-'+k.toLowerCase()+'" type="number" min="1" max="99" step="1" value="10" inputmode="numeric"></label>').join('')+
+   '<label>Catalyst family<select id="hub-catalyst-family"><option value="all">All 32</option><option value="Sacred Seal">Sacred Seals</option><option value="Glintstone Staff">Glintstone Staffs</option></select></label>'+
+  '</div>'+
+  '<label><input type="checkbox" id="hub-catalyst-sote"> Include Shadow of the Erdtree items (requires owning DLC)</label>'+
+  '<label><input type="checkbox" id="hub-catalyst-eligible"> Show source-requirements-met items only</label>'+
+  '<p><button id="hub-catalyst-load" type="button" class="btn">Load local 32-catalyst requirements</button></p>'+
+  '<p id="hub-catalyst-status" class="hub-status" role="status" aria-live="polite">Not loaded. Only a local bundled reference is requested after you click.</p>'+
+  '<div id="hub-catalyst-results" class="hub-list" aria-live="polite"></div>'+
+  '<div class="hub-controls">'+
+   '<label>Select source-eligible Sacred Seal<select id="hub-catalyst-pick" disabled><option value="">Load source first</option></select></label>'+
+   '<button id="hub-catalyst-apply-a" type="button" class="btn alt" disabled>Use as Seal A (clear old reading)</button>'+
+   '<button id="hub-catalyst-apply-b" type="button" class="btn alt" disabled>Use as Seal B (clear old reading)</button>'+
+  '</div>'+
+  '<p id="hub-catalyst-apply-status" class="hub-status" role="status" aria-live="polite">Selecting a source seal does not calculate Incant Scaling. Enter its actual status-screen value above after equipping it in-game.</p>'+
+  '<p><strong>Glintstone Staffs:</strong> listed for historical source equipment requirements only. For seven separately sourced sorcery calculations with explicit catalyst source loading, use '+link('../spell-calculator/','the Spell Calculator')+'. No staff result is copied into the Incant Scaling comparison.</p>',
+  'catalyst-requirements')+
  panel('What this seal calculator can and cannot answer',
   '<h3>Why is this not a fully automatic Faith-to-Scaling chart?</h3>'+
   '<p>Each catalyst has its own weapon upgrade and attribute scaling parameters. Published software source licenses do not automatically license game-derived regulation tables, and the present site does not have a complete current-patch independently validated Sacred Seal parameter dataset. Rather than produce false exact results, this page uses the two numbers you actually see in-game.</p>'+
