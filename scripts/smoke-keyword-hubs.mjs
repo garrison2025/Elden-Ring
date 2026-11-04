@@ -167,9 +167,9 @@ try{
  assert.match(await evalJs('document.getElementById("wc-prefill-note").textContent'),/Candidate URL rejected/);
  assert.deepEqual(await evalJs('[...document.querySelectorAll("#wc-cards input[type=text]")].map(x=>x.value)'),['','']);
  await nav('/builds/');
- const planHref=await evalJs('document.querySelector("#builds-browse .hub-plan a[href*=\"/build-planner/\"]")?.getAttribute("href")');
+ const planHref=await evalJs('document.querySelector("#builds-browse .hub-plan a[href*=build-planner]")?.getAttribute("href")');
  assert.ok(planHref,'Build example must offer a real planner link');
- assert.equal(await evalJs('document.querySelectorAll("#builds-browse .hub-plan a[href*=\"/build-planner/\"]").length'),7);
+ assert.equal(await evalJs('document.querySelectorAll("#builds-browse .hub-plan a[href*=build-planner]").length'),7);
  await nav('/build-planner/'+new URL(planHref,origin+'/builds/').search);
  assert.equal(await evalJs('document.getElementById("origin").value'),'Wretch');
  assert.deepEqual(await evalJs('[...document.querySelectorAll("#stat-grid [data-stat]")].map(x=>Number(x.value))'),

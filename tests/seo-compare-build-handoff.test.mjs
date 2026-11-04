@@ -55,11 +55,16 @@ test('seven crawlable Build examples are fully valid same-origin eight-stat plan
   assert.equal(u.pathname,'/build-planner/');
   const source=examples[i],origin=i<3?source.origin:source.minimumLevelClass;
   assert.equal(u.searchParams.get('origin'),origin);
-  assert.equal(u.searchParams.get('stats'),source.stats.join(','));
+  if(i<3)assert.equal(u.searchParams.get('stats'),source.stats.join(','));
+  else assert.ok(source.stats.every((v,j)=>Number(u.searchParams.get('stats').split(',')[j])>=v),
+   'Optimized class target preserves every requested minimum');
   const cls=CLASSES.find(x=>x.name===origin&&!x.dlc);
   assert.ok(cls,'Must not assume optional DLC unlock');
-  assert.deepEqual(validateStats(source.stats,cls),[...source.stats]);
-  assert.equal(buildLevel(cls,source.stats),i<3?source.level:source.minimumLevel);
+  const valid=source.stats.map((value,j)=>Math.max(value,cls.stats[j]));
+  assert.deepEqual(validateStats(valid,cls),valid);
+  assert.deepEqual(u.searchParams.get('stats').split(',').map(Number),valid,
+   'Class optimizer targets below origin starting stats must be raised in the real Build link');
+  assert.equal(buildLevel(cls,valid),i<3?source.level:source.minimumLevel);
   for(const unsupported of ['weapon','affinity','upgrade','damage','ar','tarnished','sote'])
    assert.equal(u.searchParams.has(unsupported),false,unsupported);
  });
@@ -69,6 +74,7 @@ test('existing SEO URLs, opt-in source and 2-4 slot UI are preserved',()=>{
  for(const id of ['hub-weapon-compare-open','hub-weapon-compare-clear','hub-weapon-compare-status'])
   assert.ok(weapons.includes('id="'+id+'"'));
  assert.match(weapons,/Select 2–4 weapon names from the local catalog table/);
+ assert.match(builds,/planner link raises any attributes below that class/);
  assert.equal((builds.match(/data-hub-build=/g)||[]).length,7);
  assert.ok(weapons.includes('href="../weapon-compare/"'));
  const compareHtml=read('public/weapon-compare/index.html'),app=read('public/src/weapon-compare-app.mjs');

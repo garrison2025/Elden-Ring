@@ -9,6 +9,7 @@ import {V117_SIMPLE_SORCERIES} from '../public/src/v117-spell-scaling-engine.mjs
 import {V117_POISE_SITE_TOP10} from '../public/src/v117-armor-poise-top-ten-real.mjs';
 import {getReviewedBuildExamples} from '../public/src/build-seo-examples.mjs';
 import {getClassRunePresetSummaries} from '../public/src/class-rune-compare.mjs';
+import {CLASSES,validateStats,buildLevel} from '../public/src/core.mjs';
 export const HUB_ROUTES=Object.freeze(['weapons','armor','talismans','spells','great-runes','builds','spell-scaling-calculator']);
 const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmt=n=>Number.isFinite(n)?String(n):'Unknown';
@@ -158,16 +159,24 @@ function runeBody(){
   tables(['Great Rune','Source-described effect','Reference'],runeList.map(([name,effect,src])=>row([e(name),e(effect),link(src,'Read source')])).join(''))+
   '<p>The Great Rune of the Unborn relates to rebirth and respec rather than the above Rune Arc effect list; use '+link('../respec-planner/','Respec Planner')+' for allocation arithmetic. Great Runes are typically restored/equipped at a Site of Grace and activated with a Rune Arc, with effects ending on death. Review '+link('https://eldenring.wiki.gg/wiki/Great_Runes','the Great Runes mechanics reference')+' for exceptions and patch context.</p>');
 }
-const buildExampleUrl=(origin,stats)=>{
- const p=new URLSearchParams();p.set('origin',origin);p.set('stats',stats.join(','));
+const buildExampleUrl=(origin,rawTarget,expectedLevel)=>{
+ const cls=CLASSES.find(c=>c.name===origin&&!c.dlc);
+ if(!cls||!Array.isArray(rawTarget)||rawTarget.length!==8)
+  throw new Error('Unknown original class or eight-stat target');
+ // Class optimizer treats target stats as MINIMUM targets. Below-origin targets
+ // are not valid exact Build Planner values and must be raised to class minima.
+ const valid=validateStats(rawTarget.map((x,i)=>Math.max(x,cls.stats[i])),cls);
+ if(buildLevel(cls,valid)!==expectedLevel)
+  throw new Error('Lowest-level class example does not match Build Planner math');
+ const p=new URLSearchParams();p.set('origin',cls.name);p.set('stats',valid.join(','));
  return '../build-planner/?'+p.toString();
 };
 function buildsBody(){
  const observed=getReviewedBuildExamples();
  const sample=getClassRunePresetSummaries();
  if(observed.length!==3||sample.length!==4)throw Error('Reviewed build vectors changed');
- const first=observed.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.purpose).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>'+e(x.purpose)+'</p><p>'+e(x.explanation)+'</p><p><strong>Attribute points:</strong> '+e(x.stats.join(' / '))+'</p><p>Original starting class: '+e(x.origin)+' · Character level: <strong>'+x.level+'</strong> · Runes from origin: '+x.runesFromOrigin.toLocaleString('en-US')+'.</p><p class="hub-subtext">Example only; not a verified gear recommendation.</p><p><a class="btn alt" href="'+e(buildExampleUrl(x.origin,x.stats))+'">Open eight stats in Build Planner</a></p></article>');
- const second=sample.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.minimumLevelClass).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>Requested eight-stat target: <strong>'+e(x.stats.join(' / '))+'</strong></p><p>Lowest-level starting origin: <strong>'+e(x.minimumLevelClass)+'</strong>, target level '+x.minimumLevel+'.</p><p>Cheapest new-character rune path: <strong>'+e(x.minimumRuneClass)+'</strong> with '+x.minimumRunes.toLocaleString('en-US')+' runes from origin.</p><p class="hub-subtext">Two different objectives; the lowest final level need not be the cheapest rune cost.</p><p><a class="btn alt" href="'+e(buildExampleUrl(x.minimumLevelClass,x.stats))+'">Open lowest-level class target in Build Planner</a></p></article>');
+ const first=observed.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.purpose).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>'+e(x.purpose)+'</p><p>'+e(x.explanation)+'</p><p><strong>Attribute points:</strong> '+e(x.stats.join(' / '))+'</p><p>Original starting class: '+e(x.origin)+' · Character level: <strong>'+x.level+'</strong> · Runes from origin: '+x.runesFromOrigin.toLocaleString('en-US')+'.</p><p class="hub-subtext">Example only; not a verified gear recommendation.</p><p><a class="btn alt" href="'+e(buildExampleUrl(x.origin,x.stats,x.level))+'">Open eight stats in Build Planner</a></p></article>');
+ const second=sample.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.minimumLevelClass).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>Requested eight-stat target: <strong>'+e(x.stats.join(' / '))+'</strong></p><p>Lowest-level starting origin: <strong>'+e(x.minimumLevelClass)+'</strong>, target level '+x.minimumLevel+'.</p><p>Cheapest new-character rune path: <strong>'+e(x.minimumRuneClass)+'</strong> with '+x.minimumRunes.toLocaleString('en-US')+' runes from origin.</p><p class="hub-subtext">Two different objectives; the lowest final level need not be the cheapest rune cost. <strong>Important:</strong> this target is a minimum, not always an exact playable spread; the planner link raises any attributes below that class&#39;s starting minimum before opening.</p><p><a class="btn alt" href="'+e(buildExampleUrl(x.minimumLevelClass,x.stats,x.minimumLevel))+'">Open lowest-level class target in Build Planner</a></p></article>');
  return renderBuildIntentPaths()+
  panel('Original build and class-target plans',
   '<p><strong>Attribute order:</strong> VIG / MND / END / STR / DEX / INT / FAI / ARC. The first three plans are computed from a real non-DLC starting class and checked level budget. The next four demonstrate optimizer targets, not published PvP win rates, special weapon synergies or the “best bleed build.”</p>'+
