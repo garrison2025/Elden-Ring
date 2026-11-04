@@ -144,3 +144,26 @@ export function inspectPinnedV117Catalyst(root,{
   warning:'Derived strictly from the user-loaded pinned v1.17 public regulation parameters and open-source calculator math. Not game-client-verified for Regulation 1.17.3, not a current-patch build recommendation, and NOT incantation/sorcery damage, healing, special catalyst passive boosts or full dual-scaling spell behavior.'
  });
 }
+
+/**
+ * Compare two same-family, independent pinned-v1.17 source calculations.
+ * Differences are source-derived status scaling only, not 1.17.3 damage,
+ * heal output, school bonuses, or a gameplay tier ranking.
+ */
+export function comparePinnedV117Catalysts(root,choiceA,choiceB){
+ if(!choiceA||!choiceB||choiceA.family!==choiceB.family)
+  fail('Only two catalysts of the same source family can be compared.');
+ const a=inspectPinnedV117Catalyst(root,choiceA);
+ const b=inspectPinnedV117Catalyst(root,choiceB);
+ if(a.scaling===null||b.scaling===null)
+  return Object.freeze({status:'REQUIREMENTS_UNMET',a,b,difference:null,relativePercent:null});
+ if(a.name===b.name&&a.reinforcement===b.reinforcement)
+  fail('Select a different catalyst or reinforcement for a meaningful comparison.');
+ const difference=b.scaling-a.scaling;
+ const relativePercent=Math.round((b.scaling/a.scaling-1)*10000)/100;
+ return Object.freeze({
+  status:'PINNED_V117_SOURCE_DERIVED_COMPARISON',a,b,difference,
+  relativePercent,gameClientVerified:false,
+  note:'B − A compares floored pinned v1.17 source-model scaling values for one identical character and the specified separate reinforcement levels. It does NOT compare spell damage, passive bonuses, healing, current patch performance or gameplay ranking.'
+ });
+}
