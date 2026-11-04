@@ -14,6 +14,8 @@ const link=(url,label)=>{
  return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
 };
 const addBefore=(html,needle,fragment)=>{
+ if(html.includes('id="public-source-methodology"')||html.includes('id="public-workbench-guide"'))
+  throw Error('Public weapon SEO content already injected: duplicate guide blocked.');
  if(!html.includes(needle)||html.split(needle).length!==2)
   throw Error('Public weapon SEO content boundary changed or duplicated.');
  return html.replace(needle,fragment+needle);
