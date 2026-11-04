@@ -1465,10 +1465,13 @@ try{
   await waitFor("document.querySelector('#qar-benchmark-results')?.hidden===false&&document.querySelectorAll('#qar-benchmark-rows tr').length===14",
    'Actual pinned v1.17 Worker must publish all 14 numerical benchmark deltas');
   const currentBenchmark=await evaluate("({summary:document.querySelector('#qar-benchmark-status').textContent,rows:[...document.querySelectorAll('#qar-benchmark-rows tr')].map(tr=>[...tr.children].map(td=>td.textContent))})");
-  assert.match(currentBenchmark.summary,/11\/14 published reference totals agree/);
-  assert.match(currentBenchmark.summary,/3 differ or cannot be calculated/);
+  assert.match(currentBenchmark.summary,/11\/14 public 1\.17\.3 website totals agree/);
+  assert.match(currentBenchmark.summary,/14\/14 agree with sum-of-floored-damage-types/);
+  assert.match(currentBenchmark.summary,/3 original-formula differences remain visible/);
   assert.equal(currentBenchmark.rows.length,14);
   assert.equal(currentBenchmark.rows.filter(x=>x[4]==='Website figures agree').length,11);
+  assert.equal(currentBenchmark.rows.filter(x=>x[6]==='Component floor aligns — source website only').length,14,
+   'All 14 cross-source 1.17.3 references must match the alternate component-floor interpretation');
   const conflicting=new Map(currentBenchmark.rows.filter(x=>x[4]!=='Website figures agree').map(x=>[x[0],x]));
   for(const [name,reference,older,delta] of [
    ["Rellana's Twin Blades",'700','702','+2'],
@@ -1477,9 +1480,10 @@ try{
    const row=conflicting.get(name);
    assert.deepEqual(row?.slice(1,4),[reference,older,delta],
     'Current publicly referenced mismatch must stay visible: '+name);
+   assert.equal(row[5],reference,'Alternate per-component source arithmetic: '+name);
   }
   assert.match(currentBenchmark.summary,/NOT 1\.17\.3 game-client screenshots/);
-  console.log('[REAL AR 1.17 vs 1.17.3 PUBLIC SOURCE] 11/14 agree; Rellana +2, Treespear +1, Ancient Meteoric Ore +1, all current-game screenshot proofs withheld.');
+  console.log('[REAL AR 1.17 vs 1.17.3 PUBLIC SOURCE] original 11/14, component-floor 14/14; Rellana 702 vs 700, Treespear 612 vs 611, Ancient Meteoric Ore 718 vs 717; no actual game-client proof.');
 
   await evaluate("document.querySelector('#qar-upgrades-run').click()");
   await waitFor("document.querySelectorAll('#qar-upgrades-rows tr').length===26",

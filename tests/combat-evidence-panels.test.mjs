@@ -15,6 +15,8 @@ test('the 14 externally published 1.17.3 AR facts are inspectable, source-linked
  for(const key of ['qar-benchmark-run','qar-benchmark-status','qar-benchmark-rows'])
   assert.equal((html.match(new RegExp('id="'+key+'"','g'))||[]).length,1);
  assert.match(html,/Compare 14 cases to my loaded v1.17 source/);
+ assert.match(html,/Sum of floored damage types/);
+ assert.match(html,/sum of unrounded damage elements/);
 });
 test('four historical v1.17 website damage rows refuse universal DPS claims',()=>{
  const html=renderDamageEvidence();
