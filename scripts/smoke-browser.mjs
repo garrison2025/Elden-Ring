@@ -1700,7 +1700,7 @@ try{
  await evaluate("(()=>{const el=document.getElementById('damage-axis-channel');el.value='physical';el.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-axis-run').click();})()");
  await waitFor("document.querySelector('#damage-axis-results')?.hidden===false",
   'Generic Physical defense check explicitly recomputes under Slash attack');
- assert.equal(await evaluate("document.querySelector('#damage-axis-delta').textContent"),'+0',
+ assert.equal(await evaluate("document.querySelector('#damage-axis-delta').textContent"),'0',
   'A Slash attack must not react to generic Physical defense in local channel routing');
  assert.match(await evaluate("document.querySelector('#damage-axis-feedback').textContent"),/INACTIVE CHANNEL/);
  await evaluate("(()=>{const x=document.getElementById('damage-def-slash');x.value='130';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
