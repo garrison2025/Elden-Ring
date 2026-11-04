@@ -118,6 +118,12 @@ try{
    assert.match(await evalJs('document.getElementById("hub-seal-result").textContent'),/\+20%/);
    await evalJs('(()=>{const x=document.getElementById("hub-seal-b");x.value="200";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.match(await evalJs('document.getElementById("hub-seal-result").textContent'),/0% relative/);
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-source").disabled'),true,
+    '16 MB pinned source must not be requested before user opens local catalog');
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-calc").disabled'),true,
+    'Source scaling calculator must not be enabled without an explicit source load');
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-result").textContent'),'',
+    'No source scaling result can appear on first visit');
    assert.equal(await evalJs('document.getElementById("hub-catalyst-pick").disabled'),true);
    assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),0);
    await evalJs('document.getElementById("hub-catalyst-load").click()');
@@ -126,6 +132,12 @@ try{
     await sleep(120);
    }
    assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),32);
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-source").disabled'),false,
+    'Validated first-party catalog allows user to explicitly fetch pinned public v1.17 source');
+   assert.ok(await evalJs('document.querySelectorAll("#hub-v117-catalyst-a option").length')>2);
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-calc").disabled'),true,
+    'No source math may run until pinned JSON is user-loaded');
+   assert.match(await evalJs('document.getElementById("hub-v117-catalyst-status").textContent'),/opt in|opt-in|Opt in/i);
    assert.match(await evalJs('document.getElementById("hub-catalyst-status").textContent'),/12 seals.*20 staffs/);
    await evalJs('(()=>{const q=document.getElementById("hub-catalyst-pick");q.value=[...q.options].find(x=>x.textContent==="Finger Seal").value;q.dispatchEvent(new Event("change",{bubbles:true}));document.getElementById("hub-catalyst-apply-a").click()})()');
    assert.equal(await evalJs('document.getElementById("hub-seal-name-a").value'),'Finger Seal');
@@ -137,6 +149,9 @@ try{
    await evalJs('(()=>{const k=document.getElementById("hub-catalyst-int");k.value="";k.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),0);
    assert.equal(await evalJs('document.getElementById("hub-catalyst-pick").disabled'),true);
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-a").disabled'),true,
+    'Malformed attributes must clear all source-derived candidate choices');
+   assert.equal(await evalJs('document.getElementById("hub-v117-catalyst-result").textContent'),'');
   }
   const viewport=await evalJs('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth})');
   assert.ok(viewport.client>=365&&viewport.client<=400&&viewport.scroll<=viewport.client+5,
