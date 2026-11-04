@@ -29,7 +29,7 @@ test('advanced workbench offers distinct tool intent, real steps and safety text
  assert.match(page,/version-scoped model outcome/);
  assert.match(page,/with no account or paid API/);
  assert.match(page,/href="\.\.\/weapon-source-review\//);
- assert.throws(()=>injectPublicWeaponWorkbenchGuide(page),/boundary changed|duplicated/i);
+ assert.throws(()=>injectPublicWeaponWorkbenchGuide(page),/boundary changed|duplicated|duplicate guide blocked/i);
 });
 test('unverified third-party data must never silently bypass the source audit validator',()=>{
  const changed=structuredClone(ledger);
