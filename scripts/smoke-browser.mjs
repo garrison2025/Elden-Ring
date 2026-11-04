@@ -1685,6 +1685,38 @@ try{
  await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
   'Physical AR 500 and defense 100 computes source-model damage');
  assert.equal(await evaluate("document.querySelectorAll('#damage-enemy-fields tr').length"),8);
+ // P0: an actual browser-level, all-current-inputs A/B uses the unchanged
+ // community formula. The only manipulated value is the selected defense.
+ // Never infer that Tarnished.dev's unchanged display is a game-client hit.
+ assert.equal(await evaluate("document.querySelector('#damage-axis-results').hidden"),true,
+  'Defense A/B must never auto-claim any observation on page load');
+ await evaluate("(()=>{const style=document.getElementById('damage-physical-type');style.value='slash';style.dispatchEvent(new Event('change',{bubbles:true}));const ar=document.getElementById('damage-attack-physical');ar.value='376';ar.dispatchEvent(new Event('input',{bubbles:true}));const axis=document.getElementById('damage-axis-channel');axis.value='slash';axis.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-axis-alternative').value='150';document.getElementById('damage-axis-run').click();})()");
+ await waitFor("document.querySelector('#damage-axis-results')?.hidden===false",
+  'User-triggered current-input Slash100→150 comparison appears');
+ const slashAB=await evaluate("({a:Number(document.querySelector('#damage-axis-before').textContent.replace(/,/g,'')),b:Number(document.querySelector('#damage-axis-after').textContent.replace(/,/g,'')),delta:Number(document.querySelector('#damage-axis-delta').textContent.replace(/,/g,'')),rows:[...document.querySelectorAll('#damage-axis-rows tr')].map(x=>x.textContent),status:document.querySelector('#damage-axis-feedback').textContent})");
+ assert.equal(slashAB.rows.length,5,'Every AR channel gets an explicit independent row');
+ assert.ok(slashAB.a>slashAB.b&&slashAB.delta<0,'Increasing the active Slash defense lowers modeled damage');
+ assert.ok(slashAB.status.includes('NOT current-game verification'));
+ await evaluate("(()=>{const el=document.getElementById('damage-axis-channel');el.value='physical';el.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('damage-axis-run').click();})()");
+ await waitFor("document.querySelector('#damage-axis-results')?.hidden===false",
+  'Generic Physical defense check explicitly recomputes under Slash attack');
+ assert.equal(await evaluate("document.querySelector('#damage-axis-delta').textContent"),'0',
+  'A Slash attack must not react to generic Physical defense in local channel routing');
+ assert.match(await evaluate("document.querySelector('#damage-axis-feedback').textContent"),/INACTIVE CHANNEL/);
+ await evaluate("(()=>{const x=document.getElementById('damage-def-slash');x.value='130';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#damage-axis-results').hidden"),true,
+  'Changing an upstream defense invalidates the previous A/B comparison');
+ await evaluate("(()=>{const x=document.getElementById('damage-axis-alternative');x.value='-1';x.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('damage-axis-run').click()})()");
+ assert.equal(await evaluate("document.querySelector('#damage-axis-results').hidden"),true);
+ assert.match(await evaluate("document.querySelector('#damage-axis-feedback').textContent"),/comparison unavailable/i);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ const axisMobile=await evaluate("({width:window.innerWidth,page:document.documentElement.scrollWidth})");
+ assert.ok(axisMobile.page<=axisMobile.width+5,'375px Defense A/B must not overflow: '+JSON.stringify(axisMobile));
+ await send('Emulation.setDeviceMetricsOverride',{width:1280,height:850,deviceScaleFactor:1,mobile:false});
+ console.log('[DEFENSE A/B BROWSER] User-only 100→150 Slash lowers local prediction, generic Physical inert for Slash, edits clear proof, invalid rejects, 375px PASS; game proof ZERO.');
+ await navigate('/damage-calculator/');
+ await waitFor("document.querySelector('#damage-total')?.textContent==='420.248'",
+  'The new A/B tool must not mutate the existing main calculator or defaults');
  // Status calculator never modifies the verified underlying AR/defense formula.
  await waitFor("document.querySelector('#damage-status-proc-hits')?.textContent==='3 landed hits'",
   'First-proc arithmetic: 200 resistance, 80 effective buildup each, first on third hit');

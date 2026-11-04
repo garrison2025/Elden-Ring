@@ -59,3 +59,14 @@ An actual GitHub Actions run re-downloaded and validated the pinned v1.17 public
 - The user-facing calculator now displays **both** rounding methods with separate headings and never silently changes the original older-source arithmetic.
 - The source audit fails closed if the fixed 14-pair per-component reference agreement changes. This is a **site-to-site evidence gate**, not the independent game-client acceptance gate.
 - **Actual-game screenshot evidence remains 0**, and neither global live-game accuracy nor source rights has been approved.
+
+## 2026-11-04 follow-up: one-field Defense sensitivity on the live Damage Calculator
+
+The manual Damage page now has a **controlled one-axis Defense A/B** tool, distinct from its older full Target A vs Target B editor. It imports precisely the currently entered five AR channels, actual selected physical style, motion, eight defense/negation input pairs, manual multipliers and attacks-per-second. One **chosen defense** value is replaced in an isolated calculation without mutating those values.
+
+- It uses the exact same `calculateManualDamage` routine as the main calculator, once for baseline and once for the alternate value. Results show both total hit estimates, B − A, and **all five attack-type channel contributions**. There is no magic scaling or upstream enemy data fetch.
+- A Slash hit changing *generic Physical* defense is correctly unchanged in this local model; changing its actual **Slash** defense lowers the predicted hit under the specified 376-AR example. This is a model routing invariant, **not evidence** of the competing source website's internal behavior or the actual game client's hits.
+- Every manual input edit invalidates the old A/B output; invalid field values reject the whole output, not silently repaired defaults. The optional benchmark/SEO index policy is unaffected. The independent current-game evidence workflow remains the only path for later validating real combat readings.
+- Automated tests include single-axis isolation, non-mutation, split damage, wrong-channel immunity, monotonicity, invalid inputs, stale UI changes, 375px viewport and unchanged main Calculator defaults. No paid API, login, data storage, gameplay screenshots or third-party dataset is added.
+
+Source ordering: https://eldenring.wiki.gg/wiki/Stats and https://eldenring.wiki.gg/wiki/Enemy_Stats . This implementation has **not** obtained even one independently reviewed App 1.17.2 / Regulation 1.17.3 game-client damage golden. P0 full accuracy certification remains open.

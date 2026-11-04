@@ -177,6 +177,41 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 </section>
 </aside>
 </div>
+<section class="panel damage-defense-axis" id="damage-defense-axis" aria-labelledby="damage-axis-title">
+<div class="eyebrow">Controlled input test / one enemy field only</div>
+<h2 id="damage-axis-title">What changes if I edit just one enemy Defense?</h2>
+<p>Use the <strong>current manually entered AR, motion value, buffs, selected physical attack style, all eight enemy defense/negation rows and attack rate</strong> above. This A/B tool changes <strong>only one defense field</strong> in a local copy, and keeps all other inputs identical. It makes no claims about a named enemy, a third-party website control, or actual Regulation 1.17.3 game hits.</p>
+<div class="damage-axis-controls">
+<label class="field">Change this enemy defense channel
+<select id="damage-axis-channel">
+<option value="physical">Physical (Standard attacks)</option>
+<option value="strike">Strike</option><option value="slash">Slash</option>
+<option value="pierce">Pierce</option><option value="magic">Magic</option>
+<option value="fire">Fire</option><option value="lightning">Lightning</option>
+<option value="holy">Holy</option>
+</select></label>
+<label class="field">Alternative defense, holding everything else fixed
+<input id="damage-axis-alternative" type="number" min="0" max="100000" step="0.001" value="150" inputmode="decimal"></label>
+<button class="btn" id="damage-axis-run" type="button">Compare one defense change</button>
+</div>
+<p id="damage-axis-feedback" class="note" role="status" aria-live="polite" data-state="unverified">No A/B model comparison yet. Select the exact defense channel used by the attack, or intentionally select an inactive channel to confirm the model routes it separately.</p>
+<div id="damage-axis-results" hidden>
+<div class="damage-axis-metrics" aria-label="Community-model defense sensitivity">
+<div><span>Original predicted hit</span><strong id="damage-axis-before">—</strong></div>
+<div><span>One-field-change predicted hit</span><strong id="damage-axis-after">—</strong></div>
+<div><span>Predicted change B − A</span><strong id="damage-axis-delta">—</strong></div>
+</div>
+<p id="damage-axis-context" class="note"></p>
+<div class="damage-axis-table-wrap" role="region" tabindex="0" aria-label="Five independent damage-type effects under a one-field defense change">
+<table class="datatable damage-axis-table">
+<thead><tr><th scope="col">Attack AR channel</th><th scope="col">Effective defense field</th><th scope="col">AR</th><th scope="col">Model A</th><th scope="col">Model B</th><th scope="col">B − A</th></tr></thead>
+<tbody id="damage-axis-rows"></tbody>
+</table>
+</div>
+<p id="damage-axis-boundary" class="note">These are locally calculated community-formula hypotheses. The reference site's Slash-defense-150 webpage display remains a separate unresolved source observation, and this comparison is not a replacement for original in-game hit screenshots.</p>
+</div>
+<p class="note">For the archived v1.17 source's Uchigatana four-action case, see <a href="#damage-v117-rounding-audit">the bounded rounding audit</a> and <a href="#damage-v117-source-reactivity">the website input-reactivity evidence</a>. If you have actual game screenshots, use the <a href="#damage-evidence-lab">local evidence capture</a>; a numerical match here never marks the model game-verified. Community calculation ordering reference: <a href="https://eldenring.wiki.gg/wiki/Stats" rel="noopener noreferrer" target="_blank">Eldenpedia</a>.</p>
+</section>
 <section class="panel damage-target-compare" id="damage-two-target-compare" aria-labelledby="damage-two-target-title">
 <div class="eyebrow">Target comparison / manual evidence boundary</div>
 <h2 id="damage-two-target-title">Same weapon, two enemy defense profiles</h2>
