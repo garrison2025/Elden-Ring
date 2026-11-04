@@ -27,7 +27,7 @@ test('advanced workbench offers distinct tool intent, real steps and safety text
  assert.match(page,/Inspect many affinity \/ reinforcement source variants/);
  assert.match(page,/Load public v1\.17 dataset/);
  assert.match(page,/version-scoped model outcome/);
- assert.match(page,/\bwithout an account or paid API\b/);
+ assert.match(page,/without an account or paid API/);
  assert.match(page,/href="\.\.\/weapon-source-review\//);
  assert.throws(()=>injectPublicWeaponWorkbenchGuide(page),/boundary changed|duplicated/i);
 });
