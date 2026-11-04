@@ -1,0 +1,11 @@
+# Search task gap: Weapons → Compare 2–4 → optional AR, Builds → editable character stats · 2026-11-04
+
+## What was added
+1. **/weapons/** stays a single canonical, indexable landing hub. After loading the existing bundled 487-record community catalog, a visitor can select 2–4 *distinct* candidate records (checkboxes). Selection persists across filtering, sorting, and pagination until Clear. Selection is capped at 4; users may use or leave the 5 stat inputs. There is a crawlable **Weapon Compare** destination link and a user-triggered navigation button.
+2. **/weapon-compare/** reuses the existing 2–4 exact v1.17 comparison Worker and source picker. A strictly bounded candidate handoff carries exact names and optional player-entered STR/DEX/INT/FAI/ARC only. It never guesses affinity, upgrade, weapon AR, boss damage or current-patch eligibility. After clicking Load, every name must be found as an exact source variant before an actual comparison can be run; newer catalog names may not match older source names. Existing verified comparison share links keep their independent `v=1&weapon=...&upgrade=...` format.
+3. **/builds/** now offers seven server-rendered, crawlable links to the **existing /build-planner/**. The three original validated stat examples carry their actual origin and eight attributes. The four minimum-final-level class comparisons carry the `minimumLevelClass` and their audited eight attributes. They do not select a weapon or promise a best build, and the cheapest-runes class may differ from the lowest-level class.
+
+## Search quality and safety
+The original 130 historical keyword mapping/volume remains unchanged. No 33rd page, filtered/indexed query URL, duplicated build doorway, invented item record, DLC/extra-content selection, paid API, or additional tracking is introduced. All parameterized links canonicalize to their existing base page on production. Side-by-side comparison remains v1.17 source-only and requires **explicit external source download**, not automatic on navigation; validation/provenance disclaimers remain. Browser and unit checks must assert user selection, source-value non-transfer, repeat/invalid params rejection, updated pages, and 375px no-overflow.
+
+SEO impact (rankings, CTR, indexed query volume, conversions) is **not measured** without real GSC performance data.
