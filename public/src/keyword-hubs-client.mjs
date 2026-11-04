@@ -39,26 +39,31 @@ if(page==='hub-weapons'){
    status.textContent='Use a valid maximum weight 0–100 and whole-number character stats 1–99. Unknown source fields are not zero.';
    container.replaceChildren();more.hidden=true;return;
   }
-  const knownRequirements=w=>Array.isArray(w.requirements)&&w.requirements.length===5&&
+  const conflicted=(w,field)=>Array.isArray(w.flags)&&w.flags.some(flag=>
+    field==='requirement'?/requirement.*conflict|conflict.*requirement/i.test(flag):
+    /weight.*conflict|conflict.*weight/i.test(flag));
+  const knownRequirements=w=>!conflicted(w,'requirement')&&
+    Array.isArray(w.requirements)&&w.requirements.length===5&&
     w.requirements.every(x=>Number.isInteger(x)&&x>=0&&x<=99);
+  const knownWeight=w=>Number.isFinite(w.weight)&&!conflicted(w,'weight');
   filtered=catalog.weapons.filter(x=>
    (!term||norm(x.name).includes(term)||norm(x.category).includes(term))&&
    (!family||x.category===family)&&
-   (weight===null||(Number.isFinite(x.weight)&&x.weight<=weight))&&
+   (weight===null||(knownWeight(x)&&x.weight<=weight))&&
    (!usable.checked||(knownRequirements(x)&&x.requirements.every((need,i)=>attrs[i]>=need))));
   if(sort.value==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));
   if(sort.value==='weight'||sort.value==='heavy')filtered.sort((a,b)=>{
-   const aw=Number.isFinite(a.weight)?a.weight:null,bw=Number.isFinite(b.weight)?b.weight:null;
+   const aw=knownWeight(a)?a.weight:null,bw=knownWeight(b)?b.weight:null;
    if(aw===null&&bw===null)return a.name.localeCompare(b.name);
    if(aw===null)return 1;if(bw===null)return -1;
    return (sort.value==='weight'?aw-bw:bw-aw)||a.name.localeCompare(b.name);
   });
   status.textContent=filtered.length+' matching entries of '+catalog.weapons.length+
-   ' historical community references. Usability only checks numeric one-handed requirements, not weapon movesets, patch parity or status.';
+   ' historical community references. Usability only checks numeric one-handed requirements without conflicting requirement flags, not weapon movesets, patch parity or status.';
   const subset=filtered.slice(0,visible);
   container.replaceChildren(table(['Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags'],subset.map(w=>[
    {label:w.name,href:'../weapon-database/?weapon='+encodeURIComponent(w.id)},
-   w.category,Number.isFinite(w.weight)?w.weight:'Unknown',
+   w.category,knownWeight(w)?w.weight:'Disputed / unknown',
    knownRequirements(w)?w.requirements.join(' / '):'Unknown (not zero)',
    Array.isArray(w.flags)&&w.flags.length?w.flags.join(', '):'Community reference'
   ])));
