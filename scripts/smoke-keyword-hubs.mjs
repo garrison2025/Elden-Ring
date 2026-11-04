@@ -205,6 +205,7 @@ try{
  assert.deepEqual(await evalJs('[...document.querySelectorAll("#stat-grid [data-stat]")].map(x=>Number(x.value))'),
   [15,10,10,15,10,10,10,10]);
  console.log('[SEO COMPARE/BUILD BROWSER] sourced Uchigatana+Claymore, player input, no assumed upgrades or source auto-fetch, duplicate-rejected and Wretch 11 restored.');
+ const spellLink=await evalJs('document.getElementById("build-spells-link").getAttribute("href")');
  const catalystLink=await evalJs('document.getElementById("build-catalyst-link").getAttribute("href")');
  assert.ok(catalystLink,'Build must provide explicit catalyst eligibility workflow');
  const cp=new URL(catalystLink,origin+'/build-planner/').searchParams;
@@ -222,7 +223,7 @@ try{
  await nav('/spell-scaling-calculator/?origin=Samurai&stats=30,11,21,12,30,9,8,7');
  assert.match(await evalJs('document.getElementById("hub-catalyst-build-context").textContent'),/Invalid Build link ignored/);
  assert.equal(await evalJs('document.getElementById("hub-catalyst-build-return").hidden'),true);
- const spellLink=await evalJs('document.getElementById("build-spells-link").getAttribute("href")');
+
  assert.ok(spellLink,'Build must provide explicit incantation workflow');
  const spellParams=new URL(spellLink,origin+'/build-planner/').searchParams;
  assert.equal(spellParams.get('origin'),'Wretch');
