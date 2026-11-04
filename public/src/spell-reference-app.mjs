@@ -1,7 +1,21 @@
 import {downloadV117Source} from './upstream-regulation-v117.mjs';
+import {parseSpellModelHandoff} from './spell-model-handoff.mjs';
 import {calculatePinnedV117PebbleMagic} from './v117-spell-scaling-engine.mjs';
 import {exactPublicPebbleSpell,V117_PEBBLE_STAFF_ROWS,V117_PEBBLE_ACADEMY_STAFF_ROWS,V117_PEBBLE_ACADEMY_PLUS20_ROWS} from './tarnished-v117-scoped-reference-scenes.mjs';
 const $=id=>document.getElementById(id);
+const incoming=parseSpellModelHandoff(location.search);
+if(incoming.status==='supported'){
+ const dropdown=$('spell-math-spell');
+ if([...dropdown.options].some(x=>x.value===incoming.spell)){
+  dropdown.value=incoming.spell;
+  $('spell-model-handoff-status').textContent='Selected '+incoming.spell+
+   ' from the Spells FP page. The name is a request only, not proof of a current-patch spell result. Confirm INT, catalyst, reinforcement and defense, then click Load pinned v1.17 parameters yourself.';
+ }else{
+  $('spell-model-handoff-status').textContent='Requested spell was not found in the supported local select. No choice was imported.';
+ }
+}else if(incoming.status==='invalid'){
+ $('spell-model-handoff-status').textContent='Invalid or unsupported spell in the link. No spell was preselected; choose one of seven source-scoped sorceries below.';
+}
 const referenceStaff=()=>$('spell-reference-staff').value;
 const referenceUpgrade=()=>Number($('spell-reference-upgrade').value);
 const referenceRows=()=>referenceStaff()==='Academy Glintstone Staff'?

@@ -50,6 +50,7 @@ function weaponBody(catalog){
   '<label class="hub-weapon-usable-label">Only source-confirmed usable (one-handed)<input id="hub-weapon-usable" type="checkbox"></label>'+
   ['STR','DEX','INT','FAI','ARC'].map(name=>'<label>My '+name+'<input id="hub-weapon-'+name.toLowerCase()+'" type="number" min="1" max="99" step="1" value="10"></label>').join('')+'</div>'+
   '<p>One-handed minimum-stat filter: a weapon with any missing or disputed requirement is <strong>excluded</strong> from usable-only results, never treated as having a zero requirement. Two-hand Strength and special-gameplay rules should be checked in '+link('../weapon-requirements/','Weapon Requirements')+'. Weight filtering excludes unknown weight rather than assuming zero.</p>'+
+  '<p><strong>AR next step:</strong> click Calculate source AR beside any loaded result. It forwards the exact catalog weapon name and, <em>only after you filter with or edit your own stats</em>, your five explicitly entered attributes. Upgrades and affinities are never assumed, and the next page requires an explicit pinned v1.17 source download. A catalog entry may not exist in that older source, in which case the AR calculator must show the missing-source result.</p>'+
   '<button type="button" class="btn" id="hub-weapon-load">Browse the complete local catalog</button><p id="hub-weapon-status" class="hub-status" role="status">Select the browse button to load locally bundled community references. Nothing is transmitted from your build.</p>'+
   '<div class="hub-list" id="hub-weapon-list" aria-live="polite"></div><button id="hub-weapon-more" type="button" class="btn alt" hidden>Show next 50</button>'+
   '<h3>Representative recorded weapon entries (static HTML)</h3>'+tables(['Weapon','Family','Reported weight','Source requirements'],sample,'Community reference; disputed or missing values require review before using exact calculations.'),'weapons-browse')+
@@ -112,6 +113,8 @@ function spellBody(){
   '<label>Choose a sourced spell<select id="hub-spell-name">'+names.map(([n])=>'<option>'+e(n)+'</option>').join('')+'</select></label>'+
   '<label>Current FP<input id="hub-spell-fp" type="number" min="0" max="9999" value="100" step="1" inputmode="numeric"></label>'+
   '<p id="hub-spell-result" class="hub-result" aria-live="polite">Enter a total FP budget to see casts before recovering FP.</p>'+
+  '<p><a class="btn alt" id="hub-spell-open-model" href="../spell-calculator/" rel="nofollow">Open selected sorcery in the v1.17 damage model</a></p>'+
+  '<p class="hub-subtext">The link carries <strong>only the selected supported spell name</strong>. Choose your catalyst, reinforcement and INT on the next page, then explicitly load its pinned source. This model is for the seven sorceries above, <strong>not incantations</strong>, and never treats FP cost as actual damage.</p>'+
   tables(['Sourced sorcery','INT required','FP per cast','Reference magic attack coefficient','Charged coefficient'],rows,
   'Coefficients come from the project’s source-coded v1.17 reference; they are not actual damage numbers.'),'spells-browse')+
  panel('Optional 169-entry historical spell and incantation references',

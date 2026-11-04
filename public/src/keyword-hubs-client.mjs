@@ -2,6 +2,8 @@
  * Small local UI enhancements for independently useful keyword-topic pages.
  * Never auto-fetch off-site sources or claim game-client verification.
  */
+import {makeQuickArCalculatorUrl} from './ar-workbench-navigation.mjs';
+import {makeSpellModelUrl} from './spell-model-handoff.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -28,14 +30,14 @@ if(page==='hub-weapons'){
  const status=$('hub-weapon-status'),button=$('hub-weapon-load'),more=$('hub-weapon-more');
  const maxWeight=$('hub-weapon-max-weight'),sort=$('hub-weapon-sort'),usable=$('hub-weapon-usable');
  const stats=['str','dex','int','fai','arc'].map(s=>$('hub-weapon-'+s));
- let catalog=null,visible=50,filtered=[];
+ let catalog=null,visible=50,filtered=[],statsTouched=false;
  function render(){
   if(!catalog)return;
   const term=norm(query.value),family=category.value;
   const weight=maxWeight.value.trim()===''?null:num(maxWeight.value,0,100);
   const attrs=stats.map(x=>num(x.value,1,99));
   if((maxWeight.value.trim()!==''&&weight===null)||
-    (usable.checked&&attrs.some(x=>x===null||!Number.isInteger(x)))){
+    ((usable.checked||statsTouched)&&attrs.some(x=>x===null||!Number.isInteger(x)))){
    status.textContent='Use a valid maximum weight 0–100 and whole-number character stats 1–99. Unknown source fields are not zero.';
    container.replaceChildren();more.hidden=true;return;
   }
@@ -61,11 +63,13 @@ if(page==='hub-weapons'){
   status.textContent=filtered.length+' matching entries of '+catalog.weapons.length+
    ' historical community references. Usability only checks numeric one-handed requirements without conflicting requirement flags, not weapon movesets, patch parity or status.';
   const subset=filtered.slice(0,visible);
-  container.replaceChildren(table(['Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags'],subset.map(w=>[
+  const forwarded=(usable.checked||statsTouched)?attrs:null;
+  container.replaceChildren(table(['Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags','Next step'],subset.map(w=>[
    {label:w.name,href:'../weapon-database/?weapon='+encodeURIComponent(w.id)},
    w.category,knownWeight(w)?w.weight:'Disputed / unknown',
    knownRequirements(w)?w.requirements.join(' / '):'Unknown (not zero)',
-   Array.isArray(w.flags)&&w.flags.length?w.flags.join(', '):'Community reference'
+   Array.isArray(w.flags)&&w.flags.length?w.flags.join(', '):'Community reference',
+   {label:'Calculate source AR',href:makeQuickArCalculatorUrl(w.name,forwarded)}
   ])));
   more.hidden=visible>=filtered.length;
  }
@@ -81,8 +85,11 @@ if(page==='hub-weapons'){
   }catch(err){button.disabled=false;status.textContent='Could not read local source: '+String(err.message||err).slice(0,170);}
  });
  for(const control of [query,category,maxWeight,sort,usable,...stats]){
-  control.addEventListener(control===query||control===maxWeight||stats.includes(control)?'input':'change',()=>{visible=50;render()});
-  if(stats.includes(control))control.addEventListener('change',()=>{visible=50;render()});
+  control.addEventListener(control===query||control===maxWeight||stats.includes(control)?'input':'change',()=>{
+   if(stats.includes(control))statsTouched=true;
+   visible=50;render();
+  });
+  if(stats.includes(control))control.addEventListener('change',()=>{statsTouched=true;visible=50;render()});
  }
  more.addEventListener('click',()=>{visible+=50;render()});
 }
@@ -137,6 +144,14 @@ if(page==='hub-spells'){
  const costs=Object.freeze({'Glintstone Pebble':7,'Great Glintstone Shard':12,'Swift Glintstone Shard':5,'Glintstone Arc':9,'Comet':24,'Magic Glintblade':12,'Night Comet':21});
  function update(){
   const fp=num(input.value,0,9999),cost=costs[select.value];
+  const link=$('hub-spell-open-model');
+  try{
+   link.href=makeSpellModelUrl(select.value);
+   link.hidden=false;
+  }catch{
+   link.hidden=true;
+   link.removeAttribute('href');
+  }
   if(fp===null||!cost){output.textContent='Enter a whole FP budget between 0 and 9999 and select a supported sorcery.';return;}
   if(!Number.isInteger(fp)){output.textContent='Current FP must be an integer, not a decimal.';return;}
   const casts=Math.floor(fp/cost);

@@ -12,6 +12,11 @@ import {CURRENT_REFERENCE_SAMPLES} from './current-reference-ar.mjs';
 
 const $=id=>document.getElementById(id);
 const handoff=parseArWorkbenchHandoff(location.search);
+if(handoff.weapon){
+ const five=handoff.stats?' · chosen STR/DEX/INT/FAI/ARC '+handoff.stats.join(' / '):' · no character stats were supplied';
+ $('qar-incoming-context').textContent='Requested '+handoff.weapon+five+
+  '. No data loaded: click Load public v1.17 data and confirm the exact weapon, source-defined affinity and upgrade. Some newer community weapons may be absent from the pinned source.';
+}
 const params=new URLSearchParams(location.search);
 // A return link may suggest one source-defined variant. It is only selected
 // if the loaded dataset actually contains the exact variant; never trust the
