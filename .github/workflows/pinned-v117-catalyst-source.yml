@@ -1,0 +1,23 @@
+name: Pinned v1.17 catalyst source mathematical integrity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/src/v117-catalyst-scaling.mjs'
+      - 'public/src/keyword-hubs-client.mjs'
+      - 'scripts/check-v117-catalyst-real-source.mjs'
+      - '.github/workflows/pinned-v117-catalyst-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-public-source-catalysts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independently compute 12 seal and 20 staff results using pinned public source and validate exact data coverage
+        run: node scripts/check-v117-catalyst-real-source.mjs
