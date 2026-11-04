@@ -64,7 +64,7 @@ test('tampered metadata, fake gameplay approvals, conflict suppression and missi
 });
 test('review UI renders explicit second-source evidence and preserves zero certification',()=>{
  const html=read('weapon-source-review/index.html'),app=read('src/recovered-weapon-reference-app.mjs');
- assert.match(html,/noindex,nofollow/);assert.match(html,/72 Recovered Weapon Source References/);
+ assert.match(html,/noindex,nofollow/);assert.match(html,/Elden Ring Weapon Source Audit: 72 \+0 References/);
  assert.ok(html.includes('Independent published reference'));
  assert.ok(app.includes('crosscheck.scalingGradesAsReported'));
  assert.ok(app.includes('textContent'));assert.ok(!app.includes('innerHTML'));

@@ -24,8 +24,8 @@ test('production audit validates eleven distinct titles, actual canonicals and h
   const r=await auditSearchBuild(join(root,'dist'));
   assert.equal(r.releaseMode,'full-reviewed-routes');
   assert.equal(r.reviewedPages.length,11);
-  assert.equal(r.researchIndexedPages.length,16);
-  assert.equal(r.researchWithheldPages.length,5);
+  assert.equal(r.researchIndexedPages.length,18);
+  assert.equal(r.researchWithheldPages.length,3);
   assert.equal(new Set(r.reviewedPages.map(x=>x.title)).size,11);
   assert.deepEqual(r.sections,{reviewedCards:8,researchCards:4});
   assert.ok(r.internalLinks>70);

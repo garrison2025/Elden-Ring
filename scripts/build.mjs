@@ -17,6 +17,7 @@ import {injectSmithingSeoContent} from './smithing-seo-content.mjs';
 import {injectStatSourceMilestones} from './stat-source-seo.mjs';
 import {HUB_ROUTES,renderKeywordHub} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
+import {injectPublicWeaponSourceGuide,injectPublicWeaponWorkbenchGuide} from './seo-public-weapon-audit-content.mjs';
 import {injectCombatEvidence} from './combat-evidence-panels.mjs';
 import {getCatalogCoverage,injectCatalogCoverageIntoHomepage} from './home-catalog-coverage.mjs';
 import {getCatalogEvidence,injectCatalogEvidence} from './catalog-evidence.mjs';
@@ -29,7 +30,7 @@ const root=process.cwd(),dist=path.join(root,'dist'),source=path.join(root,'publ
 const PRODUCTION_ORIGIN='https://eldenringcalculator.com';
 // Public HTML remains available at every route; only search-ready tasks enter the index.
 const RELEASE_INDEX_ROUTES=Object.freeze([
- '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator', 'about', 'privacy', 'respec-planner', 'soft-caps', 'weapon-upgrade-calculator', 'weapon-requirements', 'armor-optimizer', 'damage-calculator', 'spell-calculator', 'stat-calculator', 'updates', 'validation-status', 'weapon-ar-calculator', 'weapon-compare', 'weapon-database', 'weapons', 'armor', 'talismans', 'spells', 'great-runes', 'builds', 'spell-scaling-calculator'
+ '', 'build-planner', 'class-optimizer', 'level-rune-calculator', 'equip-load-calculator', 'about', 'privacy', 'respec-planner', 'soft-caps', 'weapon-upgrade-calculator', 'weapon-requirements', 'armor-optimizer', 'damage-calculator', 'spell-calculator', 'stat-calculator', 'updates', 'validation-status', 'weapon-ar-calculator', 'weapon-compare', 'weapon-database', 'weapon-data-workbench', 'weapon-source-review', 'weapons', 'armor', 'talismans', 'spells', 'great-runes', 'builds', 'spell-scaling-calculator'
 ]);
 if(NONINDEX_RESEARCH_ROUTES.some(x=>RELEASE_INDEX_ROUTES.includes(x)))
  throw Error('Developer-only research route accidentally index-eligible');
@@ -55,7 +56,7 @@ const homeFile=path.join(dist,'index.html');
 await writeFile(homeFile,injectCatalogCoverageIntoHomepage(await readFile(homeFile,'utf8'),coverage),'utf8');
 async function pages(dir){const arr=[];for(const entry of await readdir(dir,{withFileTypes:true})){const child=path.join(dir,entry.name);if(entry.isDirectory())arr.push(...await pages(child));else if(entry.name==='index.html')arr.push(child)}return arr}
 // These 14 pages retain scoped research CSS and visible caveats.
-// Five developer-only workspaces are deliberately noindex on production.
+// Three internal developer workspaces stay noindex on production. Two public weapon evidence/explorer tools have unique crawlable content.
 const RESEARCH_STYLE_ROUTES=Object.freeze(["armor-optimizer","damage-calculator","game-evidence-queue","spell-calculator","stat-calculator","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-source-review"]);
 const strictResearch=Object.freeze([
  'weapon-ar-lab','weapon-ar-validation','weapon-data-workbench','weapon-ar-calculator',
@@ -109,6 +110,16 @@ for(const slug of ['weapon-ar-calculator','damage-calculator']){
  const file=path.join(dist,slug,'index.html');
  await writeFile(file,injectCombatEvidence(await readFile(file,'utf8'),slug),'utf8');
 }
+// Make the advanced explorer and 72-reference conflict audit independently useful
+// even before client JavaScript: no new URLs and no third-party data downloads.
+const workbenchSeo=path.join(dist,'weapon-data-workbench','index.html');
+await writeFile(workbenchSeo,injectPublicWeaponWorkbenchGuide(
+ await readFile(workbenchSeo,'utf8')),'utf8');
+const sourceReviewSeo=path.join(dist,'weapon-source-review','index.html');
+const recoveredLedger=JSON.parse(await readFile(
+ path.join(source,'data/v117-recovered-72-reference.json'),'utf8'));
+await writeFile(sourceReviewSeo,injectPublicWeaponSourceGuide(
+ await readFile(sourceReviewSeo,'utf8'),recoveredLedger,catalog),'utf8');
 const htmlPages=await pages(dist);
 const discoveredRoutes=new Set(htmlPages.map(file=>path.relative(dist,path.dirname(file)).split(path.sep).filter(Boolean).join('/')));
 if(releaseEnabled){
