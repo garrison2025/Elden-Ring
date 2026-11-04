@@ -3,3 +3,16 @@
 
 /* History-only opt-in browser controls: touch sized and keyboard accessible. */
 .hub-controls label:has(input[type="checkbox"]){display:flex;flex-direction:row;align-items:center;gap:.65rem}.hub-controls input[type="checkbox"]{width:22px!important;min-height:22px!important;max-width:22px;flex:none;accent-color:#d2af6c}.hub-controls input:focus-visible,.hub-controls select:focus-visible{outline:2px solid #e3bf82;outline-offset:2px}
+
+/* Original search-task sections: real requirements, not fabricated tier lists. */
+.hub-seo-intent{margin:1.3rem 0}
+.hub-intent-group{margin:1.2rem 0;border:1px solid #48564e;border-radius:12px;background:#1c292a;padding:1rem;min-width:0}
+.hub-intent-group h3{margin:0 0 .5rem;color:#e9cf9c}
+.hub-intent-group .hub-table-scroll{margin:.8rem 0}
+.hub-intent-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding-left:1.5rem}
+.hub-intent-steps li{line-height:1.72;padding:.35rem .6rem;min-width:0}
+.hub-intent-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.hub-intent-compare>div{min-width:0;border:1px solid #4b5950;border-radius:12px;background:#1c282a;padding:1.1rem}
+.hub-intent-compare h3{color:#e7cc95;margin:0 0 .6rem;font-size:1.04rem}
+.hub-intent-compare p{margin:.4rem 0}
+@media(max-width:690px){.hub-intent-steps,.hub-intent-compare{grid-template-columns:1fr}.hub-intent-group{padding:.75rem}}
