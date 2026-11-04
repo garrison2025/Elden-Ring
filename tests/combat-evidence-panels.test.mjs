@@ -12,12 +12,19 @@ test('the 14 externally published 1.17.3 AR facts are inspectable, source-linked
  assert.match(html,/25827938/);assert.match(html,/Regulation 1.17.3/);
  assert.match(html,/verified in-game Regulation 1.17.3 screenshot goldens: <strong>0<\/strong>/);
  assert.match(html,/almanauts.com\/eldenring\/weapons/);
+ for(const key of ['qar-benchmark-run','qar-benchmark-status','qar-benchmark-rows'])
+  assert.equal((html.match(new RegExp('id="'+key+'"','g'))||[]).length,1);
+ assert.match(html,/Compare 14 cases to my loaded v1.17 source/);
 });
 test('four historical v1.17 website damage rows refuse universal DPS claims',()=>{
  const html=renderDamageEvidence();
- assert.equal((html.match(/<tr>/g)||[]).length,5);
+ assert.equal((html.match(/<tr>/g)||[]).length,10,'Two source scenarios of four rows each plus headers');
  for(const v of ['294','298','389','526'])assert.ok(html.includes(v));
- assert.match(html,/remain unresolved/);assert.match(html,/not.*current game accuracy/i);
+ for(const v of ['-31','-40','-47'])assert.ok(html.includes(v));
+ assert.match(html,/Slash Defense 150/);
+ assert.match(html,/source-website behavior \/ local-model disagreement/);
+ assert.match(html,/remain unresolved/);
+ assert.match(html,/not proof of any actual-game damage value/i);
 });
 test('injection includes one scoped stylesheet and refuses repeated metadata',()=>{
  for(const slug of ['weapon-ar-calculator','damage-calculator']){
