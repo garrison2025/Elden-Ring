@@ -23,8 +23,8 @@ test('accuracy dashboard and README distinguish source completeness from public 
  assert.ok(html.includes('Historical original direct-browser audit: Icerind Hatchet'));
  assert.match(md,/116 exact-input comparisons matched/);
  assert.match(md,/18 UNKNOWN/);
- assert.match(md,/29 user-task HTML routes to be indexable/);
- assert.match(md,/three developer research HTML routes are noindex and excluded from sitemap/);
+ assert.match(md,/29 user-task and public-reference HTML routes to be indexable/);
+ assert.match(md,/three developer-only research HTML routes are noindex and excluded from sitemap/);
  assert.match(md,/GSC impressions, clicks, rankings and index counts are not inferred/);
  assert.equal(other.gameClientVerified,false);
  assert.equal(armor.independentCurrentGameClientMeasurements,0);
