@@ -1,5 +1,6 @@
 import {POWER_STATS,DAMAGE_TYPES} from './weapon-ar.mjs';
 import {downloadV117Source,V117_PROVENANCE,V117_SOURCE_PAGE} from './upstream-regulation-v117.mjs';
+import {parseWeaponCompareCandidates} from './weapon-compare-candidate-handoff.mjs';
 
 const $=id=>document.getElementById(id);
 const sourceButton=$('wc-load-source');
@@ -108,6 +109,25 @@ function restoreShared(){
  const raw=location.search;
  if(raw.length>1200){
   message('Oversized comparison URL ignored. Select weapons manually.',true);return;
+ }
+ const incoming=parseWeaponCompareCandidates(raw);
+ if(incoming.status==='invalid'){
+  message('Invalid candidate selection URL. Select two to four distinct catalog weapons.',true);
+  $('wc-prefill-note').textContent='Candidate URL rejected. No source upgrade or weapon details were accepted.';
+  return;
+ }
+ if(incoming.status==='ready'){
+  if(incoming.stats)POWER_STATS.forEach((key,i)=>{statInputs[key].value=String(incoming.stats[i])});
+  while(cards.length<incoming.names.length)createCard();
+  cards.forEach((c,i)=>{
+   c.name.value=incoming.names[i];
+   c.hint.textContent='Catalog name only. Confirm the v1.17 source variant and reinforcement after loading.';
+  });
+  $('wc-prefill-note').textContent=incoming.names.length+' catalog candidate names received'+
+   (incoming.stats?' with your five chosen stats.':' without player stats; the defaults below are illustrative.')+
+   ' No affinity, upgrade level or AR was transferred. Click Load public v1.17 data, then verify exact variants.';
+  message('Candidate names prefilled. Manually load the source and confirm each weapon before comparing.');
+  return;
  }
  const p=new URLSearchParams(raw);
  const names=p.getAll('weapon'),levels=p.getAll('upgrade');
