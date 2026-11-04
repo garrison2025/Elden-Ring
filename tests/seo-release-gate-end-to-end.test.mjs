@@ -22,7 +22,7 @@ async function fixture(approved,cloudflareBranch=''){
  assert.equal(out.status,0,out.stdout+'\n'+out.stderr);
  return tmp;
 }
-test('explicitly approved public build indexes 27 user-facing pages and withholds five research pages',async()=>{
+test('explicitly approved public build indexes 29 user-facing pages and withholds three developer workspaces',async()=>{
  const tmp=await fixture(true);
  try{
   const dist=join(tmp,'dist');
@@ -44,6 +44,19 @@ test('explicitly approved public build indexes 27 user-facing pages and withhold
     assert.doesNotMatch(html,/<script type="application\/ld\+json">/,path);
    }
   }
+  assert.equal(INDEXED.length,29);
+  assert.equal(NONINDEX_RESEARCH_ROUTES.length,3);
+  for(const slug of ['weapon-data-workbench','weapon-source-review']){
+   const html=await readFile(join(dist,slug,'index.html'),'utf8');
+   assert.match(html,/<meta name="robots" content="index,follow">/);
+   assert.ok(urls.includes(site+'/'+slug+'/'));
+   assert.match(html,/<section class="panel info" id="public-/);
+  }
+  const evidence=await readFile(join(dist,'weapon-source-review/index.html'),'utf8');
+  assert.equal((evidence.match(/<tr><th scope="row">/g)||[]).length,9);
+  assert.match(evidence,/Buckler/);
+  assert.match(evidence,/Visage Shield/);
+  assert.match(evidence,/game-client verification|game-client screenshots|in-game records/);
   assert.equal(Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS).length,21);
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.researchNoindex,false);
@@ -51,16 +64,16 @@ test('explicitly approved public build indexes 27 user-facing pages and withhold
   assert.deepEqual(info.excludedFromSearchRoutes,NONINDEX_RESEARCH_ROUTES.map(url).sort());
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
-test('Cloudflare main indexes only 27 reviewed destinations without manual flag',async()=>{
+test('Cloudflare main indexes only 29 reviewed destinations without manual flag',async()=>{
  const tmp=await fixture(false,'main');
  try{
   const dist=join(tmp,'dist');
   const info=JSON.parse(await readFile(join(dist,'deployment-info.json'),'utf8'));
   assert.equal(info.releaseMode,'cloudflare-main-reviewed-routes');
-  assert.equal(info.indexedRoutes.length,27);
+  assert.equal(info.indexedRoutes.length,29);
   assert.equal(await readFile(join(dist,'_headers'),'utf8'),'');
   const sitemap=await readFile(join(dist,'sitemap.xml'),'utf8');
-  assert.equal((sitemap.match(/<loc>/g)||[]).length,27);
+  assert.equal((sitemap.match(/<loc>/g)||[]).length,29);
   for(const slug of NONINDEX_RESEARCH_ROUTES)assert.ok(!sitemap.includes(site+'/'+slug+'/')&&!sitemap.includes('https://eldenringcalculator.com/'+slug+'/'));
   assert.ok(sitemap.includes('https://eldenringcalculator.com/weapon-compare/'));
  }finally{await rm(tmp,{recursive:true,force:true})}
