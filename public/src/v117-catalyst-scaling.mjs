@@ -64,7 +64,12 @@ export function inspectPinnedV117Catalyst(root,{
   fail('Five exact player stats STR/DEX/INT/FAI/ARC (1–99) required.');
  if(!Number.isInteger(reinforcement)||reinforcement<0||reinforcement>25)
   fail('Choose a whole upgrade level 0–25.');
- const candidates=root.weapons.filter(w=>w.name===name&&w[method.flag]===true);
+ // Name case differences exist between the local historic catalog and
+ // upstream item labels (e.g. "Staff Of Loss"). Case-fold only a FULL exact
+ // item name, and reject ambiguous matches rather than guessing aliases.
+ const key=name.trim().toLocaleLowerCase('en-US');
+ const candidates=root.weapons.filter(w=>typeof w.name==='string'&&
+  w.name.toLocaleLowerCase('en-US')===key&&w[method.flag]===true);
  if(candidates.length!==1)fail('Catalyst absent/ambiguous in pinned v1.17 source.');
  const item=candidates[0];
  if(!object(item.requirements))fail('Unspecified source requirements.');
