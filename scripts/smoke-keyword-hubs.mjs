@@ -127,7 +127,7 @@ try{
    }
    assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),32);
    assert.match(await evalJs('document.getElementById("hub-catalyst-status").textContent'),/12 seals.*20 staffs/);
-   await evalJs('(()=>{const q=document.getElementById("hub-catalyst-pick");q.value=[...q.options].find(x=>x.textContent==="Finger Seal").value;document.getElementById("hub-catalyst-apply-a").click()})()');
+   await evalJs('(()=>{const q=document.getElementById("hub-catalyst-pick");q.value=[...q.options].find(x=>x.textContent==="Finger Seal").value;q.dispatchEvent(new Event("change",{bubbles:true}));document.getElementById("hub-catalyst-apply-a").click()})()');
    assert.equal(await evalJs('document.getElementById("hub-seal-name-a").value'),'Finger Seal');
    assert.equal(await evalJs('document.getElementById("hub-seal-a").value'),'');
    assert.equal(await evalJs('document.getElementById("hub-seal-b").value'),'');
