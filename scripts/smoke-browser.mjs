@@ -1965,7 +1965,7 @@ try{
  await evaluate("document.querySelector('#build-loadout-start').click()");
  await waitFor("document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]')!==null",
   'Live Build equipment planner loads exact-source combination presets');
- await evaluate("(()=>{const x=document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]');x.value='2';document.querySelector('#build-loadout-talismans .build-armor-metric-panel button').click()})()");
+ await evaluate("(()=>{const x=document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]');x.value='2';x.parentElement.querySelector('button').click()})()");
  await waitFor("document.querySelector('#build-v117-combined-talisman-reference')!==null",
   'Twice-observed Radagon and Marika Soreseal combo renders actual public Wretch profile');
  const realBuild=await evaluate("({attrs:[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>x.value),origin:document.querySelector('#origin').value,selected:document.querySelector('#build-v117-combined-talisman-reference').textContent,maximum:document.querySelector('#build-loadout-maximum').value})");
