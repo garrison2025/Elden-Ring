@@ -51,6 +51,12 @@ export function auditCurrentReferenceAr(source,{
   fail('Invalid source or current-version reference samples.');
  const seen=new Set(),errors=[],groups=new Set();
  let compared=0,matched=0;
+ const cases=[];
+ const reject=(sample,reason)=>{
+  errors.push({id:sample.id,reason});
+  cases.push({id:sample.id,referenceTotal:sample.expectedTotal,
+   sourceTotal:null,delta:null,status:reason});
+ };
  for(const sample of samples){
   if(!rec(sample)||typeof sample.id!=='string'||!/^build-[0-9]{8}-[0-9]{2,3}$/.test(sample.id)||
      seen.has(sample.id)||typeof sample.name!=='string'||!sample.name.trim()||sample.name.length>120||
@@ -63,12 +69,12 @@ export function auditCurrentReferenceAr(source,{
   const options=source.weapons.filter(w=>w?.name===sample.name &&
     (w.affinityId===0||w.affinityId===-1));
   if(options.length!==1){
-   errors.push({id:sample.id,reason:options.length?'ambiguous-neutral-affinity':'not-in-pinned-source'});
+   reject(sample,options.length?'ambiguous-neutral-affinity':'not-in-pinned-source');
    continue;
   }
   const item=options[0],raw=keys.map(k=>item.requirements?.[k]??0);
   if(raw.some((n,i)=>n!==sample.requirements[i])){
-   errors.push({id:sample.id,reason:'published-requirements-differ'});
+   reject(sample,'published-requirements-differ');
    continue;
   }
   const stats=Object.fromEntries(keys.map((k,i)=>[k,Math.max(10,sample.requirements[i])]));
@@ -80,10 +86,14 @@ export function auditCurrentReferenceAr(source,{
    if(last!==25&&last!==10)throw new RangeError('Unsupported reinforcement limit.');
    const result=calculateAr(profile,stats,{upgrade:last,twoHanded:false});
    compared++;
-   if(result.total===sample.expectedTotal)matched++;
+   const delta=result.total-sample.expectedTotal;
+   cases.push({id:sample.id,referenceTotal:sample.expectedTotal,
+    sourceTotal:result.total,delta,
+    status:delta===0?'match':'published-total-ar-differs'});
+   if(delta===0)matched++;
    else errors.push({id:sample.id,reason:'published-total-ar-differs'});
   }catch{
-   errors.push({id:sample.id,reason:'source-conversion-or-calculation-error'});
+   reject(sample,'source-conversion-or-calculation-error');
   }
  }
  return {
@@ -94,7 +104,7 @@ export function auditCurrentReferenceAr(source,{
   benchmarkCount:samples.length,
   uniqueWeaponNames:groups.size,
   compared,matched,failed:samples.length-matched,
-  failures:errors,allMatched:matched===samples.length,
+  cases,failures:errors,allMatched:matched===samples.length,
   sourceVersionCompared:sourceVersion,
   parameterVersionExactMatch:sourceVersion===CURRENT_REFERENCE_VERSION,
   currentGameScreenshotCount:0,

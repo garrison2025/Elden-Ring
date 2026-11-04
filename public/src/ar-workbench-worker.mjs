@@ -10,6 +10,7 @@ import {recheckUnreviewedArDraft} from './ar-observation-recheck.mjs';
 import {calculateStatInvestmentSensitivity} from './ar-stat-sensitivity.mjs';
 import {createLocalArValidationPlan} from './ar-game-validation-plan.mjs';
 import {recheckUnreviewedArBatch} from './ar-observation-batch-recheck.mjs';
+import {auditCurrentReferenceAr} from './current-reference-ar.mjs';
 
 /**
  * Worker holds the loaded JSON only in memory, not in localStorage, caches,
@@ -48,6 +49,13 @@ self.onmessage=event=>{
       gameVersion:version,sourceReference:reference,maxExamples:40,
       onProgress:progress=>self.postMessage({op:'audit-progress',progress})})});
     break;
+   case 'current-reference-benchmark':{
+    if(!source||synthetic||version!=='1.17')
+     throw new RangeError('Current-reference cross-source audit needs exactly the pinned v1.17 source, never demo/user data.');
+    const report=auditCurrentReferenceAr(source,{sourceVersion:version,sourceReference:reference});
+    self.postMessage({op:'current-reference-benchmark-result',requestId:m.requestId,report});
+    break;
+   }
    case 'math-audit':
     if(!source)throw new RangeError('Import a local regulation JSON file first.');
     self.postMessage({op:'math-audit-complete',report:auditRawMathParity(source,{

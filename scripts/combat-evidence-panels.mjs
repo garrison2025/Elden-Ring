@@ -5,6 +5,7 @@
 import {CURRENT_REFERENCE_SAMPLES,CURRENT_REFERENCE_BUILD,CURRENT_REFERENCE_VERSION,CURRENT_REFERENCE_URL}
  from '../public/src/current-reference-ar.mjs';
 import {compareV117FourUchiActionHits} from '../public/src/v117-four-uchi-real-moves.mjs';
+import {auditV117FourActionRounding} from '../public/src/damage-v117-four-action-rounding-audit.mjs';
 const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const link=(u,label)=>'<a href="'+e(u)+'" target="_blank" rel="noopener noreferrer">'+e(label)+'</a>';
 const official='https://www.bandainamcoent.com/news/elden-ring-tarnished-edition-patch-1-17-2';
@@ -29,19 +30,38 @@ export function renderWeaponArEvidence(){
  link(CURRENT_REFERENCE_URL,'Source: 1.17.3 public weapon table')+'.</p>'+
  table(['Weapon','Five-stat minimum/baseline','Published full-upgrade AR'],rows)+
  '<p>Compare these exact conditions with the opt-in v1.17 source calculator above before using the result. A benchmark mismatch is a signal for a source-version or formula investigation; matches alone cannot certify current game coverage.</p>'+
+ '<div class="combat-evidence-actions"><button class="btn" id="qar-benchmark-run" type="button" disabled>Compare 14 cases to my loaded v1.17 source</button>'+
+ '<p id="qar-benchmark-status" class="hub-status" role="status" aria-live="polite">Load the pinned v1.17 reference source above to enable the cross-version benchmark. No game-client observations are available.</p></div>'+
+ '<div id="qar-benchmark-results" class="combat-evidence-scroll" hidden><table class="combat-evidence-table"><caption>Source-vs-source comparison — never current-game certification</caption><thead><tr><th>Weapon</th><th>Published 1.17.3 AR</th><th>Pinned 1.17 source AR</th><th>Delta</th><th>Comparison status</th></tr></thead><tbody id="qar-benchmark-rows"></tbody></table></div>'+
  warning+'</section>';
 }
 export function renderDamageEvidence(){
  const d=compareV117FourUchiActionHits();
- if(d.cases.length!==4||!d.targetDefenseInputBehaviorUnresolved||d.sourceDpsMatch!==false)
-  throw Error('Historical damage evidence changed; re-review required');
+ const baseline=auditV117FourActionRounding({displayedPhysicalDefense:100,modelSlashDefense:100});
+ const changed=auditV117FourActionRounding({displayedPhysicalDefense:100,modelSlashDefense:150});
+ if(d.cases.length!==4||!d.targetDefenseInputBehaviorUnresolved||d.sourceDpsMatch!==false||
+  baseline.stagedRoundedMatches!==4||baseline.continuousRoundedMatches!==3||
+  !changed.hasFreshSlash150SiteObservation||changed.stagedRoundedMatches!==0||
+  changed.sameInputGameClientVerified!==false)
+  throw Error('Published website behavior changed; re-review before claiming model parity');
  return '<section class="panel combat-evidence" id="combat-reference-coverage">'+
- '<h2>Damage formula evidence: four bounded website observations</h2>'+header+
- '<p>Four archived <strong>Tarnished.dev v1.17 WEBSITE</strong> Uchigatana +25 Standard one-handed hit results were reproduced numerically with a local integer motion-stage calculation. STR 15, DEX 20; do not generalize to all hit types, targets, timings, DPS or Regulation 1.17.3.</p>'+
- table(['Historical one-handed action','MV (%)','v1.17 reference website hit','Local stage-rounded hit'],
- d.cases.map(x=>[x.name,x.mv,x.site,x.local]))+
- '<p>The local comparison rounds AR × MV/100 before the source-derived defense function. These four matches do <strong>not</strong> establish the website internal rounding sequence or current game accuracy. Generic Physical Defense changes on the source website did not affect those four displayed hits; selected Slash channel semantics, independent frame timing and DPS remain unresolved. '+
- link('https://github.com/garrison2025/Elden-Ring/actions/runs/41379244818','Two-browser historical source evidence')+'.</p>'+warning+'</section>';
+ '<h2>Damage model: reproduced website hits and a conflicting defense control</h2>'+header+
+ '<p><strong>Scenario A — archived v1.17 site, Slash Defense 100:</strong> Uchigatana +25 Standard, one-handed, STR 15 / DEX 20, displayed AR 376, four moves. The local model with motion-stage integer rounding agrees on all four displayed website hits; continuous rounding agrees on only three. Neither is independently verified current-game damage.</p>'+
+ table(['Attack','MV (%)','Archived site hit','Continuous local rounded','Integer-motion-stage local'],
+ baseline.rows.map(x=>[x.action,x.motionValue,x.publishedSiteHit,
+  x.manualModelDisplayedInteger,x.stagedModelDisplayedInteger]))+
+ '<p><strong>Scenario B — independently repeated v1.17 site, Slash Defense 150:</strong> a fresh two-browser source observation still displayed the <em>same</em> four hits as Scenario A. Our local defense model predicts lower hits. This is a reproducible <strong>source-website behavior / local-model disagreement</strong>, not proof of any actual-game damage value. We must not silently claim that changing the source website’s Slash field changed the displayed results.</p>'+
+ table(['Attack','Observed website hit (Slash 150)','Local staged model','Model minus website'],
+ changed.rows.map(x=>[x.action,x.publishedSiteHit,x.stagedModelDisplayedInteger,
+   (x.stagedDeltaVsSite>0?'+':'')+x.stagedDeltaVsSite]))+
+ '<p>Scenario A: '+baseline.stagedRoundedMatches+'/4 staged matches, '+
+ baseline.continuousRoundedMatches+'/4 continuous matches. Scenario B: '+
+ changed.stagedRoundedMatches+'/4 staged matches, deltas -31 / -31 / -40 / -47. '+
+ 'The source website’s actual defense-control wiring, current Regulation 1.17.3 in-game damage, move timing and DPS remain unresolved. Do not “fix” the calculator from this ambiguous external-site display alone. '+
+ link(baseline.evidenceLink,'Scenario A reproducible source record')+' · '+
+ link(changed.evidenceLink,'Scenario B fresh two-browser source record')+
+ '. See the interactive per-defense research section above for input details and source limitations.</p>'+
+ warning+'</section>';
 }
 export function injectCombatEvidence(html,slug){
  if(!['weapon-ar-calculator','damage-calculator'].includes(slug))

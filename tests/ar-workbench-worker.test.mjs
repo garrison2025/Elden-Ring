@@ -140,3 +140,19 @@ test('worker resolves source-defined base weapon to actual affinity variants and
  assert.equal(response.op,'family-results');assert.equal(response.result.found,false);
  assert.equal(command({op:'clear'}).op,'cleared');
 });
+
+test('current-version published AR benchmark cannot run on synthetic or unverified imports',()=>{
+ command({op:'clear'});
+ let a=command({op:'current-reference-benchmark',requestId:345});
+ assert.equal(a.op,'error');assert.equal(a.phase,'current-reference-benchmark');
+ a=command({op:'demo'});
+ assert.equal(a.op,'loaded');
+ a=command({op:'current-reference-benchmark',requestId:346});
+ assert.equal(a.op,'error');assert.match(a.message,/pinned v1.17/);
+ a=command({op:'load',text:JSON.stringify(data()),version:'local-unverified',
+  reference:'User generated JSON'});
+ assert.equal(a.op,'loaded');
+ a=command({op:'current-reference-benchmark',requestId:347});
+ assert.equal(a.op,'error');assert.match(a.message,/pinned v1.17/);
+ command({op:'clear'});
+});

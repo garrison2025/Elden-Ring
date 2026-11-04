@@ -7,3 +7,10 @@
 .combat-evidence-table th,.combat-evidence-table td{padding:.8rem;border-bottom:1px solid #3d4643;text-align:left;font-size:.84rem}
 .combat-evidence-table thead{background:#242c29}
 .combat-evidence-warning{padding:1rem;background:#292820;border-left:3px solid #d8b776;border-radius:6px;color:#e2d9c8}
+
+/* User-triggered local Web Worker AR comparison: keyboard, mobile and reduced-motion safe. */
+.combat-evidence-actions{margin:1.25rem 0}
+.combat-evidence-actions button{min-height:44px;max-width:100%}
+.combat-evidence-actions p{padding:.8rem 1rem;border-left:3px solid #d3b074;background:#222b29;border-radius:4px}
+.combat-evidence-table caption{caption-side:bottom;text-align:left;padding:.7rem 1rem;font-size:.8rem}
+.combat-evidence-scroll[hidden]{display:none}

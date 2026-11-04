@@ -174,6 +174,7 @@ async function main(){
   benchmarkCount:current.benchmarkCount,
   compared:current.compared,matched:current.matched,
   failed:current.failed,failures:current.failures,
+  cases:current.cases,
   allMatched:current.allMatched,gameClientVerified:false,
   screenshotEvidenceCount:0,releaseGatePassed:false,
   olderSourceFullPatchParityVerified:false
@@ -183,6 +184,10 @@ async function main(){
  console.log('[CURRENT 1.17.3 CROSS-SOURCE] checked='+current.benchmarkCount+
   ' matched='+current.matched+' failed='+current.failed+
   ' evidence=independent game-param-derived website, NOT real-game screenshot.');
+ // Expose individual mismatch IDs in CI logs, NOT third-party raw regulations.
+ // Never turn a public source agreement into a current-game-client claim.
+ console.log('[CURRENT 1.17.3 SOURCE DIFFERENCES] '+
+  JSON.stringify(current.cases.filter(row=>row.status!=='match')));
  if(!current.allMatched)
   console.warn('[CURRENT 1.17.3 CROSS-SOURCE] Informational only: different regulation/build, NOT a v1.17 comparator blocker. Current user policy does NOT require game-client or 1.17.3 evidence.');
  // First live-site candidate: captured once, but repeated public fetches returned

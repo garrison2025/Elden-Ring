@@ -1457,6 +1457,30 @@ try{
   await waitFor("document.querySelector('#qar-onehand')?.textContent==='172'",
    'Real pinned v1.17 source AR matches verified Tarnished.dev Uchigatana Standard +0 40/40');
 
+  // Same actual pinned third-party 1.17 source, independent 1.17.3 PUBLIC
+  // site comparisons. This is NOT a current-game-client measurement.
+  assert.equal(await evaluate("document.querySelector('#qar-benchmark-run').disabled"),false,
+   'Source-only 14-case comparison is enabled only after pinned v1.17 load');
+  await evaluate("document.querySelector('#qar-benchmark-run').click()");
+  await waitFor("document.querySelector('#qar-benchmark-results')?.hidden===false&&document.querySelectorAll('#qar-benchmark-rows tr').length===14",
+   'Actual pinned v1.17 Worker must publish all 14 numerical benchmark deltas');
+  const currentBenchmark=await evaluate("({summary:document.querySelector('#qar-benchmark-status').textContent,rows:[...document.querySelectorAll('#qar-benchmark-rows tr')].map(tr=>[...tr.children].map(td=>td.textContent))})");
+  assert.match(currentBenchmark.summary,/11\/14 published reference totals agree/);
+  assert.match(currentBenchmark.summary,/3 differ or cannot be calculated/);
+  assert.equal(currentBenchmark.rows.length,14);
+  assert.equal(currentBenchmark.rows.filter(x=>x[4]==='Website figures agree').length,11);
+  const conflicting=new Map(currentBenchmark.rows.filter(x=>x[4]!=='Website figures agree').map(x=>[x[0],x]));
+  for(const [name,reference,older,delta] of [
+   ["Rellana's Twin Blades",'700','702','+2'],
+   ['Treespear','611','612','+1'],
+   ['Ancient Meteoric Ore Greatsword','717','718','+1']]){
+   const row=conflicting.get(name);
+   assert.deepEqual(row?.slice(1,4),[reference,older,delta],
+    'Current publicly referenced mismatch must stay visible: '+name);
+  }
+  assert.match(currentBenchmark.summary,/NOT 1\.17\.3 game-client screenshots/);
+  console.log('[REAL AR 1.17 vs 1.17.3 PUBLIC SOURCE] 11/14 agree; Rellana +2, Treespear +1, Ancient Meteoric Ore +1, all current-game screenshot proofs withheld.');
+
   await evaluate("document.querySelector('#qar-upgrades-run').click()");
   await waitFor("document.querySelectorAll('#qar-upgrades-rows tr').length===26",
    'Real Standard Uchigatana source has supported +0..+25 upgrade levels');

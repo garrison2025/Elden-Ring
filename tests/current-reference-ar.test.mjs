@@ -43,16 +43,22 @@ test('independent current-version benchmark uses full source pipeline and refuse
  assert.equal(result.releaseGatePassed,false);
  assert.equal(result.currentGameScreenshotCount,0);
  assert.equal(result.sourceDataExported,false);
+ assert.deepEqual(result.cases,[{id:fixture().id,referenceTotal:136,
+  sourceTotal:136,delta:0,status:'match'}]);
  assert.ok(!JSON.stringify(result).includes('Invented AR Test'));
 });
 test('unmatched source record, requirements drift and wrong attack power fail closed',()=>{
  const src=source(),base=fixture();
- assert.deepEqual(auditCurrentReferenceAr(src,{samples:[{...base,name:'Untracked'}]}).failures,
-  [{id:base.id,reason:'not-in-pinned-source'}]);
+ const missing=auditCurrentReferenceAr(src,{samples:[{...base,name:'Untracked'}]});
+ assert.deepEqual(missing.failures,[{id:base.id,reason:'not-in-pinned-source'}]);
+ assert.deepEqual(missing.cases,[{id:base.id,referenceTotal:136,
+  sourceTotal:null,delta:null,status:'not-in-pinned-source'}]);
  assert.deepEqual(auditCurrentReferenceAr(src,{samples:[{...base,requirements:[39,20,0,0,0]}]}).failures,
   [{id:base.id,reason:'published-requirements-differ'}]);
- assert.deepEqual(auditCurrentReferenceAr(src,{samples:[{...base,expectedTotal:135}]}).failures,
-  [{id:base.id,reason:'published-total-ar-differs'}]);
+ const different=auditCurrentReferenceAr(src,{samples:[{...base,expectedTotal:135}]});
+ assert.deepEqual(different.failures,[{id:base.id,reason:'published-total-ar-differs'}]);
+ assert.deepEqual(different.cases,[{id:base.id,referenceTotal:135,
+  sourceTotal:136,delta:1,status:'published-total-ar-differs'}]);
 });
 test('duplicate sample IDs and malformed evidence fail before publication',()=>{
  const f=fixture();
@@ -74,4 +80,17 @@ test('ambiguous neutral-source rows and incomplete reinforcement are counted as 
  assert.equal(b.failed,1);
  assert.equal(b.allMatched,false);
  assert.equal(b.gameClientVerified,false);
+});
+
+test('per-case current reference audit never leaks player/source records or invents game proof',()=>{
+ const reference=fixture();
+ const result=auditCurrentReferenceAr(source(),{samples:[reference],
+  sourceVersion:'1.17',sourceReference:'pinned synthetic data'});
+ assert.equal(result.cases.length,1);
+ assert.equal(result.cases[0].status,'match');
+ assert.equal(result.gameClientVerified,false);
+ assert.equal(result.currentGameScreenshotCount,0);
+ assert.equal(result.parameterVersionExactMatch,false);
+ assert.ok(!Object.hasOwn(result.cases[0],'name'));
+ assert.ok(!Object.hasOwn(result.cases[0],'gameClientVerified'));
 });
