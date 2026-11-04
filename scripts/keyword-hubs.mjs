@@ -113,7 +113,7 @@ function spellBody(){
   '<label>Choose a sourced spell<select id="hub-spell-name">'+names.map(([n])=>'<option>'+e(n)+'</option>').join('')+'</select></label>'+
   '<label>Current FP<input id="hub-spell-fp" type="number" min="0" max="9999" value="100" step="1" inputmode="numeric"></label>'+
   '<p id="hub-spell-result" class="hub-result" aria-live="polite">Enter a total FP budget to see casts before recovering FP.</p>'+
-  '<p><a class="btn alt" id="hub-spell-open-model" href="../spell-calculator/" rel="nofollow">Open selected sorcery in the v1.17 damage model</a></p>'+
+  '<p><a class="btn alt" id="hub-spell-open-model" href="../spell-calculator/">Open selected sorcery in the v1.17 damage model</a></p>'+
   '<p class="hub-subtext">The link carries <strong>only the selected supported spell name</strong>. Choose your catalyst, reinforcement and INT on the next page, then explicitly load its pinned source. This model is for the seven sorceries above, <strong>not incantations</strong>, and never treats FP cost as actual damage.</p>'+
   tables(['Sourced sorcery','INT required','FP per cast','Reference magic attack coefficient','Charged coefficient'],rows,
   'Coefficients come from the project’s source-coded v1.17 reference; they are not actual damage numbers.'),'spells-browse')+

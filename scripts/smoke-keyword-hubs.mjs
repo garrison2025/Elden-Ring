@@ -32,7 +32,7 @@ let ws=null,serial=0;const pending=new Map();
 const vitalsSource="(()=>{const m=window.__lab={lcp:null,cls:0,inp:null,events:0,unsupported:[]};const obs=(type,cb,opts={})=>{try{if(!PerformanceObserver.supportedEntryTypes.includes(type)){m.unsupported.push(type);return;}new PerformanceObserver(list=>list.getEntries().forEach(cb)).observe({type,buffered:true,...opts});}catch{m.unsupported.push(type)}};obs('largest-contentful-paint',e=>m.lcp=e.startTime);obs('layout-shift',e=>{if(!e.hadRecentInput)m.cls+=e.value});obs('event',e=>{if(e.interactionId>0){m.events++;m.inp=Math.max(m.inp||0,e.duration)}},{durationThreshold:16});})();";
 function send(method,params={}){return new Promise((yes,no)=>{const id=++serial;const timer=setTimeout(()=>{pending.delete(id);no(Error('CDP timeout '+method))},18000);pending.set(id,{yes,no,timer});ws.send(JSON.stringify({id,method,params}));});}
 async function evalJs(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser eval failed '+(r.exceptionDetails.text||''));return r.result?.value;}
-async function nav(path){await send('Page.navigate',{url:origin+path});for(let i=0;i<120;i++){if(await evalJs('document.readyState==="complete"&&location.pathname==='+JSON.stringify(path)))return;await sleep(100);}throw Error('Page load timeout '+path);}
+async function nav(path){const target=new URL(path,origin);await send('Page.navigate',{url:target.href});for(let i=0;i<120;i++){if(await evalJs('document.readyState==="complete"&&location.pathname==='+JSON.stringify(target.pathname)+'&&location.search==='+JSON.stringify(target.search)))return;await sleep(100);}throw Error('Page load timeout '+path);}
 async function click(selector){const coords=await evalJs('(()=>{const el=document.querySelector('+JSON.stringify(selector)+');if(!el)return null;el.scrollIntoView({block:"center",behavior:"instant"});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()');assert.ok(coords,'Missing click target '+selector);for(const [type,button,clickCount] of [['mouseMoved','none',0],['mousePressed','left',1],['mouseReleased','left',1]])await send('Input.dispatchMouseEvent',{type,...coords,button,clickCount});}
 try{
  const endpoint=await waitForChromePage({profile,readText:readFile,request:fetch,getExitReason:()=>child.exitCode!==null?'Chrome exited '+child.exitCode:null});
@@ -41,6 +41,7 @@ try{
  await send('Page.enable');await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});await send('Page.addScriptToEvaluateOnNewDocument',{source:vitalsSource});
  const paths=['/weapons/','/armor/','/talismans/','/spells/','/great-runes/','/builds/','/spell-scaling-calculator/'];
  const checks=[];
+ let weaponHandoff=null,spellHandoff=null;
  for(const path of paths){
   await nav(path);await sleep(550);
   const h1=await evalJs('document.querySelector("h1")?.textContent||""');
@@ -61,6 +62,13 @@ try{
    assert.match(await evalJs('document.getElementById("hub-weapon-status").textContent'),/matching entries/);
    await evalJs('(()=>{for(const [id,value] of [["hub-weapon-str","11"],["hub-weapon-dex","15"]]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}})()');
    assert.ok(await evalJs('document.querySelectorAll("#hub-weapon-list tbody tr").length')>=1,'Stat-eligible Uchigatana should remain visible');
+   weaponHandoff=await evalJs('document.querySelector("#hub-weapon-list tbody tr td:last-child a")?.getAttribute("href")');
+   assert.ok(weaponHandoff?.startsWith('../weapon-ar-calculator/?'),'Actual catalog weapon AR handoff');
+   const wParams=new URL(weaponHandoff,origin+'/weapons/').searchParams;
+   assert.equal(wParams.get('weapon'),'Uchigatana');
+   assert.equal(wParams.get('player'),'11,15,10,10,10','Only explicitly entered five attributes forwarded');
+   assert.equal(wParams.has('upgrade'),false);
+   assert.equal(wParams.has('variant'),false);
    await evalJs('(()=>{const el=document.getElementById("hub-weapon-max-weight");el.value="1";el.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.equal(await evalJs('document.querySelectorAll("#hub-weapon-list tbody tr").length'),0,'Weight filter must exclude over-budget weapons');
   }else if(path==='/armor/'){
@@ -79,6 +87,9 @@ try{
    assert.equal(await evalJs('document.querySelectorAll("#hub-spell-name option").length'),7);
    await evalJs('(()=>{const x=document.getElementById("hub-spell-name");x.value="Comet";x.dispatchEvent(new Event("change",{bubbles:true}));})()');
    assert.match(await evalJs('document.getElementById("hub-spell-result").textContent'),/4 complete casts from 100 FP/);
+   spellHandoff=await evalJs('document.getElementById("hub-spell-open-model")?.getAttribute("href")');
+   assert.equal(new URL(spellHandoff,origin+'/spells/').searchParams.get('spell'),'Comet');
+   assert.equal(new URL(spellHandoff,origin+'/spells/').searchParams.has('fp'),false);
    assert.equal(await evalJs('document.getElementById("hub-spell-roster-query").disabled'),true);
    assert.equal(await evalJs('document.getElementById("hub-spell-roster-load").disabled'),false);
    assert.equal(await evalJs('document.querySelectorAll("#hub-spell-roster-list tbody tr").length'),0,
@@ -102,6 +113,25 @@ try{
    'Mobile keyword hub document overflow: '+path+' '+JSON.stringify(viewport));
   checks.push({path,h1,viewport});console.log('[KEYWORD HUB SMOKE] '+JSON.stringify(checks.at(-1)));
  }
+ // Verify both user-chosen destinations are preselected without auto-fetching
+ // the historical source or asserting current-game combat parity.
+ await nav('/weapon-ar-calculator/'+new URL(weaponHandoff,origin+'/weapons/').search);
+ assert.match(await evalJs('document.getElementById("qar-incoming-context").textContent'),/Requested Uchigatana/);
+ assert.match(await evalJs('document.getElementById("qar-incoming-context").textContent'),/11 \/ 15 \/ 10 \/ 10 \/ 10/);
+ assert.equal(await evalJs('document.getElementById("qar-workspace").hidden'),true);
+ assert.equal(await evalJs('document.getElementById("qar-load-source").disabled'),false);
+ assert.equal(await evalJs('document.getElementById("qar-str").value'),'11');
+ await nav('/spell-calculator/'+new URL(spellHandoff,origin+'/spells/').search);
+ assert.equal(await evalJs('document.getElementById("spell-math-spell").value'),'Comet');
+ assert.match(await evalJs('document.getElementById("spell-model-handoff-status").textContent'),/Selected Comet from the Spells FP page/);
+ assert.equal(await evalJs('document.getElementById("spell-math-damage").textContent'),'—');
+ assert.equal(await evalJs('document.getElementById("spell-load-math").disabled'),false);
+ await nav('/spell-calculator/?spell=Black%20Flame');
+ assert.equal(await evalJs('document.getElementById("spell-math-spell").value'),'Glintstone Pebble');
+ assert.match(await evalJs('document.getElementById("spell-model-handoff-status").textContent'),/Invalid or unsupported spell/);
+ await nav('/spell-calculator/?spell=Comet&spell=Night%20Comet');
+ assert.match(await evalJs('document.getElementById("spell-model-handoff-status").textContent'),/Invalid or unsupported spell/);
+ console.log('[SEO TOOL HANDOFF BROWSER] weapon and five attributes prefilled; Comet preselected; bad spell rejected; no source auto-fetch.');
  await mkdir('.audit',{recursive:true});
  await writeFile('.audit/keyword-hub-smoke.json',JSON.stringify({scope:'Local Chromium mobile 375px, seven browser journeys, source-limited and preview-noindex; no external datasets fetched',revision:process.env.GITHUB_SHA||null,checkedAt:new Date().toISOString(),checks},null,2)+'\n');
  console.log('[KEYWORD HUB SMOKE] PASS: all seven mobile keyword hubs, user-visible workflows and no overflowing document.');
