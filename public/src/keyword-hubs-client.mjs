@@ -113,6 +113,83 @@ if(page==='hub-spells'){
  }
  select.addEventListener('change',update);input.addEventListener('input',update);update();
 }
+
+/* All optional source browsing is user-initiated; never fetch on page load.
+ * Untrusted source values are rendered only through textContent.
+ */
+if(page==='hub-talismans'){
+ const load=$('hub-talisman-roster-load'),status=$('hub-talisman-roster-status');
+ const q=$('hub-talisman-roster-query'),list=$('hub-talisman-roster-list'),more=$('hub-talisman-roster-more');
+ let rows=null,visible=40;
+ function render(){
+  if(!rows)return;
+  const term=norm(q.value);
+  const found=rows.filter(x=>!term||norm(x.name).includes(term)||norm(x.effect).includes(term));
+  status.textContent=found.length+' of '+rows.length+' historical community references. Textual effects are NOT verified numeric stacking mechanics.';
+  list.replaceChildren(table(['Talisman','Source-described effect'],found.slice(0,visible).map(x=>[
+   x.name,x.effect??'Unknown; not assumed to be zero'
+  ])));
+  more.hidden=visible>=found.length;
+ }
+ load.addEventListener('click',async()=>{
+  load.disabled=true;status.textContent='Fetching the pinned community list after your click…';
+  try{
+   const {loadCommunityRoster}=await import('./optional-community-rosters.mjs');
+   rows=(await loadCommunityRoster('talismans',fetch)).records;
+   q.disabled=false;load.hidden=true;render();
+  }catch(error){load.disabled=false;status.textContent='Community list unavailable: '+String(error.message||error).slice(0,160);}
+ });
+ q.addEventListener('input',()=>{visible=40;render()});
+ more.addEventListener('click',()=>{visible+=40;render()});
+}
+if(page==='hub-spells'){
+ const load=$('hub-spell-roster-load'),status=$('hub-spell-roster-status'),list=$('hub-spell-roster-list'),more=$('hub-spell-roster-more');
+ const q=$('hub-spell-roster-query'),type=$('hub-spell-roster-type'),max=$('hub-spell-roster-max-fp');
+ const cast=$('hub-spell-roster-castable'),stats=['int','fai','arc'].map(s=>$('hub-spell-roster-'+s));
+ let rows=null,visible=40;
+ function render(){
+  if(!rows)return;
+  const term=norm(q.value);
+  const limit=max.value.trim()===''?null:num(max.value,0,999);
+  const chosen=stats.map(x=>num(x.value,1,99));
+  if((max.value.trim()!==''&&(limit===null||!Number.isInteger(limit)))||
+    (cast.checked&&chosen.some(v=>v===null||!Number.isInteger(v)))){
+   status.textContent='Enter whole-number FP 0–999 and valid INT, FAI, ARC stats 1–99. Missing requirements are unknown, not zero.';
+   list.replaceChildren();more.hidden=true;return;
+  }
+  const found=rows.filter(x=>(!term||norm(x.name).includes(term))&&
+   (!type.value||x.kind===type.value)&&(limit===null||(x.fp!==null&&x.fp<=limit))&&
+   (!cast.checked||(x.requirements&&chosen[0]>=x.requirements.int&&
+     chosen[1]>=x.requirements.fai&&chosen[2]>=x.requirements.arc)));
+  status.textContent=found.length+' of '+rows.length+' historical entries; missing requirements excluded from castable-only results. Not Regulation 1.17.3 verified.';
+  list.replaceChildren(table(['Spell','Family','Historical FP','Memory slots','INT / FAI / ARC','Current reference status'],found.slice(0,visible).map(x=>[
+   x.name,x.kind==='sorceries'?'Sorcery':'Incantation',x.fp??'Unknown',x.slots??'Unknown',
+   x.requirements?[x.requirements.int,x.requirements.fai,x.requirements.arc].join(' / '):'Unknown (not 0)',
+   x.currentReferenceFpConflict?
+    'FP CONFLICT: historical '+x.currentReferenceFpConflict.communityFp+
+     ', published 1.17.3 '+x.currentReferenceFpConflict.public1173Fp:
+    'Not independently game-client checked'
+  ])));
+  more.hidden=visible>=found.length;
+ }
+ load.addEventListener('click',async()=>{
+  load.disabled=true;status.textContent='Fetching the two pinned community rosters at your request…';
+  try{
+   const {loadCommunityRoster}=await import('./optional-community-rosters.mjs');
+   const [a,b]=await Promise.all([loadCommunityRoster('sorceries',fetch),loadCommunityRoster('incantations',fetch)]);
+   rows=[...a.records,...b.records];
+   if(rows.length!==169)throw Error('Source count is not the documented 169');
+   for(const element of [q,type,max,cast,...stats])element.disabled=false;
+   load.hidden=true;render();
+  }catch(error){load.disabled=false;status.textContent='Community roster unavailable: '+String(error.message||error).slice(0,170);}
+ });
+ for(const el of [q,type,max,cast,...stats]){
+  el.addEventListener('change',()=>{visible=40;render()});
+  if(el!==cast)el.addEventListener('input',()=>{visible=40;render()});
+ }
+ more.addEventListener('click',()=>{visible+=40;render()});
+}
+
 if(page==='hub-great-runes'){
  const inputs=[...document.querySelectorAll('[data-rune-stat]')],active=$('hub-rune-active'),output=$('hub-rune-output');
  const labels=['VIG','MND','END','STR','DEX','INT','FAI','ARC'];
