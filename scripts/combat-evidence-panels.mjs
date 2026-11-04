@@ -29,10 +29,10 @@ export function renderWeaponArEvidence(){
  '. They are external website readings, not in-game screenshots or a universal pass rate. Five-stat input order is STR / DEX / INT / FAI / ARC; every attribute is at least 10, including non-required attributes. '+
  link(CURRENT_REFERENCE_URL,'Source: 1.17.3 public weapon table')+'.</p>'+
  table(['Weapon','Five-stat minimum/baseline','Published full-upgrade AR'],rows)+
- '<p>Compare these exact conditions with the opt-in v1.17 source calculator above before using the result. A benchmark mismatch is a signal for a source-version or formula investigation; matches alone cannot certify current game coverage.</p>'+
+ '<p>Two different formula policies are compared after you explicitly load the pinned v1.17 source. The historical public-site engine floors the <strong>sum of unrounded damage elements</strong>. A separately published Regulation 1.17.3 site describes flooring <strong>each damage type before adding</strong>. Showing both is a diagnostic: it does not license a global formula change or certify current-game AR.</p>'+
  '<div class="combat-evidence-actions"><button class="btn" id="qar-benchmark-run" type="button" disabled>Compare 14 cases to my loaded v1.17 source</button>'+
  '<p id="qar-benchmark-status" class="hub-status" role="status" aria-live="polite">Load the pinned v1.17 reference source above to enable the cross-version benchmark. No game-client observations are available.</p></div>'+
- '<div id="qar-benchmark-results" class="combat-evidence-scroll" hidden><table class="combat-evidence-table"><caption>Source-vs-source comparison — never current-game certification</caption><thead><tr><th>Weapon</th><th>Published 1.17.3 AR</th><th>Pinned 1.17 source AR</th><th>Delta</th><th>Comparison status</th></tr></thead><tbody id="qar-benchmark-rows"></tbody></table></div>'+
+ '<div id="qar-benchmark-results" class="combat-evidence-scroll" hidden><table class="combat-evidence-table"><caption>Two explicit rounding policies and a public reference. Not game-client certification.</caption><thead><tr><th scope="col">Weapon</th><th scope="col">Public 1.17.3 website AR</th><th scope="col">Original pinned 1.17 AR</th><th scope="col">Original minus reference</th><th scope="col">Original status</th><th scope="col">Sum of floored damage types</th><th scope="col">Alternative status</th></tr></thead><tbody id="qar-benchmark-rows"></tbody></table></div>'+
  warning+'</section>';
 }
 export function renderDamageEvidence(){

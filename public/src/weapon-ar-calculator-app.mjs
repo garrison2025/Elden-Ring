@@ -64,21 +64,29 @@ const renderBenchmark=report=>{
   throw new Error('Unexpected AR benchmark provenance or case count');
  benchmarkBody.replaceChildren();
  for(const row of report.cases){
-  if(!benchmarkNames.has(row.id)||!['match','published-total-ar-differs','not-in-pinned-source',
+  if(!benchmarkNames.has(row.id)||row.componentFloorEqualsReference!==(row.floorDamageTypeComponents===null?null:row.floorDamageTypeComponents===row.referenceTotal)||
+    !['match','published-total-ar-differs','not-in-pinned-source',
    'ambiguous-neutral-affinity','published-requirements-differ','source-conversion-or-calculation-error'].includes(row.status))
    throw new Error('Unexpected benchmark row status');
   const tr=document.createElement('tr');
+  const alternative=row.floorDamageTypeComponents;
+  const alternativeStatus=alternative===null?'Not calculated':alternative===row.referenceTotal?
+   'Component floor aligns — source website only':'Component floor differs';
   for(const text of [benchmarkNames.get(row.id),row.referenceTotal,row.sourceTotal??'Unavailable',
-    row.delta===null?'—':(row.delta>0?'+':'')+row.delta,row.status==='match'?'Website figures agree':row.status]){
+    row.delta===null?'—':(row.delta>0?'+':'')+row.delta,row.status==='match'?'Website figures agree':row.status,
+    alternative??'Unavailable',alternativeStatus]){
    const cell=document.createElement('td');cell.textContent=String(text);tr.append(cell);
   }
   benchmarkBody.append(tr);
  }
  benchmarkTable.hidden=false;
- benchmarkStatus.dataset.state=report.allMatched?'ready':'error';
+ const alternativeMatches=report.cases.filter(x=>x.componentFloorEqualsReference===true).length;
+ benchmarkStatus.dataset.state=alternativeMatches===report.benchmarkCount?'ready':'error';
  benchmarkStatus.textContent=report.matched+'/'+report.benchmarkCount+
-  ' published reference totals agree with pinned v1.17 math; '+
-  report.failed+' differ or cannot be calculated. These are two source publications, NOT 1.17.3 game-client screenshots. No input data or raw weapon tables are uploaded.';
+  ' public 1.17.3 website totals agree with original v1.17 website-style AR. '+
+  alternativeMatches+'/'+report.benchmarkCount+
+  ' agree with sum-of-floored-damage-types. '+report.failed+
+  ' original-formula differences remain visible. This is a rounding-policy source reconciliation, NOT current-game validation.';
 };
 let searchRevision=0,familyRevision=0,selectRevision=0,compareRevision=0;
 let searchPreference='',userExplicitSelection=false;
