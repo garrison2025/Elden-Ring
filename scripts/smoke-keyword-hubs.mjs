@@ -55,6 +55,14 @@ try{
    assert.ok(loaded>0&&loaded<=50,'Weapon catalog must load actual local source');
    await evalJs('(()=>{const el=document.getElementById("hub-weapon-query");el.value="Uchigatana";el.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.match(await evalJs('document.getElementById("hub-weapon-status").textContent'),/matching entries/);
+   assert.ok(await evalJs('document.getElementById("hub-weapon-sort")!==null'));
+   assert.equal(await evalJs('document.getElementById("hub-weapon-usable").checked'),false);
+   await evalJs('(()=>{const a=document.getElementById("hub-weapon-usable");a.checked=true;a.dispatchEvent(new Event("change",{bubbles:true}));})()');
+   assert.match(await evalJs('document.getElementById("hub-weapon-status").textContent'),/matching entries/);
+   await evalJs('(()=>{for(const [id,value] of [["hub-weapon-str","11"],["hub-weapon-dex","15"]]){const el=document.getElementById(id);el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}})()');
+   assert.ok(await evalJs('document.querySelectorAll("#hub-weapon-list tbody tr").length')>=1,'Stat-eligible Uchigatana should remain visible');
+   await evalJs('(()=>{const el=document.getElementById("hub-weapon-max-weight");el.value="1";el.dispatchEvent(new Event("input",{bubbles:true}));})()');
+   assert.equal(await evalJs('document.querySelectorAll("#hub-weapon-list tbody tr").length'),0,'Weight filter must exclude over-budget weapons');
   }else if(path==='/armor/'){
    assert.equal(await evalJs('document.getElementById("hub-armor-load").disabled'),false);
    assert.equal(await evalJs('document.getElementById("hub-armor-query").disabled'),true);
@@ -64,10 +72,17 @@ try{
    assert.equal(await evalJs('document.querySelectorAll("[data-hub-talisman]").length'),14);
    await evalJs('(()=>{const x=document.getElementById("hub-talisman-query");x.value="Radagon";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.equal(await evalJs('document.querySelectorAll("[data-hub-talisman]:not([hidden])").length'),2);
+   assert.equal(await evalJs('document.getElementById("hub-talisman-roster-query").disabled'),true,
+    'Historical third-party roster must remain opt-in');
+   assert.equal(await evalJs('document.getElementById("hub-talisman-roster-load").disabled'),false);
   }else if(path==='/spells/'){
    assert.equal(await evalJs('document.querySelectorAll("#hub-spell-name option").length'),7);
    await evalJs('(()=>{const x=document.getElementById("hub-spell-name");x.value="Comet";x.dispatchEvent(new Event("change",{bubbles:true}));})()');
    assert.match(await evalJs('document.getElementById("hub-spell-result").textContent'),/4 complete casts from 100 FP/);
+   assert.equal(await evalJs('document.getElementById("hub-spell-roster-query").disabled'),true);
+   assert.equal(await evalJs('document.getElementById("hub-spell-roster-load").disabled'),false);
+   assert.equal(await evalJs('document.querySelectorAll("#hub-spell-roster-list tbody tr").length'),0,
+    '169 historical third-party rows may not be downloaded without a click');
   }else if(path==='/great-runes/'){
    assert.equal(await evalJs('document.querySelectorAll("[data-rune-stat]").length'),8);
    assert.match(await evalJs('document.getElementById("hub-rune-output").textContent'),/Rune Arc inactive/);
