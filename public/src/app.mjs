@@ -358,7 +358,7 @@ function initBuild(){
     $('#build-catalyst-link').href=makeBuildCatalystCompareUrl(location.href,{
       origin:current.name,stats:v,ownsTarnishedPack:extra.checked,ownsSote:sote.checked
     });
-    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link','#build-catalyst-link','#build-catalyst-link'])$(id).hidden=false;
+    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link','#build-catalyst-link'])$(id).hidden=false;
     renderWeapon(v);
     renderSmithingShortlist();
     renderBuildComparison(v);
@@ -373,7 +373,7 @@ function initBuild(){
       'robustness','focus','vitality','discovery'])$('#build-def-'+name).textContent='Unverified';
     $('#build-def-tier').textContent='Not verified';
     $('#build-def-note').textContent='Correct all eight attributes first; no previous defensive output carried forward.';
-    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link'])$(id).hidden=true;
+    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link','#build-catalyst-link'])$(id).hidden=true;
     weaponDetails.hidden=true;weaponAr.hidden=true;weaponSummary.textContent='Correct the eight character attributes before checking weapon requirements.';
     renderSmithingShortlist();
     if(pinnedBuild){
