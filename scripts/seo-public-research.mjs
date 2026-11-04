@@ -1,3 +1,4 @@
+import {HUB_ROUTES} from './keyword-hubs.mjs';
 /**
  * User-directed indexable research/reference pages. Search indexing permission is
  * independent of whether any combat model has been independently game-verified.
@@ -52,6 +53,21 @@ export function injectPublicResearchSeo(html,slug,origin){
   {'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'Elden Ring Calculator',inLanguage:'en-US'},
   {'@type':'WebPage','@id':url+'#webpage',url,name:title,description,inLanguage:'en-US',isPartOf:{'@id':origin+'/#website'}}
  ]};
+ // Google-supported BreadcrumbList only where a REAL accessible breadcrumb is
+ // visible in the seven existing keyword hubs. No hidden fake hierarchy.
+ if(HUB_ROUTES.includes(slug)){
+  const expected='<nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../">Elden Ring Calculator</a></li><li aria-current="page">'+htmlEscape(title)+'</li></ol></nav>';
+  if(!html.includes(expected)||html.split('class="seo-breadcrumb"').length!==2)
+   throw Error('Keyword hub breadcrumb must match its exact page title: '+slug);
+  graph['@graph'][1].breadcrumb={'@id':url+'#breadcrumbs'};
+  graph['@graph'].push({
+   '@type':'BreadcrumbList','@id':url+'#breadcrumbs',
+   itemListElement:[
+    {'@type':'ListItem',position:1,name:'Elden Ring Calculator',item:origin+'/'},
+    {'@type':'ListItem',position:2,name:title,item:url}
+   ]
+  });
+ }
  if(/<script\s+type=["']application\/ld\+json["']/i.test(html))throw Error('Duplicate JSON-LD on public page: '+slug);
  return html.replace('</head>',tags+'<script type="application/ld+json">'+safeJson(graph)+'</script></head>');
 }
