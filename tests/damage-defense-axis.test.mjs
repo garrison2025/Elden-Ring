@@ -60,3 +60,23 @@ test('invalid user axes, alternate defenses, and malformed baseline fail closed'
  assert.throws(()=>compareSingleDefenseAxis({...scene,attack:{physical:'broken'}},{
   channel:'slash',alternativeDefense:150}),RangeError);
 });
+
+test('player-facing A/B page isolates exact one enemy axis, no source-site or game-client certification',()=>{
+ const {readFileSync}=await import('node:fs');
+ const html=readFileSync(new URL('../public/damage-calculator/index.html',import.meta.url),'utf8');
+ const app=readFileSync(new URL('../public/src/damage-reference-app.mjs',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../public/assets/damage-reference.css',import.meta.url),'utf8');
+ for(const id of ['damage-defense-axis','damage-axis-channel','damage-axis-alternative',
+  'damage-axis-run','damage-axis-feedback','damage-axis-results',
+  'damage-axis-rows','damage-axis-before','damage-axis-after','damage-axis-delta']){
+  assert.equal(html.split('id="'+id+'"').length-1,1,id);
+ }
+ assert.match(html,/id="damage-axis-results" hidden/);
+ assert.match(html,/current manually entered AR/);
+ assert.match(html,/not a replacement for original in-game hit screenshots/);
+ assert.match(app,/compareSingleDefenseAxis\(config\(\)/);
+ assert.match(app,/function invalidateDefenseAxis\(\)/);
+ assert.match(app,/function render\(\)\{[\s\S]*?invalidateDefenseAxis\(\)/);
+ assert.match(css,/\.damage-axis-table-wrap\{max-width:100%;overflow-x:auto/);
+ assert.doesNotMatch(app,/fetch\([^)]*damage-defense-axis/);
+});

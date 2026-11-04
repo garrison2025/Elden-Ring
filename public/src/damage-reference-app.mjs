@@ -20,6 +20,7 @@ import {SOURCED_WEAPON_BASE_BLOOD,resolveSourcedWeaponBaseBlood,suggestSourcedWe
  from './damage-sourced-weapon-blood.mjs';
 import {exactPublicUchigatanaDamage} from './tarnished-v117-scoped-reference-scenes.mjs';
 import {DAMAGE_TYPES,ENEMY_TYPES,calculateManualDamage} from './damage-reference-model.mjs';
+import {compareSingleDefenseAxis} from './damage-defense-axis.mjs';
 import {compareManualDamageTargets} from './damage-two-target-compare.mjs';
 const $=id=>document.getElementById(id);
 const labels={physical:'Physical',strike:'Strike',slash:'Slash',pierce:'Thrust',magic:'Magic',fire:'Fire',lightning:'Lightning',holy:'Holy'};
@@ -84,6 +85,58 @@ const config=()=>({
  afterNegationMultiplier:$('damage-post-buff').value,
  attacksPerSecond:$('damage-aps').value
 });
+
+/* This one-field test is deliberately narrower than the independent full
+ * two-target comparison. It never fetches data, changes base values or creates
+ * an evidence certification. All untrusted text goes through textContent.
+ */
+const axisChannel=$('damage-axis-channel'),axisAlternative=$('damage-axis-alternative');
+const axisFeedback=$('damage-axis-feedback'),axisResults=$('damage-axis-results');
+function invalidateDefenseAxis(){
+ axisResults.hidden=true;$('damage-axis-rows').replaceChildren();
+ for(const id of ['damage-axis-before','damage-axis-after','damage-axis-delta'])$(id).textContent='—';
+ axisFeedback.dataset.state='unverified';
+ axisFeedback.textContent='Inputs changed or not yet compared. Press Compare one defense change for a fresh local-model prediction; no game-client measurement is implied.';
+}
+$('damage-axis-run').addEventListener('click',()=>{
+ invalidateDefenseAxis();
+ try{
+  const comparison=compareSingleDefenseAxis(config(),{
+   channel:axisChannel.value,alternativeDefense:axisAlternative.value
+  });
+  $('damage-axis-before').textContent=fmt(comparison.baselineHit);
+  $('damage-axis-after').textContent=fmt(comparison.alternativeHit);
+  $('damage-axis-delta').textContent=compareDelta(comparison.deltaHit);
+  $('damage-axis-context').textContent=
+   'Only enemy '+labels[comparison.channel]+' Defense '+fmt(comparison.originalDefense)+
+   ' → '+fmt(comparison.alternativeDefense)+'. Physical attack style: '+
+   labels[comparison.physicalStyle]+'. All current AR, MV, negation, buff and speed inputs are held fixed. '+comparison.note;
+  for(const row of comparison.rows){
+   const tr=make('tr',$('damage-axis-rows'));
+   for(const [i,value] of [labels[row.type],labels[row.defenseType],
+    fmt(row.attackRating),fmt(row.baselineHit),fmt(row.variantHit),compareDelta(row.delta)].entries()){
+    const cell=make(i===0?'th':'td',tr);
+    if(i===0)cell.scope='row';
+    cell.textContent=value;
+   }
+  }
+  axisResults.hidden=false;
+  axisFeedback.dataset.state=comparison.active?'ready':'unverified';
+  axisFeedback.textContent=comparison.active?
+   'LOCAL MODEL ONLY: changing '+labels[comparison.channel]+' Defense predicts '+
+    compareDelta(comparison.deltaHit)+' damage per hit. This is NOT current-game verification.':
+   'INACTIVE CHANNEL: this attack uses no nonzero AR from '+labels[comparison.channel]+
+    '. No change is expected in this local model; source website inputs are NOT certified.';
+ }catch(error){
+  axisFeedback.dataset.state='error';
+  axisFeedback.textContent='Single-axis comparison unavailable: '+error.message;
+ }
+});
+for(const input of [axisChannel,axisAlternative]){
+ input.addEventListener('change',invalidateDefenseAxis);
+ input.addEventListener('input',invalidateDefenseAxis);
+}
+
 // Explicit two-target comparison. Unlike the named-boss BLOOD-only picker,
 // there is intentionally no defense/negation preset, auto-fill or boss identity.
 const secondEnemyBody=$('damage-target-b-fields');
@@ -254,6 +307,7 @@ function renderSpecial(base){
 }
 function render(){
  invalidateTargetComparison();
+ invalidateDefenseAxis();
  const type=$('damage-physical-type').value;
  const selected=type==='physical'?'generic Physical':labels[type];
  $('damage-physical-defense-routing').textContent='Physical AR uses the '+selected+
