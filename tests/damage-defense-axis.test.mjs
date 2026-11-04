@@ -80,3 +80,12 @@ test('player-facing A/B page isolates exact one enemy axis, no source-site or ga
  assert.match(css,/\.damage-axis-table-wrap\{max-width:100%;overflow-x:auto/);
  assert.doesNotMatch(app,/fetch\([^)]*damage-defense-axis/);
 });
+
+test('inactive physical defense is also validated, not skipped because current physical style uses Slash',()=>{
+ const s=make('slash');s.enemy.physical.defense='bad-data';
+ assert.throws(()=>compareSingleDefenseAxis(s,{channel:'physical',alternativeDefense:150}),/Original physical defense/);
+ s.enemy.physical.defense='100';
+ assert.throws(()=>compareSingleDefenseAxis(s,{channel:'physical',alternativeDefense:'-1'}),/Alternative physical defense/);
+ assert.throws(()=>compareSingleDefenseAxis(s,{channel:'physical',alternativeDefense:'100.1234'}),/Alternative physical defense/);
+ assert.equal(compareSingleDefenseAxis(s,{channel:'physical',alternativeDefense:'150'}).deltaHit,0);
+});

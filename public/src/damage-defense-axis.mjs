@@ -6,6 +6,19 @@
 import {calculateManualDamage,ENEMY_TYPES} from './damage-reference-model.mjs';
 const fail=m=>{throw new RangeError(m)};
 const round=n=>Math.round(n*1e6)/1e6;
+/* The main Damage model only reads the active physical style. An inactive
+ * defense field (e.g. generic Physical while attacking with Slash) must STILL
+ * be fully validated in the A/B editor, rather than silently ignored.
+ */
+const strictDefense=(raw,label)=>{
+ if((typeof raw!=='string'&&typeof raw!=='number')||
+   (typeof raw==='string'&&!/^(?:\\d+(?:\\.\\d{1,3})?|\\.\\d{1,3})$/.test(raw.trim())))
+  fail(label+' must be a nonnegative decimal with at most 3 digits after the point.');
+ const n=Number(raw);
+ if(!Number.isFinite(n)||n<0||n>100000||Math.abs(Math.round(n*1000)/1000-n)>1e-9)
+  fail(label+' must be between 0 and 100000.');
+ return n;
+};
 export function compareSingleDefenseAxis(scenario,{
  channel,alternativeDefense
 }={}){
@@ -16,8 +29,10 @@ export function compareSingleDefenseAxis(scenario,{
  const row=scenario.enemy?.[channel];
  if(!row||typeof row!=='object'||Array.isArray(row))
   fail('Selected defense channel is missing from the current scenario.');
+ const originalDefense=strictDefense(row.defense,'Original '+channel+' defense');
+ const newDefense=strictDefense(alternativeDefense,'Alternative '+channel+' defense');
  const enemy=Object.fromEntries(ENEMY_TYPES.map(k=>[k,
-  {...scenario.enemy[k],...(k===channel?{defense:alternativeDefense}:{})}]));
+  {...scenario.enemy[k],...(k===channel?{defense:newDefense}:{})}]));
  const variant=calculateManualDamage({...scenario,enemy});
  const affected=baseline.perType.map((x,i)=>{
   const next=variant.perType[i];
@@ -35,8 +50,7 @@ export function compareSingleDefenseAxis(scenario,{
  const delta=round(variant.damagePerHit-baseline.damagePerHit);
  // Increasing a modeled defense with identical attack/negation cannot increase
  // damage. Fail CLOSED if a formula regression breaks this useful invariant.
- const baseD=Number(row.defense),newD=Number(variant.perType.find(x=>x.defenseType===channel)?.enemyDefense??
-  alternativeDefense);
+ const baseD=originalDefense,newD=newDefense;
  if(Number.isFinite(baseD)&&Number.isFinite(newD)&&
    newD>baseD&&delta>0.000002)fail('Defense increased but predicted hit increased.');
  if(Number.isFinite(baseD)&&Number.isFinite(newD)&&
