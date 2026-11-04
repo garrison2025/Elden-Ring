@@ -188,6 +188,17 @@ async function main(){
  // Never turn a public source agreement into a current-game-client claim.
  console.log('[CURRENT 1.17.3 SOURCE DIFFERENCES] '+
   JSON.stringify(current.cases.filter(row=>row.status!=='match')));
+ console.log('[CURRENT 1.17.3 ROUNDING DIAGNOSTIC] '+
+  JSON.stringify(current.cases.map(row=>({
+   id:row.id,
+   expected:row.referenceTotal,
+   source:row.sourceTotal,
+   floorRawSum:row.floorRawSumTotal,
+   floorComponents:row.floorDamageTypeComponents,
+   gap:row.rawSumMinusComponentFloor,
+   componentFloorMatchesReference:row.componentFloorEqualsReference,
+   damageElementCount:row.elementCount
+  }))));
  if(!current.allMatched)
   console.warn('[CURRENT 1.17.3 CROSS-SOURCE] Informational only: different regulation/build, NOT a v1.17 comparator blocker. Current user policy does NOT require game-client or 1.17.3 evidence.');
  // First live-site candidate: captured once, but repeated public fetches returned

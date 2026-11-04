@@ -55,7 +55,10 @@ export function auditCurrentReferenceAr(source,{
  const reject=(sample,reason)=>{
   errors.push({id:sample.id,reason});
   cases.push({id:sample.id,referenceTotal:sample.expectedTotal,
-   sourceTotal:null,delta:null,status:reason});
+   sourceTotal:null,delta:null,status:reason,
+   floorRawSumTotal:null,floorDamageTypeComponents:null,
+   rawSumMinusComponentFloor:null,componentFloorEqualsReference:null,
+   elementCount:null});
  };
  for(const sample of samples){
   if(!rec(sample)||typeof sample.id!=='string'||!/^build-[0-9]{8}-[0-9]{2,3}$/.test(sample.id)||
@@ -87,8 +90,17 @@ export function auditCurrentReferenceAr(source,{
    const result=calculateAr(profile,stats,{upgrade:last,twoHanded:false});
    compared++;
    const delta=result.total-sample.expectedTotal;
+   // Diagnostic only: do not switch user-facing AR math merely because
+   // the separately published website uses a different rounding policy.
+   // No raw regulation parameters or third-party source files are retained.
+   const componentFloorEqualsReference=result.floorComponents===sample.expectedTotal;
    cases.push({id:sample.id,referenceTotal:sample.expectedTotal,
     sourceTotal:result.total,delta,
+    floorRawSumTotal:result.floorTotal,
+    floorDamageTypeComponents:result.floorComponents,
+    rawSumMinusComponentFloor:result.roundingDifference,
+    componentFloorEqualsReference,
+    elementCount:result.perElement.length,
     status:delta===0?'match':'published-total-ar-differs'});
    if(delta===0)matched++;
    else errors.push({id:sample.id,reason:'published-total-ar-differs'});
@@ -110,6 +122,8 @@ export function auditCurrentReferenceAr(source,{
   currentGameScreenshotCount:0,
   gameClientVerified:false,releaseGatePassed:false,
   sourceDataExported:false,
+  alternateRoundingDiagnosed:true,
+  alternateRoundingDoesNotOverrideSource:true,
   note:'Exact numeric agreement with a separately published game-param-derived 1.17.3 table. This is not screenshot-verified current-game AR, and it does not independently prove that the entire older 1.17 dataset matches 1.17.3.'
  };
 }
