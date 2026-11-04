@@ -18,12 +18,12 @@ export const PUBLIC_RESEARCH_PAGE_DESCRIPTIONS=Object.freeze({
  'weapon-data-workbench':"Explore a browser-only Elden Ring weapon source-data workbench with local JSON, upgrades and affinities; imported parameters require separate verification.",
  'weapon-database':"Browse 487 source-attributed Elden Ring armaments, with field-level coverage, missing entries and source conflicts clearly marked; game-client verification is incomplete.",
  'weapon-source-review':"Review 72 recovered Elden Ring armament reference records and their source conflicts; these candidate values are not independently game-client verified.",
- 'weapons':"Browse 487 source-attributed Elden Ring weapon and shield references by family and minimum attributes, with search and complete source caveats.",
+ 'weapons':"Browse 487 Elden Ring armament references by category, with sourced Strength, Dexterity and Faith requirement examples, not fabricated weapon rankings.",
  'armor':"Explore Elden Ring armor sets and individual armor pieces by name, weight, Poise and slot. Optional pinned community dataset, no copied game images.",
  'talismans':"Compare 14 twice-observed Elden Ring talisman selections, stat bonuses, equipment weight, Wretch HP and stamina with clear stacking limitations.",
- 'spells':"Browse seven Elden Ring sorcery examples with FP cost and Intelligence requirements, plan casts from FP, and understand incantation data limitations.",
+ 'spells':"Learn how to use Elden Ring incantations with Sacred Seals and FP, browse historical spell references and calculate seven sourced sorcery FP budgets.",
  'great-runes':"Explore six Elden Ring Great Rune effects with reference links. Calculate Godrick active versus inactive eight-attribute bonuses with Rune Arc.",
- 'builds':"Browse seven reproducible Elden Ring build plans for Strength, Dexterity, Sorcery and Faith or Arcane, with real class-level and rune formulas.",
+ 'builds':"Browse seven reproducible Elden Ring attribute plans, class and rune budgets, and realistic Strength, Faith and bleed build planning paths.",
  'spell-scaling-calculator':"Compare two user-entered Elden Ring Sacred Seal Incant Scaling readings and see absolute and percentage differences without invented game damage."
 });
 const htmlEscape=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");

@@ -3,6 +3,7 @@
  * No copied editorial descriptions, unlicensed game assets or made-up values.
  * A public landing page is not a current-game parity claim.
  */
+import {renderWeaponStatIntents,renderIncantationGuide,renderBuildIntentPaths} from './seo-user-intent-sections.mjs';
 import {V117_TALISMAN_SINGLE_SELECTION} from '../public/src/v117-talisman-isolated-matrix.mjs';
 import {V117_SIMPLE_SORCERIES} from '../public/src/v117-spell-scaling-engine.mjs';
 import {V117_POISE_SITE_TOP10} from '../public/src/v117-armor-poise-top-ten-real.mjs';
@@ -52,6 +53,7 @@ function weaponBody(catalog){
   '<button type="button" class="btn" id="hub-weapon-load">Browse the complete local catalog</button><p id="hub-weapon-status" class="hub-status" role="status">Select the browse button to load locally bundled community references. Nothing is transmitted from your build.</p>'+
   '<div class="hub-list" id="hub-weapon-list" aria-live="polite"></div><button id="hub-weapon-more" type="button" class="btn alt" hidden>Show next 50</button>'+
   '<h3>Representative recorded weapon entries (static HTML)</h3>'+tables(['Weapon','Family','Reported weight','Source requirements'],sample,'Community reference; disputed or missing values require review before using exact calculations.'),'weapons-browse')+
+ renderWeaponStatIntents(catalog)+
  panel('What can you compare here?',
   '<p>Browse weapon names and minimum attributes first, then verify one-handed or two-handed Strength with '+link('../weapon-requirements/','Weapon Requirements')+'. Nominal v1.17 attack rating is handled separately by '+link('../weapon-ar-calculator/','Weapon AR Calculator')+', while '+link('../weapon-compare/','Weapon Compare')+' compares source-defined candidates. A listed +0 base attack is not actual player damage.</p>'+
   '<p>Data provenance: '+link('https://github.com/deliton/eldenring-api/blob/1d2626ceda5eb8c08997e345e303344a64edc106/api/public/data/weapons.json','pinned community catalog reference')+'; '+link('../validation-status/','open source conflicts')+'. This static page does not fetch outside datasets.</p>');
@@ -104,7 +106,8 @@ function spellBody(){
  const names=Object.entries(V117_SIMPLE_SORCERIES);
  if(names.length!==7)throw Error('Sourced seven spell profiles changed');
  const rows=names.map(([name,x])=>row([e(name),e(x.intRequirement),e(x.fp),e(x.magic),e(x.chargedMagic??'Not available')])).join('');
- return panel('Sorcery FP costs and reference attack coefficients',
+ return renderIncantationGuide()+
+ panel('Sorcery FP costs and reference attack coefficients',
   '<p>These are seven <strong>source-attributed v1.17 sorcery examples</strong>; a base magic coefficient is not real damage and FP cost alone does not tell you a spell is best. Spell buffs, catalyst scaling, enemy defense, charge and patch can change outcomes.</p>'+
   '<label>Choose a sourced spell<select id="hub-spell-name">'+names.map(([n])=>'<option>'+e(n)+'</option>').join('')+'</select></label>'+
   '<label>Current FP<input id="hub-spell-fp" type="number" min="0" max="9999" value="100" step="1" inputmode="numeric"></label>'+
@@ -156,7 +159,8 @@ function buildsBody(){
  if(observed.length!==3||sample.length!==4)throw Error('Reviewed build vectors changed');
  const first=observed.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.purpose).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>'+e(x.purpose)+'</p><p>'+e(x.explanation)+'</p><p><strong>Attribute points:</strong> '+e(x.stats.join(' / '))+'</p><p>Original starting class: '+e(x.origin)+' · Character level: <strong>'+x.level+'</strong> · Runes from origin: '+x.runesFromOrigin.toLocaleString('en-US')+'.</p><p class="hub-subtext">Example only; not a verified gear recommendation.</p></article>');
  const second=sample.map(x=>'<article class="hub-plan" data-hub-build="'+e((x.label+' '+x.minimumLevelClass).toLowerCase())+'"><h3>'+e(x.label)+'</h3><p>Requested eight-stat target: <strong>'+e(x.stats.join(' / '))+'</strong></p><p>Lowest-level starting origin: <strong>'+e(x.minimumLevelClass)+'</strong>, target level '+x.minimumLevel+'.</p><p>Cheapest new-character rune path: <strong>'+e(x.minimumRuneClass)+'</strong> with '+x.minimumRunes.toLocaleString('en-US')+' runes from origin.</p><p class="hub-subtext">Two different objectives; the lowest final level need not be the cheapest rune cost.</p></article>');
- return panel('Original build and class-target plans',
+ return renderBuildIntentPaths()+
+ panel('Original build and class-target plans',
   '<p><strong>Attribute order:</strong> VIG / MND / END / STR / DEX / INT / FAI / ARC. The first three plans are computed from a real non-DLC starting class and checked level budget. The next four demonstrate optimizer targets, not published PvP win rates, special weapon synergies or the “best bleed build.”</p>'+
   '<label class="hub-search">Find a build style or origin<input id="hub-build-query" type="search" maxlength="70" placeholder="Strength, Faith, Samurai..."></label>'+
   '<p id="hub-build-status" class="hub-status" role="status">Seven original, reproducible source-derived examples.</p>'+
