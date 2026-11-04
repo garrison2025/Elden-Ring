@@ -21,7 +21,7 @@ test('three stat-requirement groups contain 18 actual crawlable source reference
   assert.ok(html.includes(name),'Actual community-source fact '+name);
  assert.ok(html.includes('higher required attribute')||html.includes('higher scaling'));
  assert.ok(html.includes('not a best-weapons tier list'));
- assert.ok(html.includes('conflicted')&&html.includes('excluded'));
+ assert.ok(html.includes('disputed requirements excluded'));
  assert.doesNotMatch(html,/status buildup: [0-9]+|top bleed weapons of 2026/i);
  const page=renderKeywordHub('weapons',catalog);
  assert.equal((page.match(/id="weapons-stat-intents"/g)||[]).length,1);
