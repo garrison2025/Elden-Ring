@@ -86,7 +86,7 @@ const renderBenchmark=report=>{
   ' public 1.17.3 website totals agree with original v1.17 website-style AR. '+
   alternativeMatches+'/'+report.benchmarkCount+
   ' agree with sum-of-floored-damage-types. '+report.failed+
-  ' original-formula differences remain visible. This is a rounding-policy source reconciliation, NOT current-game validation.';
+  ' original-formula differences remain visible. This is a rounding-policy source reconciliation, NOT 1.17.3 game-client screenshots or verified gameplay AR.';
 };
 let searchRevision=0,familyRevision=0,selectRevision=0,compareRevision=0;
 let searchPreference='',userExplicitSelection=false;
