@@ -39,7 +39,7 @@ test('pinned source computes Holy-channel single-stat seal, with exact source fl
  const result=inspectPinnedV117Catalyst(root,request('Finger Seal'));
  assert.equal(result.status,'PINNED_V117_SOURCE_DERIVED');
  assert.equal(result.scaling,115); // FAI30: 100*(1+0.5*0.3)=115
- assert.equal(result.rawScaling,115);
+ assert.ok(Math.abs(result.rawScaling-115)<1e-8,'unrounded floating source result is within machine precision');
  assert.equal(result.sourceDamageChannel,'4');
  assert.equal(result.gameClientVerified,false);
  assert.equal(result.damageOrHealVerified,false);
