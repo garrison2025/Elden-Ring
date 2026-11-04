@@ -83,6 +83,17 @@ try{
    assert.equal(await evalJs('document.getElementById("hub-talisman-roster-query").disabled'),true,
     'Historical third-party roster must remain opt-in');
    assert.equal(await evalJs('document.getElementById("hub-talisman-roster-load").disabled'),false);
+   assert.equal(await evalJs('document.querySelectorAll("#hub-talisman-compare-a option").length'),14);
+   assert.equal(await evalJs('document.querySelectorAll("#hub-talisman-compare-output tbody tr").length'),14,
+    'Talisman comparison must expose eight source-attribute rows and six separate site readings');
+   await evalJs('(()=>{const b=document.getElementById("hub-talisman-compare-b");b.value="Two Fingers Heirloom";b.dispatchEvent(new Event("change",{bubbles:true}));})()');
+   assert.match(await evalJs('document.getElementById("hub-talisman-compare-status").textContent'),/SEPARATE site-observed Wretch-10/);
+   assert.match(await evalJs('document.getElementById("hub-talisman-compare-output").textContent'),/STR independent stat change/);
+   assert.equal(await evalJs('document.getElementById("hub-talisman-roster-query").disabled'),true,
+    'Reference comparison must not trigger an external historical talisman download');
+   await evalJs('(()=>{const b=document.getElementById("hub-talisman-compare-b");b.value=document.getElementById("hub-talisman-compare-a").value;b.dispatchEvent(new Event("change",{bubbles:true}));})()');
+   assert.equal(await evalJs('document.querySelectorAll("#hub-talisman-compare-output tbody tr").length'),0,
+    'Identical isolated selections must not be reported as a comparison');
   }else if(path==='/spells/'){
    assert.equal(await evalJs('document.querySelectorAll("#hub-spell-name option").length'),7);
    await evalJs('(()=>{const x=document.getElementById("hub-spell-name");x.value="Comet";x.dispatchEvent(new Event("change",{bubbles:true}));})()');
