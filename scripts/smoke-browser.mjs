@@ -434,6 +434,28 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-weapons select').length"),6);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-armor input[type=text]').length"),4);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-spells input').length"),10);
+ // Source-scoped talisman picker must preserve the current Build and existing
+ // equipped weapon/armor fields; it must never auto-equip or stack bonuses.
+ assert.equal(await evaluate("document.querySelectorAll('#build-talisman-observed-select option').length"),15);
+ await evaluate("(()=>{const weapon=document.querySelector('#build-loadout-weapons select');weapon.value=[...weapon.options].find(x=>x.textContent.startsWith('Uchigatana'))?.value;weapon.dispatchEvent(new Event('change',{bubbles:true}));const armor=document.querySelector('#build-loadout-armor .build-loadout-item');const name=armor.querySelector('input[type=text]'),weight=armor.querySelector('input[type=number]');name.value='Player-recorded Helm';name.dispatchEvent(new Event('input',{bubbles:true}));weight.value='2.0';weight.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ const previousWeapon=await evaluate("document.querySelector('#build-loadout-weapons select').value");
+ await evaluate("(()=>{const x=document.querySelector('#build-talisman-observed-select');x.value='Two Fingers Heirloom';document.querySelector('#build-talisman-observed-add').click();})()");
+ assert.equal(await evaluate("document.querySelector('#build-loadout-talismans input').value"),'Two Fingers Heirloom');
+ assert.match(await evaluate("document.querySelector('#build-talisman-observed-status').textContent"),/Added Two Fingers Heirloom/);
+ assert.equal(await evaluate("document.querySelector('#origin').value"),'Samurai');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-weapons select').value"),previousWeapon);
+ assert.equal(await evaluate("document.querySelector('#build-loadout-armor .build-loadout-item input[type=text]').value"),'Player-recorded Helm');
+ assert.equal(await evaluate("document.querySelector('#build-loadout-armor .build-loadout-item input[type=number]').value"),'2');
+ await evaluate("document.querySelector('#build-talisman-observed-add').click()");
+ assert.match(await evaluate("document.querySelector('#build-talisman-observed-status').textContent"),/duplicate/i);
+ await evaluate("(()=>{const x=document.querySelector('#build-talisman-observed-select');x.value=\"Radagon's Scarseal\";document.querySelector('#build-talisman-observed-add').click();x.value=\"Radagon's Soreseal\";document.querySelector('#build-talisman-observed-add').click();})()");
+ assert.match(await evaluate("document.querySelector('#build-talisman-observed-status').textContent"),/Cannot equip|exclusive/i);
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#build-loadout-talismans input')].map(x=>x.value)"),
+  ['Two Fingers Heirloom',"Radagon's Scarseal",'',''],
+  'Incompatible Radagon tier must not change any existing slot');
+ await evaluate("document.querySelector('#build-loadout-clear').click()");
+ assert.equal(await evaluate("document.querySelector('#build-loadout-talismans input').value"),'');
+
 
  // Three genuine twice-read real v1.17 item selections: test actual
  // browser inputs, source-identity preview, and exact talisman weight.
@@ -1943,7 +1965,7 @@ try{
  await evaluate("document.querySelector('#build-loadout-start').click()");
  await waitFor("document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]')!==null",
   'Live Build equipment planner loads exact-source combination presets');
- await evaluate("(()=>{const x=document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]');x.value='2';document.querySelector('#build-loadout-talismans .build-armor-metric-panel button').click()})()");
+ await evaluate("(()=>{const x=document.querySelector('[aria-label=\\\"Choose a twice-observed reference talisman combination\\\"]');x.value='2';x.parentElement.querySelector('button').click()})()");
  await waitFor("document.querySelector('#build-v117-combined-talisman-reference')!==null",
   'Twice-observed Radagon and Marika Soreseal combo renders actual public Wretch profile');
  const realBuild=await evaluate("({attrs:[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>x.value),origin:document.querySelector('#origin').value,selected:document.querySelector('#build-v117-combined-talisman-reference').textContent,maximum:document.querySelector('#build-loadout-maximum').value})");

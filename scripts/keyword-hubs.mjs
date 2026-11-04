@@ -94,6 +94,16 @@ function talismanBody(){
   '<p id="hub-talisman-status" class="hub-status" role="status">14 source-site rows available. Each is a single equipped talisman on Wretch 10.</p>'+
   tables(['Name','Observed eight-stat change','Weight','Wretch HP','Wretch stamina','Max equip load'],rows,
   'Each Wretch-10 single-selection was captured twice on a public v1.17 reference site, not the game client.'),'talismans-browse')+
+ panel('Compare 2 source-observed talismans (one at a time)',
+  '<p>Choose two different talismans to compare the <strong>separately observed</strong> Wretch-level-10 reference snapshots. The difference column is B minus A; it does NOT represent the results of wearing both, damage scaling in your Build, or a current-patch tier list.</p>'+
+  '<div class="hub-controls">'+
+  '<label>Talisman A<select id="hub-talisman-compare-a">'+data.map((x,i)=>'<option value="'+e(x.name)+'"'+(i===0?' selected':'')+'>'+e(x.name)+'</option>').join('')+'</select></label>'+
+  '<label>Talisman B<select id="hub-talisman-compare-b">'+data.map((x,i)=>'<option value="'+e(x.name)+'"'+(i===1?' selected':'')+'>'+e(x.name)+'</option>').join('')+'</select></label>'+
+  '</div>'+
+  '<p id="hub-talisman-compare-status" class="hub-status" role="status" aria-live="polite">Two different observed talismans required.</p>'+
+  '<div id="hub-talisman-compare-output" class="hub-list" aria-live="polite"></div>'+
+  '<p>To add one independently observed talisman to an existing loadout without replacing other equipment, open the '+link('../build-planner/#build-loadout','Build Planner talisman selector')+'. Existing occupied slots, tier restrictions and weight provenance are checked before application.</p>',
+  'talismans-compare')+
  panel('Optional 87-entry historical talisman references',
  '<p>The pinned community source has 87 talisman name/effect records. It is <strong>not all current-game talismans</strong>, and the effects are text descriptions, not verified numerical bonuses or stacking rules. Only your click loads these unbundled third-party records; the 14 independent observations above remain the more tightly checked reference.</p>'+
  '<button id="hub-talisman-roster-load" class="btn" type="button">Load 87 historical talisman records</button>'+

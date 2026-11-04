@@ -16,6 +16,7 @@ import {previewV117SelectedBuildEffects} from './v117-selected-build-effects.mjs
 import {exactV117RunePhysickSelectedAttributes,previewSelectedRunePhysickArithmetic} from './v117-rune-physick-selected-combo.mjs';
 import {observedV117TalismanPair} from './v117-selected-pair-preview.mjs';
 import {previewV117ExactTalismanCombination} from './v117-multi-talisman-reference.mjs';
+import {SOURCED_TALISMAN_NAMES,addObservedTalismanToBuildSlot} from './talisman-compare-build-picker.mjs';
 const byId=id=>document.getElementById(id);
 const status=(message,error=false)=>{
  const el=byId('build-loadout-status');el.textContent=message;el.dataset.state=error?'error':'ready';
@@ -468,6 +469,38 @@ function createInputs(){
  for(let i=0;i<4;i++)talismanEntries.push(field(talismans,'Talisman '+(i+1),'text',{
   placeholder:'Exact name; 1 isolated reference effect is supported'
  }));
+ // Opt-in, non-destructive picker. The source table is already bundled in
+ // first-party JavaScript as 14 observed Wretch-10 single-item scenes.
+ const selectorPanel=make('div',{className:'build-armor-metric-panel',id:'build-talisman-source-picker'},talismans);
+ make('h4',{text:'Equip one of 14 independently observed talismans'},selectorPanel);
+ make('p',{text:'Pick an item for the first empty talisman slot. Duplicate items and incompatible variants are rejected. Other equipment, class and stats are not modified. Isolated public v1.17 values are NOT stacked or promoted to current-game damage.'},selectorPanel);
+ const chooserLabel=make('label',{className:'field'},selectorPanel);
+ make('span',{text:'Select observed talisman'},chooserLabel);
+ const chooser=make('select',{'id':'build-talisman-observed-select','aria-label':'Choose a source-observed talisman'},chooserLabel);
+ make('option',{value:'',text:'— Select a source-observed talisman —'},chooser);
+ for(const name of SOURCED_TALISMAN_NAMES)make('option',{value:name,text:name},chooser);
+ const chooseButton=make('button',{type:'button',className:'btn alt',
+  id:'build-talisman-observed-add',text:'Equip in first empty talisman slot'},selectorPanel);
+ const feedback=make('p',{id:'build-talisman-observed-status',className:'note',
+  role:'status','aria-live':'polite',text:'No selection applied. One-at-a-time talisman values remain source-reference only.'},selectorPanel);
+ const researchLink=make('a',{href:'../talismans/',target:'_blank',rel:'noopener noreferrer',
+  text:'Compare 14 independent talisman scenarios in another tab'},selectorPanel);
+ researchLink.className='btn alt';
+ chooseButton.addEventListener('click',()=>{
+  try{
+   if(!active)throw new RangeError('Open the equipment planner first.');
+   topStats(); // never apply to an invalid character allocation.
+   const selected=addObservedTalismanToBuildSlot(state(),chooser.value);
+   fill(selected.state);
+   feedback.textContent='Added '+selected.sourceName+' to talisman slot '+(selected.slotIndex+1)+
+    '. '+selected.warning;
+   status('Talisman slot '+(selected.slotIndex+1)+' updated; all other equipment is preserved.');
+  }catch(error){
+   feedback.textContent='Not equipped: '+String(error?.message??error).slice(0,280);
+   status('Talisman addition blocked; no changes applied.',true);
+  }
+ });
+
  // These are five ACTUAL whole-Build multi-talisman source observations.
  // The preset deliberately clears the previous equipment and character state.
  const presetPanel=make('div',{className:'build-armor-metric-panel'},talismans);

@@ -1,8 +1,10 @@
 # Build Lab — unofficial Elden Ring calculators
 
+**2026-11-04 enhancement:** The existing talisman hub compares fourteen separately double-observed v1.17 Wretch-10 talismans, while Build Planner offers an explicit first-empty-slot chooser with duplicate, tier-compatibility and full-slot safeguards. No general combined talisman buffs or 1.17.3 game-client accuracy is claimed. [Evidence and regression contract](docs/TALISMAN_COMPARISON_BUILD_PICKER_20261104.md). GSC impressions, clicks, rankings and index counts are not inferred from build/deploy status.
+
 A free, static, privacy-conscious calculator website. No API keys, backend, payments or database.
 
-**Production canonical domain:** https://eldenringcalculator.com/ (live official HTML, sitemap and deployment revision verified on 2026-11-03). Cloudflare's automatically assigned pages.dev hostname is out of scope; no redirects were modified. All 32 existing and newly added HTML pages are index-eligible on the production domain; source-limited research pages remain clearly labelled, and Cloudflare previews remain noindex. Contact: contact@eldenringcalculator.com.
+**Production canonical domain:** https://eldenringcalculator.com/ (live official HTML, sitemap and deployment revision verified on 2026-11-03). Cloudflare's automatically assigned pages.dev hostname is out of scope; no redirects were modified. The source build permits 27 user-task HTML routes to be indexable, while five developer research HTML routes are noindex and excluded from sitemap; Cloudflare previews remain noindex. These code rules do not by themselves verify what Google has indexed. Contact: contact@eldenringcalculator.com.
 
 **Not production-validated:** Real Weapon AR (research profiles only), real opponent damage, actual in-game armor optimization, spell scaling and full equipment simulation. The AR synthetic fixture is explicitly fictional; the existing AR page is indexable but does not claim current-game-client certification.
 
@@ -26,7 +28,7 @@ Visit `http://localhost:8080` and try every calculator. Viewing the HTML directl
 - Build output directory: `dist`
 - Node.js 20+.
 - The `main` branch generates released SEO URLs under **https://eldenringcalculator.com** from `PRODUCTION_ORIGIN` in `scripts/build.mjs`. Merely setting `SITE_URL` in Cloudflare does **not** override the production-main origin.
-- Branch previews and local research builds remain `noindex` by default; the production allowlist contains all 32 HTML routes, including seven new source-driven search-intent hubs; preview builds remain noindex.
+- Branch previews and local research builds remain `noindex` by default; the production allowlist contains 27 user-task HTML routes, while 5 developer research routes remain noindex; preview builds remain noindex.
 - In **Cloudflare Workers & Pages → existing project → Custom domains**, verify the apex domain is shown as **Active**. A Cloudflare DNS zone alone does not prove a Pages custom-domain binding.
 - Configure Cloudflare **Bulk Redirects** separately for `elden-ring-5i9.pages.dev` → `https://eldenringcalculator.com` (301, preserve path/query). A static `_redirects` catch-all would also affect the new custom host and can create redirect loops.
 
@@ -83,7 +85,7 @@ The known one-point Icerind Hatchet site mismatch (real v1.17 UI 184 vs old sour
 - **Current Regulation 1.17.3 spell FP cross-source audit:** 10 individually sourced spell examples have 7 legacy agreements, **2 outdated FP costs** (Black Flame 15 → 18, Ranni's Dark Moon 62 → 57), 1 exact-name absence (Catch Flame) and an explicitly reviewed Terra Magicus → Terra Magica rename. The 169-entry older community source is **NOT a current-version approved spell database**. The current public site rejects automated CI HTML fetch with HTTP 410; we do not bypass this or invent full 214-row parity. [Details](docs/CURRENT_1173_SPELL_FP_LEGACY_TEN_CASE_AUDIT_20261101.md).
 - **Spell and enemy schema limitations:** pinned community source contains 71 sorceries, 98 incantations, 87 talismans, 106 bosses and 115 creatures. This source has no numeric spell scaling, per-talisman effect stacking or enemy per-type defense/negation fields; a roster is not a PvE combat simulator. [Source](docs/SPELL_TALISMAN_ENEMY_PINNED_SOURCE_COVERAGE_20261101.md).
 
-These tests are intentionally **evidence-tiered**, not a claim of 100% numerical validation, accurate spell/damage models or game-data redistribution rights. The reviewed main-branch Cloudflare production build allows indexing only eleven separately approved routes; all research and unverified combat routes remain noindexed.
+These tests are intentionally **evidence-tiered**, not a claim of 100% numerical validation, accurate spell/damage models or game-data redistribution rights. The current source-built indexing gate allows 27 user-task routes and excludes five research routes from the sitemap; source-limited combat tools still disclose validation limits. Actual Google indexing is not established.
 
 ## Latest usability work (2026-10-30)
 
@@ -801,4 +803,4 @@ remains enabled.
 
 ## 2026-11-03: Seven distinct search-intent topics
 
-The site now generates public `/weapons/`, `/armor/`, `/talismans/`, `/spells/`, `/great-runes/`, `/builds/` and `/spell-scaling-calculator/` pages, backed by existing pinned and labelled sources. See [keyword launch status](docs/SEO_KEYWORD_COVERAGE_130_20261103.md). These tools do **not** imply full catalog completeness, universal numerical correctness or new search rankings. A full incantation database and automatically derived Sacred Seal scaling remain unavailable, rather than estimated. All 32 pages appear in the release sitemap; preview builds are still noindex.
+The site now generates public `/weapons/`, `/armor/`, `/talismans/`, `/spells/`, `/great-runes/`, `/builds/` and `/spell-scaling-calculator/` pages, backed by existing pinned and labelled sources. See [keyword launch status](docs/SEO_KEYWORD_COVERAGE_130_20261103.md). These tools do **not** imply full catalog completeness, universal numerical correctness or new search rankings. A full incantation database and automatically derived Sacred Seal scaling remain unavailable, rather than estimated. Only the 27 allowed user-task pages appear in the current release sitemap; five research pages and preview builds remain noindex.

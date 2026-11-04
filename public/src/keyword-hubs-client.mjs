@@ -6,6 +6,7 @@ import {makeQuickArCalculatorUrl} from './ar-workbench-navigation.mjs';
 import {makeSpellModelUrl} from './spell-model-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 import {filterHistoricalSpellRecords,parseBuildIncantationContext,makeReturnToBuildUrl} from './spell-build-handoff.mjs';
+import {compareIsolatedTalismanSelections} from './talisman-compare-build-picker.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -180,6 +181,29 @@ if(page==='hub-talismans'){
   for(const r of rows){r.hidden=!!q&&!norm(r.dataset.hubTalisman).includes(q);if(!r.hidden)matched++;}
   status.textContent=matched+' of '+rows.length+' scoped talisman records shown. No combined talisman effects are inferred.';
  });
+ const first=$('hub-talisman-compare-a'),second=$('hub-talisman-compare-b');
+ const compareStatus=$('hub-talisman-compare-status'),comparison=$('hub-talisman-compare-output');
+ function updateComparison(){
+  try{
+   const compared=compareIsolatedTalismanSelections(first.value,second.value);
+   const diff=n=>n>0?'+'+n:String(n);
+   const rows=[...compared.stats,...compared.fields];
+   comparison.replaceChildren(table(['Wretch-10 observed metric',
+    compared.nameA+' · separate scene',compared.nameB+' · separate scene',
+    'B − A (not combined)'],rows.map(x=>[
+     x.label,x.a,x.b,diff(x.difference)
+    ])));
+   compareStatus.textContent=compared.sourceVersion+
+    '. '+compared.note;
+  }catch(error){
+   comparison.replaceChildren();
+   compareStatus.textContent='No hypothetical combined effect shown: '+
+    String(error.message||error).slice(0,210);
+  }
+ }
+ first.addEventListener('change',updateComparison);
+ second.addEventListener('change',updateComparison);
+ updateComparison();
 }
 if(page==='hub-spells'){
  const select=$('hub-spell-name'),input=$('hub-spell-fp'),output=$('hub-spell-result');
