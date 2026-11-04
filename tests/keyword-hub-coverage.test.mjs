@@ -31,6 +31,9 @@ test('seven distinct source-backed keyword pages are crawlable and have independ
 test('real built-in data and manual calculators do not pretend to have full current game coverage',()=>{
  const weapons=renderKeywordHub('weapons',catalog);
  assert.ok(weapons.includes('Uchigatana')&&weapons.includes('487 bundled records'));
+ for(const id of ['hub-weapon-max-weight','hub-weapon-sort','hub-weapon-usable',
+  'hub-weapon-str','hub-weapon-dex','hub-weapon-int','hub-weapon-fai','hub-weapon-arc'])
+  assert.ok(weapons.includes('id="'+id+'"'),'Missing real character constraint control '+id);
  const armor=renderKeywordHub('armor',catalog);
  assert.ok(armor.includes('Load pinned community armor reference')&&armor.includes('568-piece')&&armor.includes('41376492510'));
  const tal=renderKeywordHub('talismans',catalog);
