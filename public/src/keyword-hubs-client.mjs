@@ -9,6 +9,8 @@ import {filterHistoricalSpellRecords,parseBuildIncantationContext,makeReturnToBu
 import {compareIsolatedTalismanSelections} from './talisman-compare-build-picker.mjs';
 import {validateCommunityCatalog} from './community-weapons.mjs';
 import {screenHistoricalCatalysts} from './build-catalyst-eligibility.mjs';
+import {downloadV117Source} from './upstream-regulation-v117.mjs';
+import {inspectPinnedV117Catalyst,comparePinnedV117Catalysts} from './v117-catalyst-scaling.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -372,7 +374,120 @@ if(page==='hub-spell-scaling-calculator'){
  const contextLine=$('hub-catalyst-build-context'),back=$('hub-catalyst-build-return');
  const scalingA=$('hub-seal-a'),scalingB=$('hub-seal-b');
  const context=parseBuildIncantationContext(location.search);
- let catalog=null,current=null;
+ const pinnedA=$('hub-v117-catalyst-a'),pinnedB=$('hub-v117-catalyst-b');
+ const upgradeA=$('hub-v117-catalyst-upgrade-a'),upgradeB=$('hub-v117-catalyst-upgrade-b');
+ const sourceButton=$('hub-v117-catalyst-source'),calcButton=$('hub-v117-catalyst-calc');
+ const pinnedStatus=$('hub-v117-catalyst-status'),pinnedOutput=$('hub-v117-catalyst-result');
+ let catalog=null,current=null,pinnedSource=null;
+ function clearSourcePreview(){
+  pinnedOutput.replaceChildren();
+  calcButton.disabled=true;
+  if(pinnedSource)
+   pinnedStatus.textContent='Pinned v1.17 JSON was explicitly loaded. Select a source-eligible catalyst, and click Calculate source-derived scaling for the current stats and upgrade levels.';
+ }
+ function syncSourceCalculate(){
+  clearSourcePreview();
+  const eligible=current?.rows.filter(x=>x.status==='SOURCE_REQUIREMENTS_MET')??[];
+  calcButton.disabled=!pinnedSource||!eligible.some(x=>x.id===pinnedA.value);
+ }
+ function syncSourceSelectors(){
+  clearSourcePreview();
+  const eligible=current?.rows.filter(x=>x.status==='SOURCE_REQUIREMENTS_MET')??[];
+  for(const [selector,placeholder] of [[pinnedA,'— Select eligible catalyst A —'],
+   [pinnedB,'— Optional same-family catalyst B —']]){
+   selector.replaceChildren();
+   const blank=document.createElement('option');blank.value='';
+   blank.textContent=catalog?placeholder:'Load local catalog first';
+   selector.append(blank);
+   for(const item of eligible){
+    const option=document.createElement('option');
+    option.value=item.id;option.textContent=item.name+' · '+item.family;
+    selector.append(option);
+   }
+   selector.disabled=eligible.length===0;
+  }
+  sourceButton.disabled=!current||!eligible.length||!!pinnedSource;
+  calcButton.disabled=true;
+  if(!pinnedSource){
+   pinnedStatus.textContent=current?
+    'Local historical requirements loaded. Opt in to downloading the separate pinned public v1.17 regulation JSON (3296 variants) to calculate version-scoped catalyst scaling.':
+    'No source parameter math is available. First load the local 32-catalyst catalog and enter valid attributes.';
+  }
+ }
+ pinnedA.addEventListener('change',syncSourceCalculate);
+ pinnedB.addEventListener('change',syncSourceCalculate);
+ for(const input of [upgradeA,upgradeB])input.addEventListener('input',syncSourceCalculate);
+ sourceButton.addEventListener('click',async()=>{
+  if(!catalog||!current){
+   pinnedStatus.textContent='Please load and validate the local catalyst catalog and all stats first.';
+   return;
+  }
+  sourceButton.disabled=true;
+  pinnedStatus.textContent='Requesting pinned public v1.17 game-derived JSON from GitHub at your explicit click. It may be up to 16 MB; nothing is uploaded.';
+  try{
+   const loaded=await downloadV117Source(fetch);
+   const root=JSON.parse(loaded.text);
+   if(loaded.summary.entries!==3296||root.weapons.length!==3296)
+    throw Error('Unexpected pinned source variant count');
+   pinnedSource=root;
+   sourceButton.hidden=true;
+   pinnedStatus.textContent='Pinned v1.17 source validated: '+loaded.summary.entries+
+    ' unique public source variants. This is NOT a current game-client test. Choose catalysts and upgrade levels, then calculate.';
+   calcButton.disabled=!current?.rows.some(x=>x.id===pinnedA.value&&
+    x.status==='SOURCE_REQUIREMENTS_MET');
+  }catch(error){
+   sourceButton.disabled=false;
+   pinnedStatus.textContent='Pinned source could not be loaded/validated: '+
+    String(error.message??error).slice(0,230)+'. No numeric scaling was published.';
+  }
+ });
+ calcButton.addEventListener('click',()=>{
+  pinnedOutput.replaceChildren();
+  try{
+   if(!pinnedSource||!current)
+    throw Error('Load both the local catalog and pinned v1.17 source first.');
+   const eligible=id=>current.rows.find(x=>x.id===id&&x.status==='SOURCE_REQUIREMENTS_MET');
+   const itemA=eligible(pinnedA.value);
+   const itemB=pinnedB.value?eligible(pinnedB.value):null;
+   if(!itemA||(pinnedB.value&&!itemB))
+    throw Error('The chosen catalyst is not source-eligible for these stats and DLC settings.');
+   const n=input=>{
+    const raw=input.value.trim(),v=Number(raw);
+    if(!/^(?:0|[1-9]|1[0-9]|2[0-5])$/.test(raw)||
+       !Number.isInteger(v))throw Error('Enter an upgrade level 0–25 for each chosen catalyst.');
+    return v;
+   };
+   const reqA={name:itemA.name,family:itemA.family,stats5:current.stats5,
+    reinforcement:n(upgradeA)};
+   const reqB=itemB?{name:itemB.name,family:itemB.family,stats5:current.stats5,
+    reinforcement:n(upgradeB)}:null;
+   const value=reqB?comparePinnedV117Catalysts(pinnedSource,reqA,reqB):
+    inspectPinnedV117Catalyst(pinnedSource,reqA);
+   const options=reqB?[value.a,value.b]:[value];
+   if(options.some(x=>x.scaling===null))
+    throw Error('Requirements differ from the pinned v1.17 source; no scaling value is shown.');
+   pinnedOutput.append(table(['Independent pinned-source calculation',
+    'Public-v1.17 model value','Source & game-client validation'],
+    options.map((x,i)=>[
+     (i===0?'A: ':'B: ')+x.name+' +'+x.reinforcement+' · '+x.label,
+     x.scaling,
+     x.contributions.map(y=>y.attribute+' '+y.playerStat).join(' / ')+
+      ' · Channel '+x.sourceDamageChannel+' · v1.17 parameter-derived ONLY'
+    ])));
+   if(reqB){
+    const p=document.createElement('p');
+    p.textContent='Pinned v1.17 B − A: '+(value.difference>=0?'+':'')+
+     value.difference+' displayed scaling ('+(value.relativePercent>=0?'+':'')+
+     value.relativePercent+'% relative to A). '+value.note;
+    pinnedOutput.append(p);
+   }
+   pinnedStatus.textContent='Calculated from explicitly downloaded and validated pinned public v1.17 regulation and source math, for the listed original player stats and upgrades. This does NOT prove current patch accuracy, game-client status-screen agreement or actual spell damage.';
+  }catch(error){
+   pinnedStatus.textContent='Source calculation refused: '+String(error.message??error).slice(0,260)+
+    ' No guessed number was substituted.';
+  }
+ });
+
  if(context.status==='valid'){
   context.stats.slice(3).forEach((v,i)=>fields[i].value=String(v));
   sote.checked=context.ownsSote;
@@ -398,7 +513,7 @@ if(page==='hub-spell-scaling-calculator'){
   placeholder.textContent=catalog?'— Select a source-requirements-met seal —':'Load source first';
   chosen.append(placeholder);chosen.disabled=true;
   applyA.disabled=true;applyB.disabled=true;
-  if(!catalog)return;
+  if(!catalog){syncSourceSelectors();return;}
   try{
    const stats5=fields.map(x=>{
     const n=Number(x.value);
@@ -439,10 +554,12 @@ if(page==='hub-spell-scaling-calculator'){
     applyA.disabled=!valid;applyB.disabled=!valid;
    }
    chosen.onchange=sync;sync();
+   syncSourceSelectors();
   }catch(error){
    status.textContent='No eligibility claims: '+String(error.message??error).slice(0,180)+
     '. Fix all five integer attributes before continuing.';
    chosen.onchange=null;
+   syncSourceSelectors();
   }
  }
  for(const f of fields)f.addEventListener('input',()=>{clearReadings();draw()});
