@@ -61,7 +61,7 @@ test('invalid user axes, alternate defenses, and malformed baseline fail closed'
   channel:'slash',alternativeDefense:150}),RangeError);
 });
 
-test('player-facing A/B page isolates exact one enemy axis, no source-site or game-client certification',()=>{
+test('player-facing A/B page isolates exact one enemy axis, no source-site or game-client certification',async()=>{
  const {readFileSync}=await import('node:fs');
  const html=readFileSync(new URL('../public/damage-calculator/index.html',import.meta.url),'utf8');
  const app=readFileSync(new URL('../public/src/damage-reference-app.mjs',import.meta.url),'utf8');
