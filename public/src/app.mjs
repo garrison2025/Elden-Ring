@@ -19,6 +19,7 @@ import {BUILD_BUNDLE_KIND,BUILD_BUNDLE_SCOPE,MAX_BUILD_BUNDLE_JSON_BYTES,
  encodeCombinedBuildBundle,decodeCombinedBuildBundle} from './build-combined-bundle.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 import {makeBuildIncantationBrowseUrl} from './spell-build-handoff.mjs';
+import {makeBuildCatalystCompareUrl} from './build-catalyst-eligibility.mjs';
 const page=document.body.dataset.page;const fmt=commas;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -354,7 +355,10 @@ function initBuild(){
     $('#build-spells-link').href=makeBuildIncantationBrowseUrl(location.href,{
       origin:current.name,stats:v,ownsTarnishedPack:extra.checked,ownsSote:sote.checked
     });
-    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link'])$(id).hidden=false;
+    $('#build-catalyst-link').href=makeBuildCatalystCompareUrl(location.href,{
+      origin:current.name,stats:v,ownsTarnishedPack:extra.checked,ownsSote:sote.checked
+    });
+    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link','#build-catalyst-link'])$(id).hidden=false;
     renderWeapon(v);
     renderSmithingShortlist();
     renderBuildComparison(v);
@@ -369,7 +373,7 @@ function initBuild(){
       'robustness','focus','vitality','discovery'])$('#build-def-'+name).textContent='Unverified';
     $('#build-def-tier').textContent='Not verified';
     $('#build-def-note').textContent='Correct all eight attributes first; no previous defensive output carried forward.';
-    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link'])$(id).hidden=true;
+    for(const id of ['#class-compare-link','#rune-plan-link','#respec-link','#weapon-req-link','#weapon-catalog-link','#build-spells-link','#build-catalyst-link'])$(id).hidden=true;
     weaponDetails.hidden=true;weaponAr.hidden=true;weaponSummary.textContent='Correct the eight character attributes before checking weapon requirements.';
     renderSmithingShortlist();
     if(pinnedBuild){

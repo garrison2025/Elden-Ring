@@ -118,6 +118,25 @@ try{
    assert.match(await evalJs('document.getElementById("hub-seal-result").textContent'),/\+20%/);
    await evalJs('(()=>{const x=document.getElementById("hub-seal-b");x.value="200";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
    assert.match(await evalJs('document.getElementById("hub-seal-result").textContent'),/0% relative/);
+   assert.equal(await evalJs('document.getElementById("hub-catalyst-pick").disabled'),true);
+   assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),0);
+   await evalJs('document.getElementById("hub-catalyst-load").click()');
+   for(let i=0;i<90;i++){
+    if(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length')===32)break;
+    await sleep(120);
+   }
+   assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),32);
+   assert.match(await evalJs('document.getElementById("hub-catalyst-status").textContent'),/12 seals.*20 staffs/);
+   await evalJs('(()=>{const q=document.getElementById("hub-catalyst-pick");q.value=[...q.options].find(x=>x.textContent==="Finger Seal").value;q.dispatchEvent(new Event("change",{bubbles:true}));document.getElementById("hub-catalyst-apply-a").click()})()');
+   assert.equal(await evalJs('document.getElementById("hub-seal-name-a").value'),'Finger Seal');
+   assert.equal(await evalJs('document.getElementById("hub-seal-a").value'),'');
+   assert.equal(await evalJs('document.getElementById("hub-seal-b").value'),'');
+   assert.match(await evalJs('document.getElementById("hub-seal-result").textContent'),/Missing values cannot be treated as zero/);
+   await evalJs('(()=>{const k=document.getElementById("hub-catalyst-fai");k.value="40";k.dispatchEvent(new Event("input",{bubbles:true}));})()');
+   assert.equal(await evalJs('[...document.querySelectorAll("#hub-catalyst-results tbody tr")].find(r=>r.textContent.includes("Erdtree Seal"))?.textContent.includes("Source requirements met")'),true);
+   await evalJs('(()=>{const k=document.getElementById("hub-catalyst-int");k.value="";k.dispatchEvent(new Event("input",{bubbles:true}));})()');
+   assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),0);
+   assert.equal(await evalJs('document.getElementById("hub-catalyst-pick").disabled'),true);
   }
   const viewport=await evalJs('({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth})');
   assert.ok(viewport.client>=365&&viewport.client<=400&&viewport.scroll<=viewport.client+5,
@@ -187,6 +206,24 @@ try{
   [15,10,10,15,10,10,10,10]);
  console.log('[SEO COMPARE/BUILD BROWSER] sourced Uchigatana+Claymore, player input, no assumed upgrades or source auto-fetch, duplicate-rejected and Wretch 11 restored.');
  const spellLink=await evalJs('document.getElementById("build-spells-link").getAttribute("href")');
+ const catalystLink=await evalJs('document.getElementById("build-catalyst-link").getAttribute("href")');
+ assert.ok(catalystLink,'Build must provide explicit catalyst eligibility workflow');
+ const cp=new URL(catalystLink,origin+'/build-planner/').searchParams;
+ assert.equal(cp.get('origin'),'Wretch');
+ assert.equal(cp.get('stats'),'15,10,10,15,10,10,10,10');
+ await nav('/spell-scaling-calculator/'+new URL(catalystLink,origin+'/build-planner/').search);
+ assert.deepEqual(await evalJs('["str","dex","int","fai","arc"].map(k=>document.getElementById("hub-catalyst-"+k).value)'),
+  ['15','10','10','10','10']);
+ assert.equal(await evalJs('document.getElementById("hub-seal-a").value'),'');
+ assert.equal(await evalJs('document.getElementById("hub-seal-b").value'),'');
+ assert.equal(await evalJs('document.querySelectorAll("#hub-catalyst-results tbody tr").length'),0);
+ assert.match(await evalJs('document.getElementById("hub-catalyst-build-context").textContent'),/Build imported: Wretch/);
+ const cr=await evalJs('document.getElementById("hub-catalyst-build-return").getAttribute("href")');
+ assert.equal(new URL(cr).searchParams.get('stats'),'15,10,10,15,10,10,10,10');
+ await nav('/spell-scaling-calculator/?origin=Samurai&stats=30,11,21,12,30,9,8,7');
+ assert.match(await evalJs('document.getElementById("hub-catalyst-build-context").textContent'),/Invalid Build link ignored/);
+ assert.equal(await evalJs('document.getElementById("hub-catalyst-build-return").hidden'),true);
+
  assert.ok(spellLink,'Build must provide explicit incantation workflow');
  const spellParams=new URL(spellLink,origin+'/build-planner/').searchParams;
  assert.equal(spellParams.get('origin'),'Wretch');

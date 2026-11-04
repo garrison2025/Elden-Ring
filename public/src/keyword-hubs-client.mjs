@@ -7,6 +7,8 @@ import {makeSpellModelUrl} from './spell-model-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 import {filterHistoricalSpellRecords,parseBuildIncantationContext,makeReturnToBuildUrl} from './spell-build-handoff.mjs';
 import {compareIsolatedTalismanSelections} from './talisman-compare-build-picker.mjs';
+import {validateCommunityCatalog} from './community-weapons.mjs';
+import {screenHistoricalCatalysts} from './build-catalyst-eligibility.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -358,4 +360,122 @@ if(page==='hub-spell-scaling-calculator'){
  }
  for(const el of els)el.addEventListener('input',update);
  update();
+}
+
+if(page==='hub-spell-scaling-calculator'){
+ const fields=['str','dex','int','fai','arc'].map(k=>$('hub-catalyst-'+k));
+ const family=$('hub-catalyst-family'),sote=$('hub-catalyst-sote');
+ const only=$('hub-catalyst-eligible'),load=$('hub-catalyst-load');
+ const status=$('hub-catalyst-status'),results=$('hub-catalyst-results');
+ const chosen=$('hub-catalyst-pick'),applyA=$('hub-catalyst-apply-a');
+ const applyB=$('hub-catalyst-apply-b'),applied=$('hub-catalyst-apply-status');
+ const contextLine=$('hub-catalyst-build-context'),back=$('hub-catalyst-build-return');
+ const scalingA=$('hub-seal-a'),scalingB=$('hub-seal-b');
+ const context=parseBuildIncantationContext(location.search);
+ let catalog=null,current=null;
+ if(context.status==='valid'){
+  context.stats.slice(3).forEach((v,i)=>fields[i].value=String(v));
+  sote.checked=context.ownsSote;
+  scalingA.value='';scalingB.value='';
+  scalingA.dispatchEvent(new Event('input',{bubbles:true}));
+  back.href=makeReturnToBuildUrl(location.href,context);back.hidden=false;
+  contextLine.textContent='Build imported: '+context.origin+' · level '+context.level+
+   ' · STR / DEX / INT / FAI / ARC: '+context.stats.slice(3).join(' / ')+
+   '. These are base player attributes. Source-only equipment requirements will be checked after your explicit local catalog load; no Incant Scaling is imported or inferred.';
+ }else if(context.status==='invalid'){
+  contextLine.textContent='Invalid Build link ignored ('+context.reason+
+   '). Enter your own five stat values. No original Build return link or scaling was imported.';
+ }
+ function clearReadings(){
+  scalingA.value='';scalingB.value='';
+  scalingA.dispatchEvent(new Event('input',{bubbles:true}));
+  applied.textContent='Attribute input changed. Previous manually entered Incant Scaling values were cleared; re-read both values in-game at the new attributes.';
+ }
+ function draw(){
+  current=null;results.replaceChildren();
+  chosen.replaceChildren();
+  const placeholder=document.createElement('option');placeholder.value='';
+  placeholder.textContent=catalog?'— Select a source-requirements-met seal —':'Load source first';
+  chosen.append(placeholder);chosen.disabled=true;
+  applyA.disabled=true;applyB.disabled=true;
+  if(!catalog)return;
+  try{
+   const stats5=fields.map(x=>{
+    const n=Number(x.value);
+    return x.value.trim()!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0;
+   });
+   current=screenHistoricalCatalysts(catalog,{stats5,allowSote:sote.checked,
+    family:family.value,onlyEligible:only.checked});
+   status.textContent=current.rows.length+' displayed / 32 historical source catalysts ('+
+    current.countedSeals+' seals + '+current.countedStaffs+' staffs; '+
+    current.available+' meet source-listed requirements before family filters). '+
+    'No automatic Incant/Sorcery Scaling, damage, patch certainty or current-game certification.';
+   if(!current.rows.length){
+    results.append(text('p','No matches for these documented requirements and content switches.'));
+   }else{
+    results.append(table(['Catalyst · historical source','Category','Required STR / DEX / INT / FAI / ARC',
+     'Your source-eligibility preview','Missing points / gate','Source scope'],
+     current.rows.map(x=>[
+      x.name,x.family,x.requirements?.join(' / ')??'UNKNOWN / disputed',
+      x.status==='SOURCE_REQUIREMENTS_MET'?'Source requirements met':
+       x.status==='DLC_LOCKED'?'DLC not enabled':
+       x.status==='BELOW_REQUIREMENTS'?'Below requirements':'Requirement UNKNOWN',
+      x.missing?.length?x.missing.map(m=>m.attribute+' +'+m.points).join(', '):
+       x.status==='DLC_LOCKED'?'Enable DLC switch':
+       x.status==='REQUIREMENTS_UNKNOWN'?'Unknown':'None',
+      x.expansion==='Base game'?'Historical base community reference':
+       'Expansion · secondary source, version not independently game-certified'
+     ])));
+   }
+   const options=current.rows.filter(x=>x.family==='Sacred Seal'&&
+    x.status==='SOURCE_REQUIREMENTS_MET');
+   for(const item of options){
+    const opt=document.createElement('option');opt.value=item.id;opt.textContent=item.name;
+    chosen.append(opt);
+   }
+   chosen.disabled=options.length===0;
+   function sync(){
+    const valid=options.some(x=>x.id===chosen.value);
+    applyA.disabled=!valid;applyB.disabled=!valid;
+   }
+   chosen.onchange=sync;sync();
+  }catch(error){
+   status.textContent='No eligibility claims: '+String(error.message??error).slice(0,180)+
+    '. Fix all five integer attributes before continuing.';
+   chosen.onchange=null;
+  }
+ }
+ for(const f of fields)f.addEventListener('input',()=>{clearReadings();draw()});
+ for(const control of [family,sote,only])control.addEventListener('change',draw);
+ load.addEventListener('click',async()=>{
+  load.disabled=true;
+  status.textContent='Loading the already-bundled first-party 487-weapon source file…';
+  try{
+   const response=await fetch('../data/community-weapon-catalog.json',{cache:'default'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const validated=validateCommunityCatalog(await response.json());
+   // Verify exact source 12/20 membership before ever enabling a selection.
+   screenHistoricalCatalysts(validated,{stats5:[10,10,10,10,10]});
+   catalog=validated;load.hidden=true;draw();
+  }catch(error){
+   load.disabled=false;
+   status.textContent='Could not validate the historical source. No catalyst was selected: '+
+    String(error.message??error).slice(0,210);
+  }
+ });
+ function apply(index){
+  const item=current?.rows.find(x=>x.id===chosen.value&&x.family==='Sacred Seal'&&
+   x.status==='SOURCE_REQUIREMENTS_MET');
+  if(!item){applied.textContent='Not applied: select a source-eligible Sacred Seal first.';return;}
+  const targetName=$('hub-seal-name-'+index);
+  targetName.value=item.name;
+  // Both example/readout values become stale as soon as a real catalyst is
+  // selected. Require two new in-game readings under the same actual Build.
+  scalingA.value='';scalingB.value='';
+  scalingA.dispatchEvent(new Event('input',{bubbles:true}));
+  applied.textContent=item.name+' set as Seal '+index.toUpperCase()+
+   '. Both previous comparison values were cleared. Enter each seal’s displayed Incant Scaling from your actual game interface under the SAME character/upgrade/buff conditions; no source coefficient or assumed win rate was substituted.';
+ }
+ applyA.addEventListener('click',()=>apply('a'));
+ applyB.addEventListener('click',()=>apply('b'));
 }

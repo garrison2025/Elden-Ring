@@ -2,6 +2,8 @@
 
 > **2026-11-04 护符功能补充：** `/talismans/` 增加现有 14 组单独观测的 Wretch 10 护符 A/B 数值差异比较；`/build-planner/` 允许用户显式选择其中一件加入第一个空护符槽，检查重复、同系列互斥与槽位占用。不会将两件单独观测的数值相加、不会编造当前版本排行，不会改动 130 个词的历史数据、映射和页面总量。详见 `docs/TALISMAN_COMPARISON_BUILD_PICKER_20261104.md`。此项功能上线前后均**不能替代 GSC 实际点击/曝光验证**。
 
+> **2026-11-04 法器需求联动更新：** 在现有 `/build-planner/` → `/spell-scaling-calculator/` 内新增完整 8 属性校验链接、12 件 Sacred Seals + 20 根 Glintstone Staffs 的本地历史来源装备需求筛选和 DLC 约束。必须用户点击才加载 487 条目录。可选满足条件的圣印记填入现有手动 Incant Scaling A/B，切换角色属性与所选圣印记时清除旧数值。**这不是当前版本圣印记补正、法杖补正或祷告伤害自动计算，也没有新增关键词页面或排名数据。** 详见 `docs/BUILD_CATALYST_32_REQUIREMENTS_20261104.md`。
+
 > **2026-11-04 索引安全更新（本条优先于下方历史 32/32 记录）：** 原 32 个可访问 HTML 页面仍保留，正式生产构建改为 **27 个可索引用户任务页面 + 5 个 noindex 研发页面**。保留的研发页面为 `/game-evidence-queue/`、`/weapon-ar-lab/`、`/weapon-ar-validation/`、`/weapon-data-workbench/`、`/weapon-source-review/`，不纳入 sitemap。130 个关键词承接 URL 不变；这些研究页面本身不负责承接原关键词。此更改不触及 Cloudflare 自动分配域名及其配置，亦不证明 Google 实际收录或当前版本游戏内计算准确。
 
 > **口径说明**：此文件是对用户提供的 **67 条美国核心词 + 63 条市场未知的历史辅助词** 的逐行去漏与落地页检查。保留旧 Volume/KD，不是重新查询的数据；没有 GSC 排名、收录或搜索点击证据。词与 URL 形成映射不代表特定排名、更不等于功能全部满足。**不得将相关关键词 Volume 直接相加当流量预测。**

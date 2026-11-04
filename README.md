@@ -1,5 +1,7 @@
 # Build Lab — unofficial Elden Ring calculators
 
+**2026-11-04 catalyst follow-up:** Build Planner now safely hands its class, complete eight stats and DLC flags to the existing Seal Calculator. The seal page can explicitly load and source-screen 12 historical Sacred Seals and 20 Glintstone Staffs from the shipped 487-row catalog, show requirement gaps, and insert only an eligible Seal name into the existing manual Incant Scaling A/B comparison. Picking a seal or editing attributes clears earlier scaling readings. No invented catalyst correction curve, current-patch spell damage, third-party auto-fetch, sitemap expansion or GSC performance claim. [Source and QA contract](docs/BUILD_CATALYST_32_REQUIREMENTS_20261104.md).
+
 **2026-11-04 enhancement:** The existing talisman hub compares fourteen separately double-observed v1.17 Wretch-10 talismans, while Build Planner offers an explicit first-empty-slot chooser with duplicate, tier-compatibility and full-slot safeguards. No general combined talisman buffs or 1.17.3 game-client accuracy is claimed. [Evidence and regression contract](docs/TALISMAN_COMPARISON_BUILD_PICKER_20261104.md). GSC impressions, clicks, rankings and index counts are not inferred from build/deploy status.
 
 A free, static, privacy-conscious calculator website. No API keys, backend, payments or database.
