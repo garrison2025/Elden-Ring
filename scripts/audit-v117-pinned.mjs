@@ -174,6 +174,7 @@ async function main(){
   benchmarkCount:current.benchmarkCount,
   compared:current.compared,matched:current.matched,
   failed:current.failed,failures:current.failures,
+  cases:current.cases,
   allMatched:current.allMatched,gameClientVerified:false,
   screenshotEvidenceCount:0,releaseGatePassed:false,
   olderSourceFullPatchParityVerified:false

@@ -32,3 +32,10 @@
 5. **Deployment**: merge/Cloudflare live deployment must be separately verified; this report does not itself certify the production domain was updated.
 
 No paid APIs, account logins, CDN images, rented backends or automatic external source fetches are introduced.
+
+## 2026-11-04 follow-up: direct source-to-source benchmark control
+
+- The AR page now exposes a **user-triggered** 14-case comparison. Click the existing *Load public v1.17 data* control first; then click *Compare 14 cases to my loaded v1.17 source*. A local Web Worker independently calculates all 14 source-published current-reference cases through the already existing conversion/AR pipeline, and displays published 1.17.3 AR, calculated v1.17 source AR, delta and mismatch reason. It does **not** certify that the game client's 1.17.3 regulations match the downloaded v1.17 data. Fictional demos and user-imported JSON cannot invoke this cross-source comparison.
+- The offline unit tests assert that source mismatches are visible, provenance flags stay false, and no in-game screenshot or current game client parity is inferred. The existing pinned-source GitHub Actions audit now retains an anonymous 14-case numerical report (ID and totals only, no raw weapon table) as a downloadable build artifact.
+- Damage search page now visibly displays **both** the archived Slash Defense 100 case (4/4 rounded-stage website matches; continuous stage 3/4) and the independently twice-observed Slash Defense 150 case (**0/4 site-vs-model agreement** with deltas -31/-31/-40/-47). The v1.17 source website did not update the four displayed hit figures as the Slash field changed; that is a recorded **website behavior discrepancy**. It does NOT show that actual in-game hits were unchanged, that the game uses a different defense formula, or that either model passed current-version certification.
+- The explicitly unsatisfied P0 gate remains: **0 reviewed game-client screenshots** with actual App 1.17.2 / Regulation 1.17.3 values and source-legal coverage. Upgrades to formula accuracy must await source-independent same-input actual-game evidence, not merely older website output comparisons.
