@@ -1,5 +1,7 @@
 # Elden Ring 130 关键词逐词上线覆盖审计｜2026-11-03
 
+> **2026-11-04 最新生产索引调整：29 个可索引页面 + 3 个 noindex 研发页面。** 已对 `/weapon-data-workbench/`（高级武器参数浏览/强化与质变源数据工作台）和 `/weapon-source-review/`（72 武器来源记录与 8 件武器、9 个字段的证据冲突对照）增加可读的独立内容，纳入生产白名单、Canonical 与 Sitemap。仍排除 `/weapon-ar-lab/`、`/weapon-ar-validation/`、`/game-evidence-queue/`，所有预览页 noindex。**下方 27/5 为历史记录，不是当前实施目标**。130 条历史关键词及其 Volume/KD 未改；Google 收录和排名尚未核验。详情：`docs/PUBLIC_WEAPON_SOURCE_SEO_RELEASE_20261104.md`。
+
 > **2026-11-04 护符功能补充：** `/talismans/` 增加现有 14 组单独观测的 Wretch 10 护符 A/B 数值差异比较；`/build-planner/` 允许用户显式选择其中一件加入第一个空护符槽，检查重复、同系列互斥与槽位占用。不会将两件单独观测的数值相加、不会编造当前版本排行，不会改动 130 个词的历史数据、映射和页面总量。详见 `docs/TALISMAN_COMPARISON_BUILD_PICKER_20261104.md`。此项功能上线前后均**不能替代 GSC 实际点击/曝光验证**。
 
 > **2026-11-04 补正来源模型更新：** 在原 `/spell-scaling-calculator/` 增加第二种、明确 opt-in 的计算模式：访客先加载本地 12 圣印记 / 20 法杖目录，再手动请求固定提交的公开 v1.17 参数文件（3296 变体，上限 16MB），读取真实强化倍率、修正曲线及 `Holy=4`／`Magic=1` 的来源补正算法；可以对同类别两件法器在独立强化等级下进行 B−A 比较。不自动填入上方游戏实测 Incant Scaling；未在当前 Regulation 1.17.3 客户端逐项实测，不能宣称当前版本数值准确、真实祷告伤害或最强法器。原关键词数据、映射及 27/5 索引策略不变，GSC 效果仍待验证。详见 `docs/PINNED_V117_CATALYST_SCALING_20261104.md`。
