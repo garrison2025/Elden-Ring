@@ -233,6 +233,20 @@ function sealBody(){
   '<p id="hub-catalyst-apply-status" class="hub-status" role="status" aria-live="polite">Selecting a source seal does not calculate Incant Scaling. Enter its actual status-screen value above after equipping it in-game.</p>'+
   '<p><strong>Glintstone Staffs:</strong> listed for historical source equipment requirements only. For seven separately sourced sorcery calculations with explicit catalyst source loading, use '+link('../spell-calculator/','the Spell Calculator')+'. No staff result is copied into the Incant Scaling comparison.</p>',
   'catalyst-requirements')+
+ panel('Pinned v1.17 catalyst scaling — source-derived, opt-in',
+  '<p><strong>New independent numeric mode:</strong> first click <strong>Load local 32-catalyst requirements</strong> above. Then explicitly download the frozen public v1.17 game-derived regulation JSON (3296 weapon/affinity variants, up to 16 MB) from its pinned GitHub commit. No third-party script executes and no request occurs merely from visiting this page, opening a Build link, changing a filter or selecting a catalyst. The open-source calculator uses the <strong>Holy spell-scaling channel (4)</strong> for Sacred Seals and <strong>Magic channel (1)</strong> for staffs; source curves and reinforcement factors are applied per stat. Results are <strong>v1.17 source-model values, not current Regulation 1.17.3 game-client measurements</strong>.</p>'+
+  '<div class="hub-controls">'+
+   '<label>Catalyst A (eligible historical source)<select id="hub-v117-catalyst-a" disabled><option value="">Load local catalog first</option></select></label>'+
+   '<label>Upgrade A (+0–25, capped by source)<input id="hub-v117-catalyst-upgrade-a" type="number" min="0" max="25" step="1" value="0" inputmode="numeric"></label>'+
+   '<label>Catalyst B (optional, same family)<select id="hub-v117-catalyst-b" disabled><option value="">Optional B</option></select></label>'+
+   '<label>Upgrade B (+0–25, capped by source)<input id="hub-v117-catalyst-upgrade-b" type="number" min="0" max="25" step="1" value="0" inputmode="numeric"></label>'+
+  '</div>'+
+  '<p><button id="hub-v117-catalyst-source" class="btn alt" type="button" disabled>Load pinned public v1.17 catalyst parameters (user opt-in)</button> '+
+  '<button id="hub-v117-catalyst-calc" class="btn" type="button" disabled>Calculate source-derived scaling</button></p>'+
+  '<p id="hub-v117-catalyst-status" class="hub-status" role="status" aria-live="polite">Neither the external parameters nor their outputs are loaded. First choose Load local 32-catalyst requirements above.</p>'+
+  '<div id="hub-v117-catalyst-result" class="hub-list" role="status" aria-live="polite"></div>'+
+  '<p>Numeric output is isolated from the <strong>manual in-game Incant Scaling A/B values</strong> at the top of this page. No automatic copy between them occurs. If either catalyst lacks source data, a required attribute, or a supported upgrade level, no source-derived comparison is reported. Even a higher value does not establish higher real spell damage/healing or best-catalyst rankings: attack coefficients, damage types, passive bonuses, enemy defenses and patch/version differences are outside this check. '+link('../validation-status/','Source verification notes')+'.</p>',
+  'catalyst-pinned-source')+
  panel('What this seal calculator can and cannot answer',
   '<h3>Why is this not a fully automatic Faith-to-Scaling chart?</h3>'+
   '<p>Each catalyst has its own weapon upgrade and attribute scaling parameters. Published software source licenses do not automatically license game-derived regulation tables, and the present site does not have a complete current-patch independently validated Sacred Seal parameter dataset. Rather than produce false exact results, this page uses the two numbers you actually see in-game.</p>'+
