@@ -2549,7 +2549,7 @@ try{
  })()`);
  assert.ok(uiMobileBuild.scroll<=uiMobileBuild.width+5,
   '375px Build page must not overflow: '+JSON.stringify(uiMobileBuild));
- assert.equal(uiMobileBuild.columns,2);
+ assert.equal(uiMobileBuild.columns,3);
  assert.equal(uiMobileBuild.navCount,6);
  assert.ok(uiMobileBuild.jumpHeight>=44,'Result shortcut needs at least 44px touch height');
  assert.ok(uiMobileBuild.jump<=uiMobileBuild.preview+1);

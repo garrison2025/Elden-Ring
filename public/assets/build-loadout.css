@@ -24,3 +24,11 @@
 #build-loadout-container[hidden]{display:none!important}
 @media(max-width:600px){.build-loadout-grid{grid-template-columns:1fr}.build-loadout-panel{padding:17px}.build-loadout-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.build-loadout-panel *{transition:none!important;animation:none!important}}
+
+@media(max-width:570px){
+ body[data-page="build"] main > .hero{padding:14px 0 8px}
+ body[data-page="build"] main > .hero h1{font-size:clamp(28px,8vw,36px);margin:9px 0 10px}
+ body[data-page="build"] main > .hero p{line-height:1.45;margin:0 0 10px}
+ body[data-page="build"] .build-journey-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+ body[data-page="build"] .build-journey-nav a{min-height:44px;padding:5px;font-size:11px}
+}
