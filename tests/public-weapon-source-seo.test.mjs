@@ -19,14 +19,14 @@ test('72 validated source records generate unique, crawlable 8-weapon 9-field co
  assert.match(page,/0 independently verified in-game records/);
  assert.match(page,/not a substitute for the <a href="\.\.\/weapon-database\//i);
  assert.equal((page.match(/id="public-source-methodology"/g)??[]).length,1);
- assert.throws(()=>injectPublicWeaponSourceGuide(page,ledger,catalog),/boundary changed|duplicated/i);
+ assert.throws(()=>injectPublicWeaponSourceGuide(page,ledger,catalog),/boundary changed|duplicated|duplicate guide blocked/i);
 });
 test('advanced workbench offers distinct tool intent, real steps and safety text',()=>{
  const page=injectPublicWeaponWorkbenchGuide(read('public/weapon-data-workbench/index.html'));
  assert.match(page,/id="public-workbench-guide"/);
  assert.match(page,/Inspect many affinity \/ reinforcement source variants/);
  assert.match(page,/Load public v1\.17 dataset/);
- assert.match(page,/source-version model outcome/);
+ assert.match(page,/version-scoped model outcome/);
  assert.match(page,/\bwithout an account or paid API\b/);
  assert.match(page,/href="\.\.\/weapon-source-review\//);
  assert.throws(()=>injectPublicWeaponWorkbenchGuide(page),/boundary changed|duplicated/i);
