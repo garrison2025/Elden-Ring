@@ -4,6 +4,7 @@
  */
 import {makeQuickArCalculatorUrl} from './ar-workbench-navigation.mjs';
 import {makeSpellModelUrl} from './spell-model-handoff.mjs';
+import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
@@ -20,7 +21,12 @@ function table(headers,items){
   values.forEach((v,i)=>{const c=i===0?document.createElement('th'):document.createElement('td');
    if(i===0)c.scope='row';
    if(v&&typeof v==='object'&&v.href){const a=document.createElement('a');a.href=v.href;a.textContent=v.label;c.append(a);}
-   else c.textContent=String(v??'Unknown');tr.append(c);
+   else if(v&&typeof v==='object'&&v.type==='compare-checkbox'){
+    const label=document.createElement('label');label.className='hub-compare-checkbox';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=v.checked;cb.disabled=v.disabled;
+    cb.dataset.compareWeaponId=v.id;cb.setAttribute('aria-label','Select '+v.name+' for comparison');
+    label.append(cb,document.createTextNode(' Compare'));c.append(label);
+   }else c.textContent=String(v??'Unknown');tr.append(c);
   });
  }
  wrap.append(t);return wrap;
@@ -30,16 +36,31 @@ if(page==='hub-weapons'){
  const status=$('hub-weapon-status'),button=$('hub-weapon-load'),more=$('hub-weapon-more');
  const maxWeight=$('hub-weapon-max-weight'),sort=$('hub-weapon-sort'),usable=$('hub-weapon-usable');
  const stats=['str','dex','int','fai','arc'].map(s=>$('hub-weapon-'+s));
- let catalog=null,visible=50,filtered=[],statsTouched=false;
+ const compareOpen=$('hub-weapon-compare-open'),compareClear=$('hub-weapon-compare-clear');
+ const compareStatus=$('hub-weapon-compare-status'),chosen=new Map();
+ let catalog=null,visible=50,filtered=[],statsTouched=false,invalidAttributes=false;
+ const syncCompare=()=>{
+  compareOpen.disabled=chosen.size<2||invalidAttributes;
+  compareClear.disabled=chosen.size===0;
+  compareStatus.textContent=chosen.size+' of 4 source weapons selected'+
+   (chosen.size?': '+[...chosen.values()].map(w=>w.name).join(' · '):'.')+
+   (invalidAttributes?' Fix invalid character stats before comparing.':
+    ' Only names and your explicitly entered stats transfer; no affinity, upgrade or AR is assumed.');
+  container.querySelectorAll('input[data-compare-weapon-id]').forEach(cb=>{
+   cb.disabled=!cb.checked&&chosen.size>=4;
+  });
+ };
  function render(){
   if(!catalog)return;
+  invalidAttributes=false;
   const term=norm(query.value),family=category.value;
   const weight=maxWeight.value.trim()===''?null:num(maxWeight.value,0,100);
   const attrs=stats.map(x=>num(x.value,1,99));
   if((maxWeight.value.trim()!==''&&weight===null)||
     ((usable.checked||statsTouched)&&attrs.some(x=>x===null||!Number.isInteger(x)))){
    status.textContent='Use a valid maximum weight 0–100 and whole-number character stats 1–99. Unknown source fields are not zero.';
-   container.replaceChildren();more.hidden=true;return;
+   invalidAttributes=true;
+   container.replaceChildren();more.hidden=true;syncCompare();return;
   }
   const conflicted=(w,field)=>Array.isArray(w.flags)&&w.flags.some(flag=>
     field==='requirement'?/requirement.*conflict|conflict.*requirement/i.test(flag):
@@ -64,14 +85,15 @@ if(page==='hub-weapons'){
    ' historical community references. Usability only checks numeric one-handed requirements without conflicting requirement flags, not weapon movesets, patch parity or status.';
   const subset=filtered.slice(0,visible);
   const forwarded=(usable.checked||statsTouched)?attrs:null;
-  container.replaceChildren(table(['Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags','Next step'],subset.map(w=>[
+  container.replaceChildren(table(['Compare','Weapon','Source category','Reported weight','STR / DEX / INT / FAI / ARC','Source flags','Next step'],subset.map(w=>[
+   {type:'compare-checkbox',id:w.id,name:w.name,checked:chosen.has(w.id),disabled:chosen.size>=4&&!chosen.has(w.id)},
    {label:w.name,href:'../weapon-database/?weapon='+encodeURIComponent(w.id)},
    w.category,knownWeight(w)?w.weight:'Disputed / unknown',
    knownRequirements(w)?w.requirements.join(' / '):'Unknown (not zero)',
    Array.isArray(w.flags)&&w.flags.length?w.flags.join(', '):'Community reference',
    {label:'Calculate source AR',href:makeQuickArCalculatorUrl(w.name,forwarded)}
   ])));
-  more.hidden=visible>=filtered.length;
+  more.hidden=visible>=filtered.length;syncCompare();
  }
  button.addEventListener('click',async()=>{
   button.disabled=true;status.textContent='Loading local community weapon source…';
@@ -91,6 +113,25 @@ if(page==='hub-weapons'){
   });
   if(stats.includes(control))control.addEventListener('change',()=>{statsTouched=true;visible=50;render()});
  }
+ container.addEventListener('change',event=>{
+  const cb=event.target;
+  if(!cb?.matches('input[data-compare-weapon-id]')||!catalog)return;
+  const id=cb.dataset.compareWeaponId,w=catalog.weapons.find(v=>v.id===id);
+  if(!w){cb.checked=false;status.textContent='Unknown catalog weapon ID; reload the local source.';return;}
+  if(cb.checked){
+   if(chosen.size>=4&&!chosen.has(id)){cb.checked=false;syncCompare();return;}
+   chosen.set(id,w);
+  }else chosen.delete(id);
+  syncCompare();
+ });
+ compareClear.addEventListener('click',()=>{chosen.clear();render()});
+ compareOpen.addEventListener('click',()=>{
+  if(chosen.size<2||invalidAttributes)return;
+  try{
+   const attrs=(usable.checked||statsTouched)?stats.map(x=>num(x.value,1,99)):null;
+   location.assign(makeWeaponCompareCandidatesUrl([...chosen.values()].map(w=>w.name),attrs));
+  }catch(error){compareStatus.textContent='Comparison link unavailable: '+error.message;}
+ });
  more.addEventListener('click',()=>{visible+=50;render()});
 }
 if(page==='hub-armor'){

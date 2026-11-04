@@ -16,3 +16,13 @@
 .hub-intent-compare h3{color:#e7cc95;margin:0 0 .6rem;font-size:1.04rem}
 .hub-intent-compare p{margin:.4rem 0}
 @media(max-width:690px){.hub-intent-steps,.hub-intent-compare{grid-template-columns:1fr}.hub-intent-group{padding:.75rem}}
+
+/* Compare 2-4 source-listed weapons and navigate to reviewed Build plans. */
+.hub-compare-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;background:#1b2b2c;border:1px solid #4d6156;border-radius:12px;padding:1rem;margin:1rem 0}
+.hub-compare-bar .hub-status{flex:1 1 100%;margin:0;overflow-wrap:anywhere}
+.hub-compare-bar button{min-height:44px}
+.hub-compare-checkbox{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;cursor:pointer;font-size:.85rem}
+.hub-compare-checkbox input{width:22px;height:22px;accent-color:#e6c48d;flex:none}
+.hub-compare-checkbox input:focus-visible{outline:2px solid #e9d09f;outline-offset:2px}
+.hub-plan a.btn{min-height:44px;display:inline-flex;align-items:center;margin-top:.65rem;white-space:normal;text-align:center}
+@media(max-width:600px){.hub-compare-bar button{flex:1 1 100%;width:100%}}
