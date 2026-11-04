@@ -29,6 +29,9 @@ export function renderWeaponArEvidence(){
  link(CURRENT_REFERENCE_URL,'Source: 1.17.3 public weapon table')+'.</p>'+
  table(['Weapon','Five-stat minimum/baseline','Published full-upgrade AR'],rows)+
  '<p>Compare these exact conditions with the opt-in v1.17 source calculator above before using the result. A benchmark mismatch is a signal for a source-version or formula investigation; matches alone cannot certify current game coverage.</p>'+
+ '<div class="combat-evidence-actions"><button class="btn" id="qar-benchmark-run" type="button" disabled>Compare 14 cases to my loaded v1.17 source</button>'+
+ '<p id="qar-benchmark-status" class="hub-status" role="status" aria-live="polite">Load the pinned v1.17 reference source above to enable the cross-version benchmark. No game-client observations are available.</p></div>'+
+ '<div id="qar-benchmark-results" class="combat-evidence-scroll" hidden><table class="combat-evidence-table"><caption>Source-vs-source comparison — never current-game certification</caption><thead><tr><th>Weapon</th><th>Published 1.17.3 AR</th><th>Pinned 1.17 source AR</th><th>Delta</th><th>Comparison status</th></tr></thead><tbody id="qar-benchmark-rows"></tbody></table></div>'+
  warning+'</section>';
 }
 export function renderDamageEvidence(){

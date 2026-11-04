@@ -8,6 +8,7 @@ import {TARNISHED_V117_AFFINITIES} from './tarnished-same-input.mjs';
 import {makeTarnishedSameInputUrl,compareUserEnteredReferenceAr} from './tarnished-same-input.mjs';
 import {parseArWorkbenchHandoff} from './ar-workbench-navigation.mjs';
 import {downloadV117Source,V117_PROVENANCE,V117_SOURCE_PAGE} from './upstream-regulation-v117.mjs';
+import {CURRENT_REFERENCE_SAMPLES} from './current-reference-ar.mjs';
 
 const $=id=>document.getElementById(id);
 const handoff=parseArWorkbenchHandoff(location.search);
@@ -43,6 +44,42 @@ for(const target of BOSS_BLEED_REFERENCES){
  bossDirectAnchors.set(target.id,link);
 }
 let worker=null,sourceKind='',dataLoaded=false,selectedDescription=null,selectedVariant='';
+let benchmarkRevision=0;
+const benchmarkNames=new Map(CURRENT_REFERENCE_SAMPLES.map(x=>[x.id,x.name]));
+const benchmarkButton=$('qar-benchmark-run');
+const benchmarkStatus=$('qar-benchmark-status');
+const benchmarkTable=$('qar-benchmark-results');
+const benchmarkBody=$('qar-benchmark-rows');
+const resetBenchmark=()=>{
+ benchmarkRevision++;
+ benchmarkButton.disabled=true;
+ benchmarkStatus.dataset.state='ready';
+ benchmarkStatus.textContent='Load the pinned v1.17 data to compare 14 historical-source calculations against published 1.17.3 references. Neither side is independently game-client verified.';
+ benchmarkBody.replaceChildren();
+ benchmarkTable.hidden=true;
+};
+const renderBenchmark=report=>{
+ if(report?.benchmarkCount!==14||report.cases?.length!==14||report.gameClientVerified!==false||
+  report.parameterVersionExactMatch!==false||report.currentGameScreenshotCount!==0)
+  throw new Error('Unexpected AR benchmark provenance or case count');
+ benchmarkBody.replaceChildren();
+ for(const row of report.cases){
+  if(!benchmarkNames.has(row.id)||!['match','published-total-ar-differs','not-in-pinned-source',
+   'ambiguous-neutral-affinity','published-requirements-differ','source-conversion-or-calculation-error'].includes(row.status))
+   throw new Error('Unexpected benchmark row status');
+  const tr=document.createElement('tr');
+  for(const text of [benchmarkNames.get(row.id),row.referenceTotal,row.sourceTotal??'Unavailable',
+    row.delta===null?'—':(row.delta>0?'+':'')+row.delta,row.status==='match'?'Website figures agree':row.status]){
+   const cell=document.createElement('td');cell.textContent=String(text);tr.append(cell);
+  }
+  benchmarkBody.append(tr);
+ }
+ benchmarkTable.hidden=false;
+ benchmarkStatus.dataset.state=report.allMatched?'ready':'error';
+ benchmarkStatus.textContent=report.matched+'/'+report.benchmarkCount+
+  ' published reference totals agree with pinned v1.17 math; '+
+  report.failed+' differ or cannot be calculated. These are two source publications, NOT 1.17.3 game-client screenshots. No input data or raw weapon tables are uploaded.';
+};
 let searchRevision=0,familyRevision=0,selectRevision=0,compareRevision=0;
 let searchPreference='',userExplicitSelection=false;
 let controller=null,downloadRevision=0;
@@ -437,6 +474,12 @@ const calculate=()=>{
 worker?.addEventListener('message',event=>{
  const m=event.data||{};
  if(m.op==='error'){
+  if(m.phase==='current-reference-benchmark'){
+   benchmarkButton.disabled=sourceKind!=='pinned'||!dataLoaded;
+   benchmarkStatus.dataset.state='error';
+   benchmarkStatus.textContent='Current-version comparison could not run: '+m.message;
+   return;
+  }
   if(m.phase==='stat-sensitivity'){
    if(m.requestId===investmentRevision)insightStatus('investment','Stat investment unavailable: '+m.message,true);
    return;
@@ -459,6 +502,13 @@ worker?.addEventListener('message',event=>{
    feedback('Could not compute with these source parameters: '+m.message,'error');
   resetResult();return;
  }
+ if(m.op==='current-reference-benchmark-result'){
+  if(m.requestId!==benchmarkRevision||sourceKind!=='pinned')return;
+  benchmarkButton.disabled=false;
+  try{renderBenchmark(m.report);}
+  catch(error){benchmarkStatus.dataset.state='error';benchmarkStatus.textContent=error.message;}
+  return;
+ }
  if(m.op==='stat-sensitivity-result'){
   if(m.requestId!==investmentRevision)return;
   try{renderInvestment(m.result);}
@@ -477,6 +527,7 @@ worker?.addEventListener('message',event=>{
   return;
  }
  if(m.op==='cleared'){
+  resetBenchmark();
   dataLoaded=false;selectedVariant='';selectedDescription=null;sourceKind='';
   $('qar-workspace').hidden=true;
   $('qar-rank-panel').hidden=true;invalidateRanking();
@@ -484,7 +535,9 @@ worker?.addEventListener('message',event=>{
   return;
  }
  if(m.op==='loaded'){
+  resetBenchmark();
   dataLoaded=true;
+  benchmarkButton.disabled=sourceKind!=='pinned';
   sourceButton.disabled=false;$('qar-demo').disabled=false;$('qar-load-file').disabled=false;
   $('qar-workspace').hidden=false;
   $('qar-rank-panel').hidden=false;invalidateRanking();
@@ -552,7 +605,18 @@ worker?.addEventListener('message',event=>{
   try{renderCompare(m.result);}catch(error){feedback(error.message,'error');resetResult();}
  }
 });
+benchmarkButton.addEventListener('click',()=>{
+ if(!dataLoaded||sourceKind!=='pinned')return;
+ try{
+  benchmarkButton.disabled=true;
+  benchmarkStatus.dataset.state='loading';
+  benchmarkStatus.textContent='Comparing all 14 explicitly documented published AR references against the currently loaded older source…';
+  benchmarkTable.hidden=true;
+  request({op:'current-reference-benchmark',requestId:++benchmarkRevision});
+ }catch(error){benchmarkStatus.dataset.state='error';benchmarkStatus.textContent=error.message;benchmarkButton.disabled=false;}
+});
 sourceButton.addEventListener('click',async()=>{
+ resetBenchmark();
  if(!worker)return;
  const revision=++downloadRevision;
  controller?.abort();controller=new AbortController();
@@ -573,6 +637,7 @@ sourceButton.addEventListener('click',async()=>{
  }
 });
 $('qar-load-file').addEventListener('click',async()=>{
+ resetBenchmark();
  const file=$('qar-file').files?.[0];
  if(!file){sourceStatus('Select a .json file before importing.','error');return;}
  if(file.size>16_000_000){sourceStatus('The local JSON exceeds the 16 MB limit.','error');return;}
@@ -585,6 +650,7 @@ $('qar-load-file').addEventListener('click',async()=>{
  catch(error){sourceStatus(error.message,'error');}
 });
 $('qar-demo').addEventListener('click',()=>{
+ resetBenchmark();
  downloadRevision++;controller?.abort();
  sourceKind='demo';dataLoaded=false;clearSelection();
  $('qar-rank-panel').hidden=true;invalidateRanking();$('qar-workspace').hidden=true;
