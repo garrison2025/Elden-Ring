@@ -165,6 +165,14 @@ for(const file of htmlPages){
  }
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
+ // Social Bar runs only on reviewed public pages of the real Cloudflare production build.
+ // Keep privacy, developer workspaces and preview builds free of advertising.
+ if(productionDeployment&&indexable&&uri!=='privacy'){
+  const socialBar='<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script>';
+  if(html.includes('bauval.org/14/c68d609480dba21463d833ed1ad8cca6')||html.split('</body>').length!==2)
+   throw Error('Social Bar injection precondition failed: '+pathname);
+  html=html.replace('</body>',socialBar+'</body>');
+ }
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
