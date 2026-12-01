@@ -215,7 +215,13 @@ try{
  const planHref=await evalJs('document.querySelector("#builds-browse .hub-plan a[href*=build-planner]")?.getAttribute("href")');
  assert.ok(planHref,'Build example must offer a real planner link');
  assert.equal(await evalJs('document.querySelectorAll("#builds-browse .hub-plan a[href*=build-planner]").length'),7);
- await nav('/build-planner/'+new URL(planHref,origin+'/builds/').search);
+ assert.equal(planHref,'../build-planner/','Static preset exposes clean canonical link');
+ const presetHref=await evalJs('document.querySelector("#builds-browse .hub-plan a[data-state-href]").dataset.stateHref');
+ assert.ok(new URL(presetHref,origin+'/builds/').searchParams.has('stats'));
+ await click('#builds-browse .hub-plan a[data-state-href]');
+ for(let i=0;i<120;i++){if(await evalJs('document.readyState==="complete"&&location.pathname==="/build-planner/"&&location.search.includes("stats=")'))break;await sleep(100);}
+ assert.equal(await evalJs('location.pathname'),'/build-planner/');
+ assert.ok(await evalJs('location.search.includes("stats=")'),'Real user click transfers preset state');
  assert.equal(await evalJs('document.getElementById("origin").value'),'Wretch');
  assert.deepEqual(await evalJs('[...document.querySelectorAll("#stat-grid [data-stat]")].map(x=>Number(x.value))'),
   [15,10,10,15,10,10,10,10]);

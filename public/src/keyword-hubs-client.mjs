@@ -28,7 +28,7 @@ function table(headers,items){
   const tr=body.insertRow();
   values.forEach((v,i)=>{const c=i===0?document.createElement('th'):document.createElement('td');
    if(i===0)c.scope='row';
-   if(v&&typeof v==='object'&&v.href){const a=document.createElement('a');a.href=v.href;a.textContent=v.label;c.append(a);}
+   if(v&&typeof v==='object'&&v.href){const a=document.createElement('a');const target=new URL(v.href,location.href);if(target.origin===location.origin&&target.search&&['/build-planner/','/weapon-database/'].includes(target.pathname)){a.href=target.pathname;a.dataset.stateHref=target.pathname+target.search+target.hash;}else a.href=v.href;a.textContent=v.label;c.append(a);}
    else if(v&&typeof v==='object'&&v.type==='compare-checkbox'){
     const label=document.createElement('label');label.className='hub-compare-checkbox';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=v.checked;cb.disabled=v.disabled;

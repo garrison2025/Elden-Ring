@@ -212,7 +212,7 @@ export async function auditSearchBuild(directory='dist'){
     throw Error('[SEO AUDIT] Research page lost its dedicated CSS: '+slug);
    }
   }
-  for(const x of html.matchAll(/<a\b[^>]*href=["']([^"']*)["']/g)){
+  for(const x of html.matchAll(/<a\b[^>]*\shref=["']([^"']*)["']/g)){
    const href=decode(x[1]).trim();
    if(/^(?:mailto:|tel:|\/\/)/i.test(href))continue;
    if(/^(?:javascript:|data:)/i.test(href)){result.missing.push([slug,href,'unsafe href']);continue}
