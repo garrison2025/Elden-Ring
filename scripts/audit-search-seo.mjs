@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
 import {HUB_ROUTES} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
+import {AD_LOADER,AD_MARKUP} from './ad-consent-markup.mjs';
 const origin='https://eldenringcalculator.com';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
 const allRoutes=[...routes,...Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)];
@@ -134,7 +135,10 @@ export async function auditSearchBuild(directory='dist'){
  // calculator screen. Loading app.mjs here would parse every calculator's
  // build/weapon dependency graph without any corresponding home controls.
  // Allow static JSON-LD but reject executable script entries in the index.
- if(/<script\b[^>]*\bsrc\s*=/.test(home)||
+ const expectedAd=info.releaseMode==='cloudflare-main-reviewed-routes';
+ if(home.split(AD_MARKUP).length-1!==(expectedAd?1:0))throw Error('[SEO AUDIT] Unexpected homepage consent loader');
+ const homeWithoutConsent=expectedAd?home.replace(AD_LOADER,''):home;
+ if(/<script\b[^>]*\bsrc\s*=/.test(homeWithoutConsent)||
     /<script\b[^>]*type=["']module["']/i.test(home)||
     /<link\b[^>]*rel=["']modulepreload["']/i.test(home))
   throw Error('[SEO AUDIT] Homepage loads unused executable JS/module preloads');
@@ -192,6 +196,11 @@ export async function auditSearchBuild(directory='dist'){
   const htmlFile=(slug?slug+'/':'')+'index.html';
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
+  const shouldOfferAd=expectedAd&&expected.includes(routePath(slug))&&slug!=='privacy';
+  if(html.split(AD_MARKUP).length-1!==(shouldOfferAd?1:0)||/https:\/\/bauval\.org\//i.test(html))throw Error('[SEO AUDIT] Direct or unexpected advertising: '+slug);
+  if(released&&expected.includes(routePath(slug))){
+   if(!html.includes('property="og:image"')||!html.includes('"@id":"'+origin+'/#operator"'))throw Error('[SEO AUDIT] Missing brand/OG evidence: '+slug);
+  }
   if(Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug)){
    if(HUB_ROUTES.includes(slug)){
     const hubCss=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/keyword-hubs\.css">/g)];

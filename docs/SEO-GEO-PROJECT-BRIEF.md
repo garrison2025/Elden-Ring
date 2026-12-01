@@ -1,0 +1,10 @@
+# SEO / GEO project brief — 2026-12-01
+Canonical origin: https://eldenringcalculator.com. English / US; keep 32 HTML routes (29 eligible, 3 developer noindex), 67 US core and 63 historical auxiliary queries. Historical market/volume/KD are immutable; docs/geo/keyword-map.json is a derived mapping, not updated SERP data.
+## Task and answer map
+Use the same page for classic and AI search. See docs/geo/prompts.csv. Questions are hypotheses, not demand or citation evidence. Prioritize Build Planner, Weapon AR, Damage, runes, class, load, armor and spell scaling. Keep data/accuracy limitations visible. Existing source-scoped examples and formula charts are proof assets; no new game-client certification or blanket best rankings.
+## Crawl / consent
+Production allows public crawling; preview retains noindex. Verify real CDN/WAF and IP-verified search bots separately. OAI-SearchBot is not GPTBot; Googlebot is not Google-Extended. No crawler-specific content. Vendor ad request is opt-in per page; disabled for query/hash, no saved consent, not sandbox isolation. Browser controls remain necessary for existing cookies. Confirm commercial and regional consent requirements with provider; no claim of certified CMP.
+## Evidence / measurement
+Record canonical URL, inputs, output, source, version, limitations and reproduction. See validation-status, updates and linked examples. Record actual AI citation/referral separately (CSV logs). No paid services or guaranteed citations. External publishing requires relevant channel and disclosure. No automatic link spam.
+## Acceptance
+Run npm run check, simulated Cloudflare main production build, npm run audit:seo, node scripts/audit-keyword-map.mjs, production probe and real ad-enabled mobile lab. Search Console / Bing ownership, selected canonical, 67 real US SERPs, actual crawler requests, ad vendor delivery and field CWV remain NOT RUN until evidenced. llms.txt is optional and not a Google requirement. See https://developers.google.com/search/docs/appearance/ai-features and https://developers.openai.com/api/docs/bots.

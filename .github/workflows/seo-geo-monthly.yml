@@ -1,0 +1,34 @@
+name: Monthly SEO and GEO production diagnostics
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Production artifact and keyword mapping
+        env:
+          CF_PAGES: '1'
+          CF_PAGES_BRANCH: main
+        run: |
+          npm run build
+          npm run verify:deployment
+          npm run audit:seo
+          node scripts/audit-keyword-map.mjs
+      - name: Read-only live production and crawler UA probes
+        run: node scripts/audit-production-geo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-geo-evidence
+          path: .audit/production-geo.json
+          if-no-files-found: warn
+          retention-days: 90
