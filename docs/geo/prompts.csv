@@ -1,0 +1,14 @@
+id,category,prompt,canonical_path,status
+build-discovery,discovery,What is a good Elden Ring build calculator?,/build-planner/,NOT RUN
+build-howto,howto,How do I budget stats at level 150?,/build-planner/,NOT RUN
+ar-howto,howto,How do I calculate weapon attack rating?,/weapon-ar-calculator/,NOT RUN
+ar-compare,comparison,How can I compare two weapons at the same stats?,/weapon-compare/,NOT RUN
+damage,howto,How do enemy defense and negation affect damage?,/damage-calculator/,NOT RUN
+runes,howto,How many runes do I need to level 150?,/level-rune-calculator/,NOT RUN
+class,comparison,Which starting class minimizes my target level?,/class-optimizer/,NOT RUN
+load,howto,How do I stay below medium roll weight?,/equip-load-calculator/,NOT RUN
+armor,comparison,How do I optimize armor for poise under a weight cap?,/armor-optimizer/,NOT RUN
+spell,comparison,How can I compare Sacred Seal scaling?,/spell-scaling-calculator/,NOT RUN
+caps,howto,What are Elden Ring soft caps?,/soft-caps/,NOT RUN
+upgrade,howto,How many Smithing Stones do I need?,/weapon-upgrade-calculator/,NOT RUN
+verify,brand-verification,Is Elden Ring Calculator official and what version does it support?,/about/,NOT RUN

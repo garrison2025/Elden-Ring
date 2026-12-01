@@ -26,7 +26,7 @@ export const SEO_PAGE_INTENT=Object.freeze({
  'weapon-requirements':Object.freeze({name:'Elden Ring Weapon Requirements Calculator – 1H & 2H STR',kind:'tool',
   description:'Check one-handed and two-handed Elden Ring weapon stat requirements. Enter STR, DEX, INT, FAI and ARC to find missing attributes and minimum Strength.'}),
  'privacy':Object.freeze({name:'Privacy Policy | Elden Ring Calculator',kind:'editorial',
-  description:'How browser-only Elden Ring Calculator tools handle user-entered stats, local saves, shareable URL parameters, hosting requests and external links.'})
+  description:'How Elden Ring Calculator handles local stats, saved builds, share URLs, hosting requests and optional, explicitly enabled third-party advertising.'})
 });
 const xmlEscape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const safeJson=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');

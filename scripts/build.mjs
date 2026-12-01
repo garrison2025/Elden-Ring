@@ -1,6 +1,8 @@
 import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
+import {injectAdConsent} from './ad-consent-markup.mjs';
+import {enrichGeoMetadata,addTaskLinks,writeGeoAssets,canonicalizePresetLinks} from './geo-release.mjs';
 import {injectContactFooter} from './site-contact.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
 import {injectPublicResearchSeo,PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
@@ -150,9 +152,12 @@ for(const file of htmlPages){
  html=before+meta+html.slice(end);
  if(indexable){
   html=Object.hasOwn(SEO_PAGE_INTENT,uri)?injectReviewedSeo(html,uri,url):injectPublicResearchSeo(html,uri,url);
+  html=enrichGeoMetadata(html,uri,url);
   indexed.push(pathname);
  }
  html=injectToolNavigation(html,uri);
+ if(HUB_ROUTES.includes(uri))html=canonicalizePresetLinks(html);
+ if(indexable)html=addTaskLinks(html,uri);
  // Keep research-only UI layouts out of the CSS requested by all ten
  // approved Google-facing pages. The same standalone research routes still
  // receive their original selectors, after the shared base stylesheet.
@@ -168,10 +173,7 @@ for(const file of htmlPages){
  // Social Bar runs only on reviewed public pages of the real Cloudflare production build.
  // Keep privacy, developer workspaces and preview builds free of advertising.
  if(productionDeployment&&indexable&&uri!=='privacy'){
-  const socialBar='<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script>';
-  if(html.includes('bauval.org/14/c68d609480dba21463d833ed1ad8cca6')||html.split('</body>').length!==2)
-   throw Error('Social Bar injection precondition failed: '+pathname);
-  html=html.replace('</body>',socialBar+'</body>');
+  html=injectAdConsent(html);
  }
  await writeFile(file,html,'utf8');
 }
@@ -183,6 +185,7 @@ await writeFile(path.join(dist,'robots.txt'),robots);
 // Preview builds block all routes; developer-only production pages keep HTML noindex.
 const headers=releaseEnabled?'':'/*\n  X-Robots-Tag: noindex\n';
 await writeFile(path.join(dist,'_headers'),headers,'utf8');
+if(releaseEnabled)await writeGeoAssets(dist,url,indexed);
 if(releaseEnabled){const body=indexed.sort().map(p=>`  <url><loc>${url+p}</loc></url>`).join('\n');await writeFile(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`)}
 // This static JSON is emitted by the same build as the pages being published.
 // GitHub and Cloudflare provide separate SHA vars; never invent a revision

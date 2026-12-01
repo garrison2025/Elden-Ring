@@ -23,7 +23,8 @@ const server=createServer(async(req,res)=>{
  }catch{res.writeHead(404);res.end('Not found');}
 });
 await new Promise((yes,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',yes);});
-const origin='http://127.0.0.1:'+server.address().port;
+const live=process.env.AUDIT_LIVE_ORIGIN==='https://eldenringcalculator.com';
+const origin=live?'https://eldenringcalculator.com':'http://127.0.0.1:'+server.address().port;
 const executable=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(existsSync);
 assert.ok(executable,'Chrome/Chromium required for local lab');
 const profile=await mkdtemp(join(tmpdir(),'elden-vitals-'));
@@ -43,13 +44,14 @@ try{
  for(const [path,selector] of [['/',null],['/stat-calculator/','#stat-vigor60'],['/weapon-ar-calculator/','.qar-alternatives summary'],['/damage-calculator/','#damage-mv']]){
   await nav(path);await sleep(800);
   if(selector){await click(selector);await sleep(350);}
+  if(live){const ad=await evalJs('({consent:!!document.getElementById("ad-allow"),vendor:performance.getEntriesByType("resource").filter(x=>x.name.includes("bauval.org")).length})');assert.ok(ad.consent,'Missing live ad preference control '+path);assert.equal(ad.vendor,0,'Unexpected ad request before consent');}
   const stats=await evalJs('(()=>{const v=window.__lab||{};const r=performance.getEntriesByType("resource");return {lcpMs:v.lcp??null,cls:Number((v.cls||0).toFixed(5)),inpSampleMs:v.inp??null,interactionEvents:v.events||0,unsupported:v.unsupported||[],resourceCount:r.length,transferBytes:r.reduce((s,x)=>s+(x.transferSize||0),0),domElements:document.querySelectorAll("*").length,viewportWidth:innerWidth,clientWidth:document.documentElement.clientWidth,visualWidth:visualViewport?.width??null,metaViewport:document.querySelector("meta[name=viewport]")?.content??null,documentWidth:document.documentElement.scrollWidth,overflowNodes:[...document.querySelectorAll("body *")].map(el=>({el,r:el.getBoundingClientRect()})).filter(x=>x.r.right>document.documentElement.clientWidth+3&&x.r.width>0&&!(()=>{let p=x.el.parentElement;while(p){const st=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(st.overflowX)&&p.getBoundingClientRect().right<=document.documentElement.clientWidth+3)return true;p=p.parentElement;}return false})()).sort((a,b)=>b.r.right-a.r.right).slice(0,25).map(x=>({tag:x.el.tagName,cls:String(x.el.className).slice(0,60),id:x.el.id,right:Math.round(x.r.right),width:Math.round(x.r.width),parent:x.el.parentElement?.className||""}))};})()');
   assert.ok(stats.clientWidth>=365&&stats.clientWidth<=400,'Unexpected mobile physical layout width: '+JSON.stringify(stats));
   assert.ok(stats.viewportWidth<=stats.clientWidth+5&&stats.documentWidth<=stats.clientWidth+5,
    'Mobile overflow at '+path+' '+JSON.stringify(stats));
   samples.push({path,...stats});console.log('[MOBILE VITALS LAB] '+JSON.stringify(samples.at(-1)));
  }
- await mkdir('.audit',{recursive:true});await writeFile('.audit/mobile-vitals-lab.json',JSON.stringify({kind:'Local unthrottled headless Chromium, 375px, 1 synthetic click per tool; NOT real-user CWV, CrUX or GSC',revision:process.env.GITHUB_SHA||null,measuredAt:new Date().toISOString(),samples},null,2)+'\n');
+ await mkdir('.audit',{recursive:true});await writeFile(live?'.audit/live-mobile-vitals-lab.json':'.audit/mobile-vitals-lab.json',JSON.stringify({kind:live?'Live production, default ad-off, unthrottled Chromium 375px; NO ad impressions generated; NOT field CWV':'Local unthrottled headless Chromium, 375px, 1 synthetic click per tool; NOT real-user CWV, CrUX or GSC',revision:process.env.GITHUB_SHA||null,measuredAt:new Date().toISOString(),samples},null,2)+'\n');
  console.log('[MOBILE VITALS LAB] PASS: sampled LCP, CLS and available event timing (null if unsupported).');
 }catch(e){console.error('[MOBILE VITALS LAB] FAIL '+(e.stack||e));process.exitCode=1;}
 finally{for(const p of pending.values()){clearTimeout(p.timer);p.no(Error('Browser shutting down'))}pending.clear();try{ws?.close()}catch{}if(child.exitCode===null)child.kill('SIGTERM');await sleep(400);if(child.exitCode===null)child.kill('SIGKILL');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{});}

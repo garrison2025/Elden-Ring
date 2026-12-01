@@ -1,0 +1,53 @@
+name: Monthly SEO and GEO production diagnostics
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'public/**', 'docs/geo/**', '.github/workflows/seo-geo-monthly.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Production artifact and keyword mapping
+        env:
+          CF_PAGES: '1'
+          CF_PAGES_BRANCH: main
+        run: |
+          npm run build
+          npm run verify:deployment
+          npm run audit:seo
+          node scripts/audit-keyword-map.mjs
+      - name: Match production deployment revision after main release
+        if: github.event_name == 'push'
+        run: |
+          node --input-type=module -e '
+          for(let attempt=0;attempt<12;attempt++){
+            try{const r=await fetch("https://eldenringcalculator.com/deployment-info.json?release="+process.env.GITHUB_SHA,{signal:AbortSignal.timeout(10000),cache:"no-store"});if(r.ok&&(await r.json()).revision===process.env.GITHUB_SHA){console.log("Live revision verified");process.exit(0)}}catch(e){console.log(String(e))}
+            await new Promise(r=>setTimeout(r,10000))
+          }throw Error("Deployment revision not verified");'
+      - name: Read-only live production and crawler UA probes
+        env:
+          EXPECTED_REVISION: ${{ github.event_name == 'push' && github.sha || '' }}
+        run: node scripts/audit-production-geo.mjs
+      - name: Live mobile lab without generating ad impressions
+        env:
+          AUDIT_LIVE_ORIGIN: https://eldenringcalculator.com
+        run: node scripts/audit-mobile-vitals.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-geo-evidence
+          path: |
+            .audit/production-geo.json
+            .audit/live-mobile-vitals-lab.json
+          if-no-files-found: warn
+          retention-days: 90

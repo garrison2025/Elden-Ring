@@ -14,6 +14,8 @@ import {inspectPinnedV117Catalyst,comparePinnedV117Catalysts} from './v117-catal
 // Load the large armor source adapter only if the visitor explicitly requests it.
 const $=id=>document.getElementById(id);
 const page=document.body.dataset.page||'';
+// Preset state is not exposed as a crawlable query URL. The clean link remains useful without JS.
+document.addEventListener('click',event=>{const a=event.target.closest?.('a[data-state-href]');if(!a||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const u=new URL(a.dataset.stateHref,location.href);if(u.origin!==location.origin||!['/build-planner/','/weapon-database/'].includes(u.pathname))return;event.preventDefault();location.assign(u.href);});
 const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=String(value??'Unknown');return n;};
 const norm=v=>String(v??'').trim().toLocaleLowerCase('en');
 const num=(v,min,max)=>{const n=Number(v);return String(v).trim()!==''&&Number.isFinite(n)&&n>=min&&n<=max?n:null};
@@ -26,7 +28,7 @@ function table(headers,items){
   const tr=body.insertRow();
   values.forEach((v,i)=>{const c=i===0?document.createElement('th'):document.createElement('td');
    if(i===0)c.scope='row';
-   if(v&&typeof v==='object'&&v.href){const a=document.createElement('a');a.href=v.href;a.textContent=v.label;c.append(a);}
+   if(v&&typeof v==='object'&&v.href){const a=document.createElement('a');const target=new URL(v.href,location.href);if(target.origin===location.origin&&target.search&&['/build-planner/','/weapon-database/'].includes(target.pathname)){a.href=target.pathname;a.dataset.stateHref=target.pathname+target.search+target.hash;}else a.href=v.href;a.textContent=v.label;c.append(a);}
    else if(v&&typeof v==='object'&&v.type==='compare-checkbox'){
     const label=document.createElement('label');label.className='hub-compare-checkbox';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=v.checked;cb.disabled=v.disabled;

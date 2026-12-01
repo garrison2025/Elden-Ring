@@ -9,7 +9,7 @@ import {NONINDEX_RESEARCH_ROUTES} from '../scripts/seo-index-policy.mjs';
 const ROUTES=Object.freeze(["","about","armor-optimizer","armor","build-planner","builds","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","great-runes","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","spell-scaling-calculator","spells","stat-calculator","talismans","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator","weapons"]);
 const INDEXED=ROUTES.filter(slug=>!NONINDEX_RESEARCH_ROUTES.includes(slug));
 const site='https://elden-test.example.org';
-const SOCIAL_BAR='<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script>';
+import {AD_LOADER as SOCIAL_BAR,AD_MARKUP} from '../scripts/ad-consent-markup.mjs';
 const url=s=>s?'/'+s+'/':'/';
 async function fixture(approved,cloudflareBranch=''){
  const tmp=await mkdtemp(join(tmpdir(),'elden-all-index-'));
@@ -82,7 +82,8 @@ test('Cloudflare main indexes only 29 reviewed destinations without manual flag'
    const html=await readFile(join(dist,slug?slug+'/index.html':'index.html'),'utf8');
    const expected=INDEXED.includes(slug)&&slug!=='privacy';
    assert.equal(html.split(SOCIAL_BAR).length-1,expected?1:0,slug);
-   if(expected)assert.ok(html.includes(SOCIAL_BAR+'</body>'),slug+' exact placement');
+   if(expected)assert.ok(html.includes(AD_MARKUP+'</body>'),slug+' exact placement');
+   assert.ok(!html.includes('https://bauval.org/'),slug+' must never request a third party from initial HTML');
    if(slug==='privacy')assert.match(html,/Adsterra Social Bar advertising/);
   }
   assert.ok(!(await readFile(join(dist,'404.html'),'utf8')).includes(SOCIAL_BAR));
