@@ -195,7 +195,8 @@ try{
  assert.equal(await evalJs('document.getElementById("hub-weapon-compare-open").disabled'),false);
  await evalJs('(()=>{const x=document.getElementById("hub-weapon-str");x.value="20";x.dispatchEvent(new Event("input",{bubbles:true}));})()');
  await evalJs('document.getElementById("hub-weapon-compare-open").click()');
- for(let i=0;i<100;i++){if(await evalJs('location.pathname')==='/weapon-compare/')break;await sleep(95);}
+ // Navigation completion alone does not imply the deferred compare module has rendered its inputs.
+ for(let i=0;i<120;i++){if(await evalJs('location.pathname==="/weapon-compare/"&&document.readyState==="complete"&&document.querySelectorAll("#wc-cards input[type=text]").length===2'))break;await sleep(100);}
  assert.equal(await evalJs('location.pathname'),'/weapon-compare/');
  const compareParams=new URLSearchParams(await evalJs('location.search'));
  assert.deepEqual(compareParams.getAll('candidate'),['Uchigatana','Claymore']);
