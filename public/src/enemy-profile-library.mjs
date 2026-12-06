@@ -26,6 +26,24 @@ export function validateEnemyProfiles(root){
 export function parseEnemyProfiles(raw){
  if(typeof raw!=='string'||new TextEncoder().encode(raw).length>500000)fail('Profile JSON exceeds 500 kB.');
  let data;try{data=JSON.parse(raw);}catch{fail('Profile file is not valid JSON.');}
+ if(plain(data)&&Array.isArray(data.bosses)&&plain(data.meta)){
+  // Format compatibility only: the supplied file is not authenticated.
+  // The source format explicitly defines one physical defense for all four
+  // physical styles. Status, tempo, HP and other fields are not imported.
+  if(data.meta.cycle!=='New Game (journey 1)'||data.meta.bossCount!==data.bosses.length||data.bosses.length<1||data.bosses.length>200)
+   fail('Expected an NG community boss file with matching encounter count.');
+  const profiles=data.bosses.map(b=>{
+   if(!plain(b)||!plain(b.defense)||!plain(b.negation))fail('Boss row lacks defense or negation.');
+   const phaseMatch=typeof b.name==='string'?b.name.match(/\((Phases? [^)]+)\)/i):null;
+   const enemy=Object.fromEntries(ENEMY_TYPES.map(k=>{
+    const physical=['physical','strike','slash','pierce'].includes(k);
+    return [k,{defense:b.defense[physical?'physical':k],negation:b.negation[k==='physical'?'standard':k]}];
+   }));
+   return {id:b.id,name:b.label,phase:phaseMatch?phaseMatch[1]:'Not separately specified',journey:'NG',
+    source:'User-imported community format; reported reference: '+text(b.wiki,'reported reference',180)+'; patch unverified',enemy};
+  });
+  return validateEnemyProfiles({schemaVersion:1,profiles});
+ }
  return validateEnemyProfiles(data);
 }
 /** Equal nominal 100% motion AR, one channel at a time. Compares defenses

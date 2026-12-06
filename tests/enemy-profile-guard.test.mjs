@@ -24,3 +24,10 @@ test('guard boost computes stamina cost and per-channel chip independently',()=>
  assert.equal(r.rows[0].modeledChip,10);assert.equal(r.rows[0].staminaExhausted,true);assert.equal(r.rows[1].staminaExhausted,false);
  assert.throws(()=>compareShieldGuard({shields:[{...shields[0],guardBoost:101},shields[1]],attack,staminaDamage:100,availableStamina:30}),/Guard boost/);
 });
+
+test('community NG encounter format maps shared physical defense and does not import status or tempo',()=>{
+ const row={id:'fictional-community',name:'Fictional (Phase 2)',label:'Fictional (Phase 2)',wiki:'https://example.invalid/fictional',defense:{physical:100,magic:120,fire:130,lightning:140,holy:150},negation:{standard:10,strike:20,slash:30,pierce:40,magic:50,fire:-20,lightning:60,holy:80},status:{bleed:null},tempo:'standard'};
+ const pack={meta:{cycle:'New Game (journey 1)',bossCount:1},bosses:[row]};
+ const [p]=parseEnemyProfiles(JSON.stringify(pack));assert.equal(p.phase,'Phase 2');assert.equal(p.journey,'NG');assert.equal(p.enemy.strike.defense,100);assert.equal(p.enemy.physical.negation,10);assert.equal(p.enemy.fire.negation,-20);assert.equal(p.gameClientVerified,false);assert.equal(p.status,undefined);assert.equal(p.tempo,undefined);
+ row.negation.strike=null;assert.throws(()=>parseEnemyProfiles(JSON.stringify(pack)),/strike/);
+});

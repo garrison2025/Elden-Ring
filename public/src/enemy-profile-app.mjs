@@ -25,6 +25,7 @@ if(root){
   const p=get();if(!p)return;clear();
   for(const k of ENEMY_TYPES){$('damage-def-'+k).value=p.enemy[k].defense;$('damage-neg-'+k).value=p.enemy[k].negation;}
   $('damage-def-physical').dispatchEvent(new Event('input',{bubbles:true}));
+  $('enemy-profile-name').value=p.name;$('enemy-profile-phase').value=p.phase;$('enemy-profile-journey').value=p.journey;$('enemy-profile-source').value=p.source;
   say('Applied local profile '+p.name+' · '+p.phase+' · '+p.journey+'. Values are not independently verified.');
  });
  $('enemy-profile-analyze').addEventListener('click',()=>{
@@ -43,7 +44,7 @@ if(root){
    say('Exported current inputs as a user-labelled profile, not certified game data.');
   }catch(e){say(e.message,true);}
  });
- const invalidate=()=>{clear();say('Manual target values changed; re-run weakness analysis. Imported names are not proof of current values.');};
+ const invalidate=()=>{clear();$('enemy-profile-source').value='Manual inputs; values may differ from any previously selected profile';say('Manual target values changed; re-run weakness analysis. Imported names are not proof of current values.');};
  $('damage-enemy-fields').addEventListener('input',invalidate);
  $('damage-enemy-fields').addEventListener('change',invalidate);
  $('damage-reset-enemy').addEventListener('click',invalidate);
