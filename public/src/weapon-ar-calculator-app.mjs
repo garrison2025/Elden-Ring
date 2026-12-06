@@ -21,6 +21,7 @@ if(handoff.weapon){
 }
 if(effectAttrs){$('qar-incoming-context').textContent=(handoff.weapon?'Requested '+handoff.weapon+'. ':'')+'Initial what-if STR/DEX/INT/FAI/ARC '+effectAttrs.join(' / ')+' from an editable attribute preview link. No equipment effects or source verification are transferred. Confirm inputs, then load data yourself.';}
 const params=new URLSearchParams(location.search);
+const strictDraft=params.get('draft')==='1';
 // A return link may suggest one source-defined variant. It is only selected
 // if the loaded dataset actually contains the exact variant; never trust the
 // user-editable query as an authority or auto-load external source data.
@@ -617,6 +618,7 @@ worker?.addEventListener('message',event=>{
   fillSelect($('qar-weapon'),m.result.names);
   setText('qar-matches',m.result.matches+' matches; first '+m.result.names.length+' shown. Search by weapon to narrow the list.');
   if(m.result.names.length){
+   if(strictDraft&&!userExplicitSelection&&!m.result.names.includes(searchPreference)){feedback('Saved draft weapon not found exactly in this source. Choose a weapon manually; no substitute is calculated.','error');return;}
    const preferred=m.result.names.includes(searchPreference)?searchPreference:
     m.result.names.includes($('qar-search').value)?$('qar-search').value:m.result.names[0];
    $('qar-weapon').value=preferred;
@@ -630,6 +632,7 @@ worker?.addEventListener('message',event=>{
   if(m.requestId!==familyRevision)return;
   if(!m.result.found){feedback('No exact source weapon family matched this selection.','error');return;}
   fillSelect($('qar-affinity'),m.result.names);
+  if(strictDraft&&!userExplicitSelection&&params.has('variant')&&(!returnVariant||!m.result.names.includes(returnVariant))){feedback('Saved draft variant unavailable for this weapon. Select an exact source affinity manually.','error');return;}
   const chosen=!userExplicitSelection&&returnVariant&&
    m.result.names.includes(returnVariant)?returnVariant:
    m.result.names.includes(searchPreference)?searchPreference:
@@ -645,6 +648,7 @@ worker?.addEventListener('message',event=>{
   const levels=m.description.upgradeLevels||[];
   fillSelect($('qar-upgrade'),levels.map(String));
   const preference=handoff.upgrade;
+  if(strictDraft&&!userExplicitSelection&&params.has('upgrade')&&(preference===null||!levels.includes(preference))){feedback('Saved draft upgrade is not supported by this variant. Select the affinity again to choose a legal upgrade.','error');selectedDescription=null;return;}
   if(!userExplicitSelection&&preference!==null&&levels.includes(preference))
    $('qar-upgrade').value=String(preference);
   else if(levels.includes(0))$('qar-upgrade').value='0';
