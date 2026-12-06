@@ -369,6 +369,20 @@ try{
  await send('Emulation.clearDeviceMetricsOverride');
  console.log('[WEAPON COMPARE] User-clicked real v1.17 source, 172/491 AR, separate upgrades, noindex and 375px PASS.');
 
+ // Explicit local fallback: install a fictional test File through normal input,
+ // ensuring the previous real-source result and exact selections are cleared.
+ await evaluate("(async()=>{const {COMPACT_SYNTHETIC_REGULATION}=await import('/data/ar-compact-synthetic.mjs');const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(COMPACT_SYNTHETIC_REGULATION)],'fictional-qa.json',{type:'application/json'}));document.querySelector('#wc-local-file').files=dt.files;document.querySelector('#wc-load-local').click()})()");
+ await waitFor("document.querySelector('#wc-source-status')?.textContent.includes('Loaded 4 exact')",
+  'Comparison local import replaces the previous source');
+ assert.equal(await evaluate("document.querySelector('#wc-output').hidden&&document.querySelector('#wc-share').disabled"),true);
+ await evaluate("(()=>{const c=document.querySelectorAll('#wc-cards .wc-card');for(const card of c){const el=card.querySelector('input');el.value='Fictional Bronze Sword — QA ONLY';el.dispatchEvent(new Event('change',{bubbles:true}))}})()");
+ await waitFor("[...document.querySelectorAll('#wc-cards .wc-card select')].every(x=>!x.disabled&&x.options.length===2)",
+  'Local source has only its own reinforcement levels');
+ await evaluate("(()=>{const x=document.querySelectorAll('#wc-cards .wc-card select');x[0].value='0';x[1].value='1';document.querySelector('#wc-compare').click()})()");
+ await waitFor("document.querySelector('#wc-output')?.hidden===false",'Local JSON comparison renders results');
+ assert.match(await evaluate("document.querySelector('#wc-result-scope').textContent"),/User-loaded, unreviewed/);
+ console.log('[WEAPON COMPARE LOCAL] Import, stale result clearing, local reinforcement and unverified provenance PASS.');
+
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
   'Source-captured VIG 40 base HP on separate Stat Calculator');
@@ -1282,6 +1296,21 @@ try{
  await waitFor("document.querySelector('#qar-onehand')?.textContent==='136'",
   'Source result returns to the restored invented 136 AR baseline');
  console.log('[AR INSIGHTS DEMO] 15 stat ROI rows, +0/+1 curve and stale-input invalidation PASS.');
+ await evaluate("(()=>{const c=document.querySelector('#qar-budget-all');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#qar-budget-run').click()})()");
+ await waitFor("document.querySelector('#qar-budget-results')?.hidden===false",
+  'Five-stat optimizer renders legal allocation rows from the fictional source');
+ const budgetRows=await evaluate("([...document.querySelectorAll('#qar-budget-rows tr')].map(tr=>({stats:tr.children[0].textContent.split(' / ').map(Number),ar:Number(tr.children[1].textContent)})))");
+ assert.ok(budgetRows.length>0&&budgetRows.length<=5);
+ assert.ok(budgetRows.every(r=>r.stats.length===5&&r.stats.reduce((a,b)=>a+b,0)===90&&r.stats.every(n=>n>=10&&n<=99)));
+ assert.ok(budgetRows[0].ar>=136);
+ assert.match(await evaluate("document.querySelector('#qar-budget-status').textContent"),/FICTIONAL DEMO.*Bounded search/);
+ await evaluate("(()=>{const c=document.querySelector('#qar-budget-all');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#qar-budget-run').click()})()");
+ await waitFor("document.querySelector('#qar-budget-results')?.hidden===false",
+  'Exact pair optimizer remains available');
+ assert.match(await evaluate("document.querySelector('#qar-budget-status').textContent"),/Exact pair search/);
+ await evaluate("(()=>{const el=document.querySelector('#qar-str');el.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#qar-budget-results').hidden"),true,'Editing stats clears stale optimization results');
+ console.log('[FIXED LEVEL] Five-stat and pair UI, budget preservation, scope labels and stale results PASS.');
 
 
  assert.equal(await evaluate("document.querySelector('#qar-rank-panel').hidden"),false,

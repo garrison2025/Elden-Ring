@@ -94,7 +94,7 @@ test('dedicated route has standalone intent, noindex source gate and zero remote
  assert.ok(html.includes('id="wc-source-status"')&&html.includes('id="wc-output"'));
  assert.ok(html.includes('id="wc-twohand"')&&html.includes('id="wc-add"'));
  assert.match(app,/sourceButton\?\.addEventListener\('click',async/);
- assert.match(app,/downloadV117Source\(fetch\)/);
+ assert.match(app,/downloadV117Source\(fetch,\{signal:sourceController\.signal\}\)/);
  assert.match(app,/textContent=String\(value\)/);
  assert.match(worker,/case 'comparison-multiple'/);
  assert.match(worker,/compareSourceWeaponLoadouts\(source,m.selections,m.stats/);

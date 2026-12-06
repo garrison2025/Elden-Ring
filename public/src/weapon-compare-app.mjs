@@ -16,7 +16,7 @@ const feedback=$('wc-feedback');
 const statInputs=Object.fromEntries(POWER_STATS.map(k=>[k,$('wc-'+k)]));
 const cards=[];
 let nextSlot=0,revision=0,loaded=false,sourceType='';
-let sourceJob=0,pendingResult=0;
+let sourceJob=0,pendingResult=0,sourceController=null;
 const searches=new Map(),inspections=new Map();
 const initialDefaults={str:'40',dex:'40',int:'10',fai:'10',arc:'10'};
 let worker=null,confirmed=null;
@@ -288,10 +288,11 @@ worker?.addEventListener('message',event=>{
 sourceButton?.addEventListener('click',async()=>{
  if(!worker)return;
  const job=++sourceJob;
+ sourceController?.abort();sourceController=new AbortController();
  beginSourceChange();
  sourceButton.disabled=true;sourceStatus.textContent='Fetching pinned text data after your click…';
  try{
-  const {text,summary}=await downloadV117Source(fetch);
+  const {text,summary}=await downloadV117Source(fetch,{signal:sourceController.signal});
   if(job!==sourceJob)return;
   if(summary.entries!==3296)throw new Error('Unexpected source coverage.');
   sourceType='pinned';
@@ -307,7 +308,7 @@ $('wc-load-local').addEventListener('click',async()=>{
  if(!worker)return;
  const file=$('wc-local-file').files?.[0];
  if(!file||file.size<1||file.size>16000000){message('Choose a nonempty JSON file up to 16 MB.',true);return;}
- const job=++sourceJob;beginSourceChange();sourceButton.disabled=true;
+ const job=++sourceJob;sourceController?.abort();beginSourceChange();sourceButton.disabled=true;
  sourceStatus.textContent='Reading local JSON in this browser…';
  try{
   const text=await file.text();
