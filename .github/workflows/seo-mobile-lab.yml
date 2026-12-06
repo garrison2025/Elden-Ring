@@ -6,7 +6,7 @@ on:
 jobs:
   mobile-lab:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,11 +19,15 @@ jobs:
         run: npm run build
       - name: Collect 375px lab LCP, CLS and synthetic INP sample
         run: node scripts/audit-mobile-vitals.mjs
+      - name: All-route five-viewport screenshot and layout gate
+        run: node scripts/audit-visual-matrix.mjs
       - name: Archive actual measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eldenring-mobile-vitals-lab
-          path: .audit/mobile-vitals-lab.json
+          path: |
+            .audit/mobile-vitals-lab.json
+            .audit/visual-local/
           if-no-files-found: warn
           retention-days: 30
