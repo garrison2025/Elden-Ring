@@ -1,6 +1,7 @@
 import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
+import {injectToolFinder} from './tool-finder.mjs';
 import {injectAdConsent} from './ad-consent-markup.mjs';
 import {enrichGeoMetadata,addTaskLinks,writeGeoAssets,canonicalizePresetLinks} from './geo-release.mjs';
 import {injectContactFooter} from './site-contact.mjs';
@@ -156,6 +157,7 @@ for(const file of htmlPages){
   indexed.push(pathname);
  }
  html=injectToolNavigation(html,uri);
+  html=injectToolFinder(html,uri);
  if(HUB_ROUTES.includes(uri))html=canonicalizePresetLinks(html);
  if(indexable)html=addTaskLinks(html,uri);
  // Keep research-only UI layouts out of the CSS requested by all ten

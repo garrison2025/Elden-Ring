@@ -117,10 +117,11 @@ const loadSource=(root)=>{
   }
   select.value=possible.includes("Astrologer's Staff")?"Astrologer's Staff":possible[0];
   localSource=root;
+  window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root}}));
   select.disabled=false;$('spell-recalculate').disabled=false;$('spell-efficiency-run').disabled=false;
   showComputed();
 };
-const resetSource=()=>{localSource=null;sourcePinned=false;$('spell-math-staff').disabled=true;$('spell-recalculate').disabled=true;$('spell-efficiency-run').disabled=true;showComputed();};
+const resetSource=()=>{localSource=null;sourcePinned=false;window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root:null}}));$('spell-math-staff').disabled=true;$('spell-recalculate').disabled=true;$('spell-efficiency-run').disabled=true;showComputed();};
 $('spell-load-math').addEventListener('click',async()=>{
  const button=$('spell-load-math'),status=$('spell-math-status'),job=++sourceRevision;
  sourceController?.abort();sourceController=new AbortController();resetSource();button.disabled=true;
