@@ -19,7 +19,7 @@ test('our changelog contains only shipped first-party release evidence and exclu
   'Release notes are available from homepage, not repeated across every calculator menu');
  assert.doesNotMatch(page,/Tarnished\.dev fixed.*therefore.*we released/i);
 });
-test('monitor is free, read-only, twice a day and creates review issues, not silent implementation',()=>{
+test('monitor is free, monthly and creates review issues, not silent implementation',()=>{
  const code=read('scripts/monitor_tarnished_updates.py');
  const workflow=read('.github/workflows/monitor-tarnished.yml');
  const seed=JSON.parse(read('monitoring/tarnished-dev-baseline.json'));
@@ -28,7 +28,7 @@ test('monitor is free, read-only, twice a day and creates review issues, not sil
  assert.match(code,/edited-same-date/);
  assert.match(code,/FAIL-CLOSED/);
  assert.match(code,/No.*certification|No mirroring competitor code/);
- assert.match(workflow,/17 0,12 \* \* \*/);
+ assert.match(workflow,/17 0 1 \* \*/);
  assert.match(workflow,/workflow_dispatch/);
  assert.match(workflow,/pull_request/);
  assert.match(workflow,/gh issue create/);

@@ -109,12 +109,20 @@ const request=message=>{
  worker.postMessage(message);
 };
 
-let investmentRevision=0,upgradeRevision=0;
+let investmentRevision=0,upgradeRevision=0,budgetRevision=0;
 const sourcePrefix=()=>sourceKind==='demo'?'FICTIONAL DEMO: invented numbers; not Elden Ring AR. ':
  sourceKind==='pinned'?'Pinned v1.17 community parameters; NOT game-client certified. ':
  'Locally imported, unverified source. ';
+const invalidateBudget=()=>{
+ budgetRevision++;
+ $('qar-budget-results').hidden=true;
+ $('qar-budget-rows').replaceChildren();
+ $('qar-budget-status').textContent='Choose the exact starting class and two attributes, then calculate.';
+ $('qar-budget-status').dataset.state='ready';
+ $('qar-budget-run').disabled=!dataLoaded||!selectedDescription;
+};
 const resetInsights=()=>{
- investmentRevision++;upgradeRevision++;
+ investmentRevision++;upgradeRevision++;invalidateBudget();
  for(const [name,button] of [['investment','qar-investment-run'],['upgrades','qar-upgrades-run']]){
   $('qar-'+name+'-results').hidden=true;
   $('qar-'+name+'-rows').replaceChildren();
@@ -493,6 +501,14 @@ worker?.addEventListener('message',event=>{
    benchmarkStatus.textContent='Current-version comparison could not run: '+m.message;
    return;
   }
+  if(m.phase==='fixed-budget-pair'){
+   if(m.requestId===budgetRevision){
+    $('qar-budget-status').textContent=m.message;
+    $('qar-budget-status').dataset.state='error';
+    $('qar-budget-run').disabled=!dataLoaded||!selectedDescription;
+   }
+   return;
+  }
   if(m.phase==='stat-sensitivity'){
    if(m.requestId===investmentRevision)insightStatus('investment','Stat investment unavailable: '+m.message,true);
    return;
@@ -520,6 +536,24 @@ worker?.addEventListener('message',event=>{
   benchmarkButton.disabled=false;
   try{renderBenchmark(m.report);}
   catch(error){benchmarkStatus.dataset.state='error';benchmarkStatus.textContent=error.message;}
+  return;
+ }
+ if(m.op==='fixed-budget-pair-result'){
+  if(m.requestId!==budgetRevision)return;
+  const r=m.result;
+  const tbody=$('qar-budget-rows');
+  tbody.replaceChildren();
+  for(const row of r.rows){
+   const tr=document.createElement('tr');
+   for(const value of [row.stats[r.first],row.stats[r.second],row.total,(row.gain>0?'+':'')+row.gain,row.moved]){
+    const td=document.createElement('td');td.textContent=String(value);tr.append(td);
+   }
+   tbody.append(tr);
+  }
+  $('qar-budget-results').hidden=!r.rows.length;
+  $('qar-budget-status').textContent=sourcePrefix()+r.eligible+' of '+r.evaluated+' splits meet requirements. Baseline AR '+r.baselineTotal+'. '+(r.rows.length?'Showing up to five best legal splits.':'No eligible split in this pair.');
+  $('qar-budget-status').dataset.state='ready';
+  $('qar-budget-run').disabled=!dataLoaded||!selectedDescription;
   return;
  }
  if(m.op==='stat-sensitivity-result'){
@@ -695,6 +729,23 @@ $('qar-rank-all').addEventListener('change',invalidateRanking);
 $('qar-rank-wieldable').addEventListener('change',invalidateRanking);
 $('qar-rank-more').addEventListener('click',renderRankingPage);
 $('qar-rank-run').addEventListener('click',rankWeaponVariants);
+for(const id of ['qar-budget-origin','qar-budget-first','qar-budget-second'])
+ $(id).addEventListener('change',invalidateBudget);
+$('qar-budget-run').addEventListener('click',()=>{
+ invalidateBudget();
+ if(!dataLoaded||!selectedDescription)return;
+ try{
+  const stats=safeStats(),upgrade=Number($('qar-upgrade').value);
+  if(!selectedDescription.upgradeLevels.includes(upgrade))throw new RangeError('Choose a supported upgrade.');
+  $('qar-budget-run').disabled=true;
+  $('qar-budget-status').textContent='Checking every legal split locally…';
+  request({op:'fixed-budget-pair',requestId:budgetRevision,stats,origin:$('qar-budget-origin').value,first:$('qar-budget-first').value,second:$('qar-budget-second').value,upgrade,twoHanded:$('qar-twohand').checked});
+ }catch(error){
+  $('qar-budget-status').textContent=error.message;
+  $('qar-budget-status').dataset.state='error';
+  $('qar-budget-run').disabled=false;
+ }
+});
 $('qar-rank-csv').addEventListener('click',()=>{
  if(!rankedResult||!rankedResult.rows.length)return;
  try{
