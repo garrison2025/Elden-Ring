@@ -11,6 +11,7 @@ import {validateCommunityCatalog} from './community-weapons.mjs';
 import {CLASSES,validateStats} from './core.mjs';
 import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
 import {summarizeBuildEffects} from './build-effect-summary.mjs';
+import {buildKnownEffectLinks} from './build-effect-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 import {createBuildEquipDraftUrl} from './build-equip-draft-handoff.mjs';
 import {loadPinnedArmorSource,findExactArmor} from './armor-source-optin.mjs';
@@ -264,6 +265,14 @@ function render(){
    for(const e of effects.inactive)make('li',{text:e.name+' · OFF, no bonus applied'},items);
    for(const e of effects.unknown)make('li',{text:e.name+' · unresolved: '+e.reason},items);
    make('p',{text:effects.note??'Resolve conflicting items before calculating any combined attribute scenario.'},panel);
+   const names=evaluated.state.weaponSlots.filter(s=>s.id).map(s=>catalog?.weapons.find(w=>w.id===s.id)?.name).filter(Boolean);
+   const handoff=buildKnownEffectLinks(effects,names);
+   if(handoff){
+    const box=make('div',{className:'workbench-actions',id:'build-known-effect-links'},panel);
+    make('a',{className:'btn alt',href:handoff.spellUrl,referrerpolicy:'no-referrer',text:'Use preview attributes in spell calculator →'},box);
+    for(const w of handoff.weapons)make('a',{className:'btn alt',href:w.href,referrerpolicy:'no-referrer',text:'Preview AR: '+w.name+' →'},box);
+    make('p',{className:'note',text:handoff.note},panel);
+   }
   }
   const activeSite=exactV117ActivationState(topStats(),evaluated.state,{
    origin:byId('origin')?.value??'unverified',

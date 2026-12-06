@@ -576,6 +576,8 @@ try{
   /INT 25/,'ON/ON exact same-input Wretch10 reference should reach INT25');
  assert.match(await evaluate("document.querySelector('#build-effect-summary').textContent"),/Exact reference-site attribute scene/);
  assert.equal(await evaluate("document.querySelectorAll('#build-effect-summary tbody tr').length"),8);
+ const effectHref=await evaluate("document.querySelector('#build-known-effect-links a').getAttribute('href')");
+ assert.match(effectHref,/^\.\.\/spell-calculator\/#known-effect-attributes=\d+,\d+,25,\d+,\d+$/,'Known effect handoff is explicit and fragment-only');
  await evaluate("(()=>{const r=document.querySelector('#build-loadout-rune');r.value='Unmodeled Rune';r.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert.equal(await evaluate("document.querySelector('#build-v117-rune-active').checked"),false,'Changing rune selection clears transient activation');
  assert.match(await evaluate("document.querySelector('#build-effect-summary').textContent"),/Unmodeled Rune.*OFF/);
@@ -1989,6 +1991,12 @@ try{
  await evaluate("(()=>{const x=document.querySelector('#damage-v117-scene');x.value='20,20';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
  await waitFor("document.querySelector('#damage-v117-ar').textContent==='388'&&document.querySelector('#damage-v117-single').textContent==='483'",
   'Real 20/20 reference scene changes exactly and does not reuse stale 15/20 DPS');
+ await navigate('/spell-calculator/#known-effect-attributes=20,15,25,15,15');
+ assert.deepEqual(await evaluate("['spell-math-str','spell-math-dex','spell-int','spell-math-fai','spell-math-arc'].map(id=>document.getElementById(id).value)"),['20','15','25','15','15']);
+ assert.match(await evaluate("document.querySelector('#spell-model-handoff-status').textContent"),/Initial what-if/);
+ await navigate('/weapon-ar-calculator/?weapon=Uchigatana#known-effect-attributes=20,15,25,15,15');
+ assert.deepEqual(await evaluate("['str','dex','int','fai','arc'].map(k=>document.getElementById('qar-'+k).value)"),['20','15','25','15','15']);
+ assert.match(await evaluate("document.querySelector('#qar-incoming-context').textContent"),/Initial what-if/);
  await navigate('/spell-calculator/');
  await waitFor("document.querySelector('#spell-magic')?.textContent==='242'",
   'The exact public Glintstone Pebble v1.17 sample renders without extrapolation');
