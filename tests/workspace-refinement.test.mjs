@@ -11,3 +11,9 @@ test('all-page styling is bounded, static and supports reduced motion; home no e
  const h=refineWorkspace('<html><head></head><body></body></html>','');
  assert.match(h,/href="assets\/workspace-refinement.css"/);assert.doesNotMatch(h,/<script|erc-section-index/);
 });
+
+test('legacy navigation adds a mobile disclosure from the same existing links',async()=>{
+ const {injectToolNavigation}=await import('../scripts/navigation.mjs');
+ const html='<header class="site-header"><div><nav class="nav"><a href="../weapon-database/">Weapons</a></nav></div></header>';
+ const out=injectToolNavigation(html,'spell-calculator');assert.match(out,/<details class="mobile-menu">/);assert.match(out,/<nav aria-label="Mobile navigation"><a href="\.\.\/weapon-database\/">Weapons<\/a>/);assert.equal(injectToolNavigation(out,'spell-calculator'),out);
+});

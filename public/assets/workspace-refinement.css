@@ -45,4 +45,17 @@ main .field input[type="file"]{overflow:hidden}
 main .field input[type="checkbox"],main .field input[type="radio"]{width:auto;align-self:start;height:auto;min-height:20px}
 @media(max-width:570px){main .input-two,main .equipment-builder-grid{grid-template-columns:minmax(0,1fr)}main .ar-button-pair .btn{margin-inline:0}}
 @media(max-width:1100px) and (min-width:851px){main .armor-layout{grid-template-columns:minmax(0,1fr)}}
-@media(pointer:coarse){main :is(button.btn,a.btn,summary){min-height:44px}main summary{align-content:center}}
+/* Consistent hit area for the actual controls, including table buttons
+   whose earlier route styles intentionally used 40–42px minima. */
+main :is(button,a.btn,summary){min-height:44px!important}
+main summary{align-content:center;cursor:pointer}
+main button{min-width:44px}
+main .erc-detail-disclosure{margin:12px 0 16px;border:1px solid var(--erc-edge-muted);border-radius:10px;padding:0 14px;background:#171b20;max-width:100%;min-width:0}
+main .erc-detail-disclosure summary{font-size:13px;color:var(--erc-soft);font-weight:650;line-height:1.45}
+main .erc-detail-disclosure[open]{padding-bottom:12px}
+main .erc-detail-disclosure .safe-banner{margin:12px 0}
+main .erc-primary-jump{margin-top:12px}
+.site-header .mobile-menu summary{min-height:44px;align-content:center}
+.site-header .mobile-menu nav a{min-height:44px;display:flex;align-items:center}
+@media(max-width:570px){main .erc-detail-disclosure{padding-inline:12px}main .erc-primary-jump{margin-top:8px}}
+
