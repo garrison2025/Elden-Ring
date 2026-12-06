@@ -2,6 +2,7 @@ import {cp,mkdir,rm,readFile,writeFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
 import {injectToolFinder} from './tool-finder.mjs';
+import {refineWorkspace} from './workspace-refinement.mjs';
 import {injectAdConsent} from './ad-consent-markup.mjs';
 import {enrichGeoMetadata,addTaskLinks,writeGeoAssets,canonicalizePresetLinks} from './geo-release.mjs';
 import {injectContactFooter} from './site-contact.mjs';
@@ -170,6 +171,7 @@ for(const file of htmlPages){
    throw Error('Research stylesheet injection precondition failed: '+pathname);
   html=html.replace(baseLinks[0][0],baseLinks[0][0]+extra);
  }
+ html=refineWorkspace(html,uri);
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
  // Social Bar runs only on reviewed public pages of the real Cloudflare production build.
