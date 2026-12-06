@@ -8,6 +8,7 @@ import {auditRawMathParity} from './regulation-parity.mjs';
 import {calculateSourceUpgradeProgression} from './ar-upgrade-progression.mjs';
 import {recheckUnreviewedArDraft} from './ar-observation-recheck.mjs';
 import {calculateStatInvestmentSensitivity} from './ar-stat-sensitivity.mjs';
+import {optimizeFixedBudgetPair} from './ar-fixed-budget.mjs';
 import {createLocalArValidationPlan} from './ar-game-validation-plan.mjs';
 import {recheckUnreviewedArBatch} from './ar-observation-batch-recheck.mjs';
 import {auditCurrentReferenceAr} from './current-reference-ar.mjs';
@@ -113,6 +114,12 @@ self.onmessage=event=>{
      maxCases:24,scopeFlags:selectedScopeFlags});
     plan.synthetic=synthetic;
     self.postMessage({op:'game-validation-plan-result',requestId:m.requestId,result:plan});
+    break;
+   }
+   case 'fixed-budget-pair':{
+    if(!selected)throw new RangeError('Select an exact source weapon first.');
+    const result=optimizeFixedBudgetPair(selected,m.stats,{origin:m.origin,first:m.first,second:m.second,upgrade:m.upgrade,twoHanded:m.twoHanded});
+    self.postMessage({op:'fixed-budget-pair-result',requestId:m.requestId,result,synthetic});
     break;
    }
    case 'stat-sensitivity':{

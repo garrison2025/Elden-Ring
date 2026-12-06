@@ -1,9 +1,9 @@
 name: Monitor Tarnished.dev updates (graded safe sync)
 on:
   schedule:
-    # Twice daily at 08:17 and 20:17 Asia/Shanghai (UTC+8).
-    # GitHub Actions cron may be delayed; not real-time monitoring.
-    - cron: '17 0,12 * * *'
+    # Monthly, on day 1 at 08:17 Asia/Shanghai (UTC+8).
+    # Manual dispatch remains available for an urgent patch review.
+    - cron: '17 0 1 * *'
   workflow_dispatch:
   pull_request:
     branches: [main]

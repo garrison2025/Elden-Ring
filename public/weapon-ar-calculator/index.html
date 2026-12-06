@@ -111,6 +111,15 @@
 </section>
 </aside>
 </div>
+<section class="panel qar-work-panel" aria-labelledby="qar-budget-title">
+<div class="eyebrow">Fixed-level optimization · source reference</div><h2 id="qar-budget-title">Redistribute two combat attributes</h2>
+<p>Keep the character level unchanged by moving points between two combat attributes. All six other attributes stay fixed. Choose your actual starting class (the last two require Tarnished Pack access). The calculator checks every legal integer split, using the selected weapon, affinity, upgrade and grip. It never changes your input automatically.</p>
+<div class="qar-picks"><label class="field">Starting class<select id="qar-budget-origin"><option>Wretch</option><option>Bandit</option><option>Astrologer</option><option>Hero</option><option>Prophet</option><option>Warrior</option><option>Prisoner</option><option>Samurai</option><option>Vagabond</option><option>Confessor</option><option>Idus Knight</option><option>Heavy Knight</option></select></label><label class="field">First attribute<select id="qar-budget-first"><option value="str">STR</option><option value="dex">DEX</option><option value="int">INT</option><option value="fai">FAI</option><option value="arc">ARC</option></select></label><label class="field">Second attribute<select id="qar-budget-second"><option value="str">STR</option><option value="dex" selected>DEX</option><option value="int">INT</option><option value="fai">FAI</option><option value="arc">ARC</option></select></label></div>
+<button class="btn alt" type="button" id="qar-budget-run" disabled>Find best legal splits</button>
+<p class="qar-status" id="qar-budget-status" role="status" aria-live="polite">Load a source and choose a weapon first.</p>
+<div id="qar-budget-results" hidden class="table-wrap" tabindex="0" aria-label="Best two-stat allocations"><table class="datatable"><thead><tr><th scope="col">First</th><th scope="col">Second</th><th scope="col">Nominal AR</th><th scope="col">Change</th><th scope="col">Points moved</th></tr></thead><tbody id="qar-budget-rows"></tbody></table></div>
+<p class="qar-fineprint">This is an exact search of the chosen pair only, not global build optimization, a verified respec cost or a real enemy damage prediction. Recommendations exclude unmet weapon requirements; no new game data is introduced.</p>
+</section>
 <section class="qar-insights" aria-labelledby="qar-insights-heading">
 <div class="qar-insights-heading"><div class="eyebrow">Source-derived decisions · not actual combat damage</div><h2 id="qar-insights-heading">Understand scaling before you spend levels or stones</h2><p>These two optional reports use the exact weapon, affinity and character inputs above. They reuse the same local Attack Rating calculation engine; no guessed values or network calls are needed after the initial source load.</p></div>
 <div class="qar-insights-layout">
