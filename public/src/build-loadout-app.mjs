@@ -11,7 +11,7 @@ import {validateCommunityCatalog} from './community-weapons.mjs';
 import {CLASSES,validateStats} from './core.mjs';
 import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
 import {normalizeWeaponSettings,makeBuildWeaponSettingsUrl} from './build-weapon-settings.mjs';
-import {calculateBuildWeaponAr} from './build-inline-ar.mjs';
+import {compareBuildAttributeScenarios} from './build-inline-ar.mjs';
 import {downloadV117Source,readPinnedV117LocalFile} from './upstream-regulation-v117.mjs';
 import {summarizeBuildEffects} from './build-effect-summary.mjs';
 import {buildKnownEffectLinks} from './build-effect-handoff.mjs';
@@ -78,7 +78,6 @@ function render(){
  try{
   const evaluated=evaluateBuildLoadout(state(),catalog,{...contentOpts(),armorReference:armorReference?.armors??null});
   latestResult=evaluated;
-  renderInlineAr(evaluated);
   const unwearable=evaluated.compatibility.status==='UNWEARABLE';
   const heading=make('h3',{text:unwearable?
    'Unwearable talisman selection — exact equip load withheld':
@@ -254,6 +253,7 @@ function render(){
   const effects=summarizeBuildEffects(topStats(),evaluated.state,{origin:byId('origin').value,
    allowTarnishedPack:contentOpts().allowTarnishedPack,runeActive:activeRune,physickActive:activePhysick,
    armorReference:armorReference?.armors??null});
+  renderInlineAr(evaluated,effects);
   if(effects.entries.length||effects.unknown.length||effects.inactive.length||effects.conflicts.length){
    const panel=make('section',{className:'build-armor-metric-panel',id:'build-effect-summary'},result);
    make('h3',{text:'Equipment & active effects · attribute summary'},panel);
@@ -479,12 +479,13 @@ function render(){
  }
 }
 let inlineSource=null,inlineRevision=0,inlineController=null,inlineLoading=false;
-const clearInlineAr=()=>{byId('build-inline-ar-results').hidden=true;byId('build-inline-ar-rows').replaceChildren();};
-function renderInlineAr(evaluated){
+const clearInlineAr=()=>{for(const id of ['build-inline-ar-results','build-inline-effects-results'])byId(id).hidden=true;for(const id of ['build-inline-ar-rows','build-inline-effects-rows'])byId(id).replaceChildren();byId('build-inline-effects-status').textContent='';};
+function renderInlineAr(evaluated,effects){
  if(!inlineSource)return;
  const status=byId('build-inline-ar-status');
  try{
-  const rows=calculateBuildWeaponAr(inlineSource,evaluated.state,catalog,topStats().slice(3));
+  const comparison=compareBuildAttributeScenarios(inlineSource,evaluated.state,catalog,topStats().slice(3),effects);
+  const rows=comparison.base;
   const body=byId('build-inline-ar-rows');
   for(const row of rows){
    const tr=make('tr',{},body);
@@ -493,6 +494,17 @@ function renderInlineAr(evaluated){
    for(const v of [row.slot,row.weapon,row.variant??'—',row.upgrade===null?'—':'+'+row.upgrade,row.grip,row.total??'—',...['physical','magic','fire','lightning','holy'].map(k=>row.components?.[k]??'—'),verdict])make('td',{text:String(v)},tr);
   }
   byId('build-inline-ar-results').hidden=!rows.length;
+  const target=byId('build-inline-effects-rows');
+  const formatCatalysts=r=>r?.catalysts?.length?r.catalysts.map(c=>c.label+': '+(c.scaling===null?'Unavailable ('+c.reason+')':String(c.scaling))).join(' · '):'—';
+  for(const pair of comparison.rows){
+   const b=pair.base,p=pair.preview;
+   if(!p&&!b.catalysts.length)continue;
+   const tr=make('tr',{},target);
+   const delta=b.total!==null&&p?.total!=null?(p.total-b.total):null;
+   for(const v of [b.slot,b.weapon,b.total??'Unavailable',p?p.total??'Unavailable':'—',delta===null?'—':(delta>0?'+':'')+delta,formatCatalysts(b),formatCatalysts(p),p?.status==='requirements-unmet'?'Preview requirements unmet':p?.status==='unavailable'?p.reason:p?'Known attributes only':'Base catalyst scaling only'])make('td',{text:String(v)},tr);
+  }
+  byId('build-inline-effects-results').hidden=!target.children.length;
+  if(target.children.length)byId('build-inline-effects-status').textContent=(comparison.preview?'Known-attribute preview STR/DEX/INT/FAI/ARC: '+comparison.attributes.join(' / ')+'. '+effects.unknown.length+' unresolved equipment or effect entries. ':'No changed known combat attributes; base scaling only. ')+comparison.note;
   status.textContent=rows.length?rows.filter(x=>x.status==='calculated').length+'/'+rows.length+' equipped slots calculated from pinned v1.17 parameters. Base allocated attributes only; no passive, buff, skill, spell or actual enemy damage. Missing choices use source default and/or +0 explicitly. No current-game certification.':'Source ready. Choose equipment to see AR.';
  }catch(e){clearInlineAr();status.textContent='Calculation unavailable: '+e.message;}
 }
