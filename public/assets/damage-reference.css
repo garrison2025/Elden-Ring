@@ -205,3 +205,15 @@
 #damage-axis-context{padding:.85rem;border-left:3px solid #d7b77d;background:#22302d;border-radius:5px}
 @media(max-width:900px){.damage-axis-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.damage-axis-controls .btn{grid-column:1/-1;width:100%}}
 @media(max-width:600px){.damage-axis-controls{grid-template-columns:minmax(0,1fr)}.damage-axis-controls .btn{grid-column:1}.damage-axis-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* 320px reflow: let long labels and action text wrap; data tables retain
+ their independent scrolling rather than forcing the document wider. */
+@media(max-width:350px){
+ .damage-page .panel{min-width:0;overflow-wrap:anywhere}
+ .damage-page .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .damage-page .table-wrap,.damage-page [class$="-table-wrap"]{min-width:0;max-width:100%;overflow-x:auto}
+ .damage-page .damage-target-result-cards,.damage-page .damage-rounding-metrics{grid-template-columns:minmax(0,1fr)}
+ .damage-page .damage-rounding-metrics>div:last-child{grid-column:auto}
+ .damage-page .damage-journey a{overflow-wrap:anywhere}
+ .damage-page .damage-special-breakdown a{white-space:normal}
+}

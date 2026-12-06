@@ -124,3 +124,16 @@
 }
 
 
+
+/* The verification ledger contains long identifiers, source paths and
+   generated evidence tables. Allow text to reflow rather than clipping
+   the page; genuinely two-dimensional tables remain locally scrollable. */
+@media(max-width:350px){
+ body[data-page="verification"] main{overflow-wrap:anywhere}
+ body[data-page="verification"] main :is(.panel,.info,.equipment-builder-fields,.workbench-actions,.table-wrap){min-width:0;max-width:100%}
+ body[data-page="verification"] main :is(.workbench-actions,.equipment-builder-grid,.equipment-builder-fields,.metric-grid){grid-template-columns:minmax(0,1fr)}
+ body[data-page="verification"] main :is(button,a.btn){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ body[data-page="verification"] main pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ body[data-page="verification"] main .table-wrap{overflow-x:auto}
+ body[data-page="verification"] main :is(p,li,code,a,dd,dt,h2,h3){white-space:normal;overflow-wrap:anywhere}
+}

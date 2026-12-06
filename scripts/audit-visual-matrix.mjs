@@ -8,6 +8,7 @@ import {resolve,join,sep,extname} from 'node:path';
 import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 import {waitForChromePage} from './browser-cdp-startup.mjs';
+import {contrastProbeExpression} from './contrast-probe.mjs';
 const root=resolve('dist'),sleep=n=>new Promise(r=>setTimeout(r,n));
 const server=createServer(async(req,res)=>{
  try{
@@ -34,7 +35,7 @@ async function nav(path){await send('Page.navigate',{url:origin+path});for(let i
 const output=live?'.audit/visual-production':'.audit/visual-local';
 const report={origin,revision:null,kind:'Headless Chromium first-fold viewport screenshots, default ad-off, reduced motion. No external source activation, full task/contrast/keyboard/screen-reader or field performance certification.',widths:[360,390,768,1024,1440],routes:[],samples:[],failures:[],status:'NOT RUN'};
 const heights={360:800,390:844,768:1024,1024:768,1440:900};
-report.keyboardSamples=[];
+report.keyboardSamples=[];report.contrastSamples=[];report.reflowSamples=[];
 const probe=String.raw`(()=>{
  const doc=document.documentElement,w=doc.clientWidth;
  const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden],[inert]');};
@@ -98,6 +99,8 @@ try{
     if(stats.unlabelledFields.length)reasons.push('visible form control has no name');
     if(stats.smallTargets.length)reasons.push('main action target is shorter than 44px');
     if(width===1440){
+     const contrast=await evalJs(contrastProbeExpression());report.contrastSamples.push({path,...contrast});
+     console.log('[SOLID CONTRAST] '+JSON.stringify({path,checked:contrast.checked,unresolved:contrast.unresolved,lowCount:contrast.lowCount,low:contrast.low.slice(0,8)}));
      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
      const focused=await evalJs('document.activeElement?.classList.contains("erc-skip-link")===true');
@@ -115,6 +118,35 @@ try{
    }catch(e){report.failures.push({path,width,reasons:[String(e.message).slice(0,300)]});console.error('[VISUAL MATRIX] '+path+' '+width+' '+String(e.message).slice(0,300));}
   }
  }
+ // CSS viewport equivalent to 1280px at 200% zoom, then 400%.
+ // This is reflow emulation, not native browser zoom or 200% text-only certification.
+ for(const width of [640,320]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height:width===640?450:360,deviceScaleFactor:width===640?2:1,mobile:true});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  for(const path of routes){
+   try{
+    await nav(path);await evalJs('document.fonts.ready.then(()=>true)');
+    const s=await evalJs(probe);
+    const reasons=[];
+    if(s.innerWidth!==width||s.scrollWidth>s.clientWidth+3||Math.abs(s.clientWidth-width)>3)reasons.push('page overflow');
+    if(s.clipped.length)reasons.push('visible clipped content');
+    // Diagnose text overflow that can escape a parent even when its own
+    // bounding box fits. Never hide or suppress the page overflow gate.
+    let textOverflow=[];
+    if(reasons.length)textOverflow=await evalJs(`(()=>{const out=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),w=document.documentElement.clientWidth;let n;while((n=walker.nextNode())&&out.length<20){const e=n.parentElement;if(!e||!n.textContent.trim()||!e.getClientRects().length||e.closest('script,style,[hidden],[inert]'))continue;let contained=false;for(let p=e;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX)&&p.getBoundingClientRect().right<=w+3){contained=true;break;}}if(contained)continue;const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects()){if(b.right>w+3||b.left< -3){out.push({tag:e.tagName,id:e.id||null,text:n.textContent.trim().slice(0,120),left:Math.round(b.left),right:Math.round(b.right)});break;}}}return out})()`);
+    if(s.h1.length!==1)reasons.push('missing main heading');
+    if(s.adRequests)reasons.push('unexpected vendor request');
+    report.reflowSamples.push({path,width,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,reasons,clipped:s.clipped,textOverflow});
+    console.log('[REFLOW] '+JSON.stringify(report.reflowSamples.at(-1)));
+   }catch(e){report.reflowSamples.push({path,width,reasons:[String(e.message)]});}
+  }
+ }
+ assert.equal(report.contrastSamples.length,routes.length,'Incomplete contrast diagnostic');
+ const contrastChecked=report.contrastSamples.reduce((n,x)=>n+x.checked,0);
+ assert.ok(contrastChecked>0,'Contrast diagnostic resolved no eligible text; investigate computed backgrounds');
+ assert.equal(report.reflowSamples.length,routes.length*2,'Incomplete reflow diagnostic');
+ for(const item of report.reflowSamples)if(item.reasons.length)report.failures.push({...item,kind:'reflow'});
+ report.additionalDiagnostics={solidContrast:'Advisory; unresolved gradients and other complex backgrounds require manual checks. No contrast certification.',reflow:'Required CSS viewport reflow gate; not actual UA zoom or text-only resizing.',contrastChecked,contrastUnresolved:report.contrastSamples.reduce((n,x)=>n+x.unresolved,0),contrastLowCount:report.contrastSamples.reduce((n,x)=>n+x.lowCount,0),reflowFlagged:report.reflowSamples.filter(x=>x.reasons.length).length};
  assert.equal(report.samples.length,routes.length*report.widths.length,'Incomplete screenshot matrix');
  assert.equal(report.keyboardSamples.length,routes.length,'Incomplete keyboard skip-link matrix');
  report.status=report.failures.length?'FAIL':'PASS';
@@ -122,6 +154,6 @@ try{
 }catch(e){report.status='FAIL';report.error=String(e);console.error(e);process.exitCode=1;}
 finally{
  await mkdir(output,{recursive:true});await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
- console.log('[VISUAL MATRIX SUMMARY] '+JSON.stringify({status:report.status,screenshots:report.samples.length,keyboardSamples:report.keyboardSamples.length,failures:report.failures,error:report.error}));
+ console.log('[VISUAL MATRIX SUMMARY] '+JSON.stringify({status:report.status,screenshots:report.samples.length,keyboardSamples:report.keyboardSamples.length,diagnostics:report.additionalDiagnostics,failures:report.failures,error:report.error}));
  for(const p of pending.values()){clearTimeout(p.timer);p.no(Error('Browser shutting down'))}pending.clear();try{ws?.close()}catch{}if(child.exitCode===null)child.kill('SIGTERM');await sleep(400);if(child.exitCode===null)child.kill('SIGKILL');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{});
 }
