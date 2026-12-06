@@ -7,9 +7,9 @@ Basis: user project V2.0 dated 2026-10-30, sections 9, 11, 12 and 13; current ma
 | Formula / Golden | PARTIAL. Existing unit/static and real-browser source tests; exact-source observations remain bounded. No full current-client parity or complete enemy/skill/spell model. |
 | Frontend / Task | Existing task smoke tests. Per-slot AR, known-effect scenario and catalyst display merged #282. Full equipped combat simulation not certified. |
 | SEO | 29 reviewed index routes, three noindex routes, 130 historical keyword records. Existing production raw/crawler-UA/canonical checks; parameter and permanent deep redirect checks added. GSC actual indexing NOT RUN. |
-| Visual / a11y | Previous lab four routes at 375px. New matrix captures first-fold PNG and objective checks for all 32 routes at 360/390/768/1024/1440. Actual report pending until CI completes. Field-label and 44px target diagnostics are advisory; subjective visual review, keyboard, touch, screen-reader, 200% zoom and WCAG contrast remain NOT RUN as full-site gates. |
+| Visual / a11y | PASS for scoped production matrix: 160/160 screenshots, no overflow, named fields and main action height >=44px (47636350952). PR #285: 32/32 native Tab/Enter skip links passed (47636480984). First-fold manual review 64 captures from #283. New diagnostics: solid-background contrast and 640/320 CSS viewport equivalents; pending CI. Not complete text resizing, full keyboard tasks, screen-reader or WCAG certification. |
 | Performance | Four-route lab LCP/CLS/event-timing sample; not field CWV. No real-user INP or CrUX certification. |
-| Release | Cloudflare main #282 deployment and live revision verified by production audit run 47631042610. New audit change must be independently verified. GSC NOT RUN. |
+| Release | Main #284 revision c3e9b03a3c733d74bb0e2414acb0a4ffa1e503ad and live production matrix verified (47636350952). #285 merged as 5585b0b4ae95444f6eaf9d4cf730c7215943e994 after all nine checks, new live audit pending. GSC NOT RUN. |
 | AdSense | NOT VERIFIED: no publisher-account or eligibility evidence. Existing opt-in ad behavior is separate from AdSense acceptance; production checks must not generate impressions. |
 | Maintenance | Existing GitHub monthly audit and patch monitor. No additional periodic job; visual matrix added to existing local and production checks. No new hosting or paid dependencies. |
 
@@ -24,3 +24,6 @@ PASS: 160/160 first-fold PNGs, zero viewport or clipping failures, zero visible 
 
 ## Touch and navigation matrix — run 47635543994
 PASS: 160/160 first-fold screenshots with the stronger field-name and 44px main-action gates. Artifact 15981369504; merged #284 as c3e9b03a3c733d74bb0e2414acb0a4ffa1e503ad. Next change adds a native keyboard skip link with real Tab/Enter browser checks for each of the 32 routes, and viewport-aware menu scrolling. This tests a specific keyboard task, not entire-site keyboard or WCAG compliance.
+
+## Keyboard acceptance and additional diagnostics — 6 December 2026
+PR #285 run 47636480984: 160 screenshots, 32 keyboard skip-link cases, zero failures; artifact 15982072290. #284 production run 47636350952 artifact 15982615070 passed. Add an actual computed sRGB contrast diagnostic for resolvable opaque solid backgrounds (WCAG 2.2 SC 1.4.3), explicit unknown counts, and 64 narrow CSS viewport reflow scenarios (640px and 320px; SC 1.4.10). These are advisory evidence and do not equate to a full WCAG pass or actual 200% text resizing. Do not change gate scope to manufacture a pass. W3C: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html and https://www.w3.org/WAI/WCAG22/Understanding/reflow.html and https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html .

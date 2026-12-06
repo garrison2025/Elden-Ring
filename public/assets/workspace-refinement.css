@@ -66,3 +66,5 @@ main .erc-primary-jump{margin-top:12px}
 .site-header :is(.mobile-menu,.header-more)[open] :is(nav,.header-more-list){max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
 html{scroll-padding-top:88px}
 @media(max-width:570px){html{scroll-padding-top:12px}}
+
+main .stat-field small{color:var(--erc-soft)}
