@@ -448,6 +448,21 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-weapons select').length"),6);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-armor input[type=text]').length"),4);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-spells input').length"),10);
+ // Actual six-slot readiness and comparison handoff; class changes rebuild
+ // stat controls without dispatching a native stat input event.
+ await evaluate("(()=>{const s=document.querySelectorAll('#build-loadout-weapons select');for(const [i,name] of [[0,'Uchigatana'],[1,'Greatsword']]){s[i].value=[...s[i].options].find(x=>x.textContent.startsWith(name))?.value;s[i].dispatchEvent(new Event('change',{bubbles:true}));}})()");
+ await waitFor("document.querySelectorAll('#build-equipped-weapon-review tbody tr').length===2",'Two equipped weapons have independent requirement rows');
+ const equippedBefore=await evaluate("document.querySelector('#build-equipped-compare').getAttribute('href')");
+ assert.ok(equippedBefore.includes('candidate=Uchigatana')&&equippedBefore.includes('candidate=Greatsword'));
+ await evaluate("(()=>{const o=document.querySelector('#origin');o.value='Wretch';o.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await waitFor("new URL(document.querySelector('#build-equipped-compare').href).searchParams.get('player')==='10,10,10,10,10'",'Origin change updates weapon comparison stats without stale values');
+ assert.notEqual(await evaluate("document.querySelector('#build-equipped-compare').getAttribute('href')"),equippedBefore);
+ await evaluate("(()=>{const x=document.querySelector('#stat-grid [data-stat=\\\"3\\\"]');x.value='9';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("!!document.querySelector('#build-equipped-compare')"),false,'Invalid class allocation removes stale compare handoff');
+ await evaluate("(()=>{const o=document.querySelector('#origin');o.value='Samurai';o.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#build-loadout-clear').click()})()");
+ assert.equal(await evaluate("!!document.querySelector('#build-equipped-weapon-review')"),false,'Clearing equipment removes review');
+ console.log('[EQUIPPED WEAPONS] Independent slot requirements, comparison, origin changes and invalid input clearing PASS.');
+
  // Source-scoped talisman picker must preserve the current Build and existing
  // equipped weapon/armor fields; it must never auto-equip or stack bonuses.
  assert.equal(await evaluate("document.querySelectorAll('#build-talisman-observed-select option').length"),15);

@@ -381,7 +381,7 @@ function initBuild(){
       $('#build-ab-status').textContent='Correct the current Build inputs to compare with pinned A: '+e.message;
     }
     status(e.message,true);
-  }}
+  }finally{document.dispatchEvent(new Event('buildlab:character-rendered'));}}
   $('#build-ab-pin').addEventListener('click',()=>{
     try{
       const next=getComparisonSnapshot(read());

@@ -155,7 +155,7 @@ export function evaluateBuildLoadout(input,catalog,{allowSote=false,allowTarnish
     'The public v1.17 selector did not retain both Radagon seal variants in either tested click order: two independent Chrome passes retained only the first selected variant. This does not prove game-client effects or legality in every patch.']:[]),
    ...(compatibility.conflicts.length?[
     'This input contains an unwearable talisman selection: the known weight subtotal is an arithmetic sum, NOT an actual equipped weight or roll tier. Secondary-source restrictions are not Tarnished.dev double-read observations.']:[]),
-   'Nine weapon weights are independently observed from Tarnished.dev public v1.17 with two browser reads. Other community weights are not competitor-verified. This is not a game-client current-patch claim.',
+   '487 weapon weights have direct Tarnished.dev public v1.17 observations. User overrides and any other source fields retain their own provenance. This is not a game-client current-patch claim.',
    ...(unknowns.length?['Equip-load tier withheld because weights are missing/disputed or equipped-item compatibility is not satisfied.']:[])
   ]};
 }

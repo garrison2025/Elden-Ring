@@ -97,3 +97,13 @@ test('Build UI has actual opt-in metric calculation, dynamic table and correct s
  assert.match(page,/568-entry armor reference/);
  assert.match(page,/13 source stats/);
 });
+
+test('signed armor negation is retained, negative resistances remain invalid',()=>{
+ const src=reference();src[0].metrics.physical=-20;src[1].metrics.physical=10;
+ src[0].metrics.immunity=-1;
+ const r=summarizeEquippedArmorMetrics(equip(),src);
+ assert.equal(r.metrics.physical.value,-8);
+ assert.equal(r.metrics.physical.known,2);
+ assert.equal(r.metrics.immunity.value,null);
+ assert.equal(r.metrics.immunity.known,1);
+});
