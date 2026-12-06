@@ -3,7 +3,7 @@
  * full of implementation notes. Check source IDs before emitting links. */
 const NAV=Object.freeze({
  'damage-calculator':[['damage-enemy-fields','Enemy defense'],['enemy-profile-library','Enemy profiles & weaknesses'],['damage-frame-sequence','Move sequence & DPS'],['damage-first-proc-timeline','Status proc timeline'],['scadutree-workspace','Scadutree Blessing']],
- 'spell-calculator':[['spell-math-staff','Sorcery model'],['spell-efficiency-title','Sorcery FP efficiency'],['incantation-workspace','Incantation calculator']],
+ 'spell-calculator':[['spell-math-staff','Sorcery model'],['spell-efficiency-title','Sorcery FP efficiency'],['incantation-workspace','Incantation calculator'],['projectile-sorcery','Multi-hit sorcery & FP plan']],
  'weapon-ar-calculator':[['qar-source-heading','Load weapon data'],['qar-weapon-heading','Weapon & affinity'],['qar-attributes-heading','Attributes & reinforcement']],
  'weapon-database':[['catalog-v117-load','Versioned source data'],['catalog-v117-weight-view','Observed weights'],['catalog-list','Weapon results'],['catalog-details','Weapon details']],
  'weapon-compare':[['shield-compare','Shield guard comparison']],

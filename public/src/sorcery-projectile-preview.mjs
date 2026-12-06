@@ -30,13 +30,13 @@ export function compareProjectileSorceries({intelligence,magicScaling,physicalSc
    rows.push({name:s.name,charged,channel:s.channel,hits,projectiles:s.projectiles,coefficient,perHit,damage,fp:s.fp,damagePerFp:round(damage/s.fp),casts,totalDamage:round(damage*casts),unusedFp:fpBudget-casts*s.fp,source:'https://eldenring.wiki.gg/wiki/'+s.source});
   }
  }
- return {rows,excluded,fpBudget,gameClientVerified:false,note:'User-entered effective scaling per channel, PvE ground-cast coefficient and separate defense per landed hit. Base FP costs only. No catalyst passives, buffs, AoE, cast time, status, spell availability or game rounding inferred.'};
+ return {rows,excluded,fpBudget,gameClientVerified:false,note:'Explicit effective scaling per channel, PvE ground-cast coefficient and separate defense per landed hit. Base FP costs only. No catalyst passives, buffs, AoE, cast time, status, spell availability or game rounding inferred.'};
 }
 // Exact finite FP-only integer optimization for selected, already-modeled modes.
 // The objective excludes time, memorization, cooldowns and actual target behavior.
 export function optimizeProjectileFp(rows,budget){
  whole(budget,0,10000,'FP budget');
- if(!Array.isArray(rows)||rows.length>7||rows.some(r=>!Number.isInteger(r.fp)||r.fp<=0||r.fp>10000||typeof r.damage!=='number'||!Number.isFinite(r.damage)||r.damage<0||r.damage>1e7))fail('Invalid modeled modes.');
+ if(!Array.isArray(rows)||rows.length>7||rows.some(r=>!Number.isInteger(r.fp)||r.fp<=0||r.fp>10000||typeof r.damage!=='number'||!Number.isFinite(r.damage)||r.damage<0||r.damage>Math.floor(Number.MAX_SAFE_INTEGER/1e6/Math.max(1,budget))))fail('Invalid modeled modes.');
  const best=new Float64Array(budget+1),used=new Uint32Array(budget+1),prev=new Int32Array(budget+1).fill(-1);
  for(let n=1;n<=budget;n++){
   best[n]=best[n-1];used[n]=used[n-1];

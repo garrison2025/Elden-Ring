@@ -2024,6 +2024,21 @@ try{
  await waitFor("document.querySelector('#spell-math-damage').textContent!=='—'||document.querySelector('#spell-math-status').dataset.state==='error'",
   'Pinned public v1.17 source loads and Glintstone Pebble is calculated from catalyst scaling');
  const spellIndependentStatus=await evaluate("document.querySelector('#spell-math-status').textContent");
+ assert.equal(await evaluate("document.querySelector('#projectile-scaling-linked').disabled"),false);
+ await evaluate("(()=>{const s=document.querySelector('#projectile-scaling-mode');s.value='source';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#projectile-magic-scaling').readOnly"),true);
+ assert.ok(await evaluate("Number(document.querySelector('#projectile-magic-scaling').value)>100"));
+ assert.equal(await evaluate("document.querySelector('#projectile-physical-scaling').value"),'0');
+ await evaluate("document.querySelector('#projectile-run').click()");
+ assert.ok(await evaluate("document.querySelectorAll('#projectile-rows tr').length>=2"));
+ await evaluate("(()=>{const s=document.querySelector('#spell-int');s.value='1';s.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#projectile-magic-scaling').value"),'');
+ assert.equal(await evaluate("document.querySelector('#projectile-results').hidden"),true);
+ await evaluate("document.querySelector('#projectile-run').click()");
+ assert.match(await evaluate("document.querySelector('#projectile-status').textContent"),/No valid linked magic scaling/);
+ await evaluate("(()=>{const s=document.querySelector('#spell-int');s.value='31';s.dispatchEvent(new Event('input',{bubbles:true}));const m=document.querySelector('#projectile-scaling-mode');m.value='manual';m.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#projectile-magic-scaling').value"),'300');
+ console.log('[PROJECTILE CATALYST] Real staff source, requirement rejection, stale results and manual restore PASS.');
  assert.equal(await evaluate("document.querySelector('#incantation-run').disabled"),false,'Pinned source also loads sacred seals');
  await evaluate("(()=>{const x=document.querySelector('#spell-math-fai');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#incantation-run').click()})()");
  await waitFor("document.querySelectorAll('#incantation-rows tr').length>=3",'Incantation panel computes actual source-derived seal rows');
