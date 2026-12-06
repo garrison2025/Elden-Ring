@@ -179,6 +179,8 @@
 <select id="qar-rank-track"><option value="both">Regular + Somber</option><option value="regular">Regular only</option><option value="somber">Somber only</option></select></label>
 <label class="qar-toggle"><input id="qar-rank-wieldable" type="checkbox"><span>Show only entries meeting minimum attributes <small>Not a simulation of special grip rules.</small></span></label>
 </div>
+<label class="field">Ranking metric<select id="qar-rank-order"><option value="ar">Nominal total AR</option><option value="ar-per-weight">Nominal AR per weight (positive known weights first)</option></select></label>
+<p class="note">Weight ratios use existing exact-name Tarnished.dev v1.17 weight observations only with the pinned v1.17 AR source. Zero-weight and unmatched weapons remain unranked by ratio, never infinity or fabricated zero.</p>
 <div class="qar-actions">
 <button id="qar-rank-run" class="btn" type="button">Rank matching weapon AR</button>
 <button id="qar-rank-csv" class="btn alt" type="button" disabled>Export displayed AR ranking CSV</button>
@@ -188,7 +190,7 @@
 <div id="qar-rank-results" hidden>
 <div class="table-wrap qar-ranking-table-wrap" tabindex="0" aria-label="Scroll horizontally to view full AR ranking">
 <table class="datatable qar-ranking-table">
-<thead><tr><th scope="col">#</th><th scope="col">Weapon &amp; affinity</th><th scope="col">Upgrade</th><th scope="col">Total AR</th><th scope="col">Physical</th><th scope="col">Magic</th><th scope="col">Fire</th><th scope="col">Lightning</th><th scope="col">Holy</th><th scope="col">Wield</th><th scope="col">Scope</th></tr></thead>
+<thead><tr><th scope="col">#</th><th scope="col">Weapon &amp; affinity</th><th scope="col">Upgrade</th><th scope="col">Total AR</th><th scope="col">Physical</th><th scope="col">Magic</th><th scope="col">Fire</th><th scope="col">Lightning</th><th scope="col">Holy</th><th scope="col">Wield</th><th scope="col">Scope</th><th scope="col">Weight</th><th scope="col">AR / weight</th></tr></thead>
 <tbody id="qar-rank-rows"></tbody>
 </table>
 </div>

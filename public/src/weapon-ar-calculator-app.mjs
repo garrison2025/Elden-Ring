@@ -271,6 +271,7 @@ const rankWeaponVariants=()=>{
    allSource:$('qar-rank-all').checked,
    reinforcement:$('qar-rank-track').value,
    wieldableOnly:$('qar-rank-wieldable').checked,
+   sortBy:$('qar-rank-order').value,
    stats,regularUpgrade:readRankLevel('qar-rank-regular',25),
    somberUpgrade:readRankLevel('qar-rank-somber',10),
    twoHanded:$('qar-twohand').checked});
@@ -291,7 +292,9 @@ const renderRankingPage=()=>{
    String(item.total),...['physical','magic','fire','lightning','holy'].map(x=>
     String(item.components[x]??0)),
    item.requirementsMet?'Meets known minima':'NOT MET: '+item.missingRequirements.join(', '),
-   item.scopeFlags.length?'Not simulated: '+item.scopeFlags.join(', '):'Nominal AR only'];
+   item.scopeFlags.length?'Not simulated: '+item.scopeFlags.join(', '):'Nominal AR only',
+   item.weight===null||item.weight===undefined?'—':String(item.weight),
+   item.arPerWeight===null||item.arPerWeight===undefined?'—':item.arPerWeight.toFixed(2)];
   for(const [index,value] of cells.entries()){
    const cell=document.createElement(index===1?'th':'td');
    if(index===1)cell.scope='row';cell.textContent=value;tr.append(cell);
@@ -302,7 +305,8 @@ const renderRankingPage=()=>{
 
  rankingVisible=finish;
  $('qar-rank-visible-count').textContent='Showing '+rankingVisible+' of '+
-  rankedResult.rows.length+' source-calculated AR rows, sorted globally across the complete matching set.';
+  rankedResult.rows.length+' source-calculated AR rows, sorted globally across the complete matching set. '+
+  (rankedResult.sortBy==='ar-per-weight'?rankedResult.weightedCount+' have a finite positive-weight ratio; zero or unknown weights follow ranked by AR.':'');
  $('qar-rank-more').hidden=rankingVisible>=rankedResult.rows.length;
 };
 const renderRanking=result=>{
@@ -732,6 +736,7 @@ $('qar-rank-affinity').addEventListener('change',invalidateRanking);
 $('qar-rank-track').addEventListener('change',invalidateRanking);
 $('qar-rank-all').addEventListener('change',invalidateRanking);
 $('qar-rank-wieldable').addEventListener('change',invalidateRanking);
+$('qar-rank-order').addEventListener('change',invalidateRanking);
 $('qar-rank-more').addEventListener('click',renderRankingPage);
 $('qar-rank-run').addEventListener('click',rankWeaponVariants);
 for(const id of ['qar-budget-origin','qar-budget-first','qar-budget-second','qar-budget-all'])
