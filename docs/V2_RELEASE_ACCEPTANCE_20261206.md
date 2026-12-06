@@ -15,3 +15,6 @@ Basis: user project V2.0 dated 2026-10-30, sections 9, 11, 12 and 13; current ma
 
 ## Interpretation
 Do not mark all V2 gates PASS based on green CI. The visual matrix is an objective layout and screenshot collection gate, not a design or full accessibility certification. Only screenshots actually captured and inspected support visual acceptance. The production audit requires permanent redirects with preserved paths; failure must be fixed in hosting configuration if repository code cannot control it. Do not publish guessed game mechanics or redistribute unlicensed source records to make a completeness claim.
+
+## First matrix run — 47631354501
+160 screenshots captured and archived (artifact 15979787556). Four narrow-screen forms overflowed: spell calculator, weapon database, weapon AR lab and game evidence queue. Armor constraints had clipped fields at 1024px. Desktop 15px scrollbar width also produced false positives. Follow-up corrects intrinsic grid minima, input widths and scrollbar-aware assertions; it additionally gates visible clipped nodes and names 16 enemy-defense inputs. Re-run required; no pass claimed before evidence.

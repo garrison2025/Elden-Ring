@@ -81,12 +81,17 @@ try{
     const sample={path,width,height:heights[width],screenshot,...stats};
     report.samples.push(sample);
     const reasons=[];
-    if(Math.abs(stats.clientWidth-width)>3||stats.innerWidth>width+3||stats.scrollWidth>width+3)reasons.push('viewport / horizontal page overflow');
+    // Desktop Chromium uses a classic scrollbar (often 15px); innerWidth
+    // includes it while clientWidth does not. Compare scroll extent to the
+    // actual content viewport, not the nominal screenshot width.
+    const gutter=width-stats.clientWidth;
+    if(stats.innerWidth!==width||gutter<0||gutter>(width<768?3:24)||stats.scrollWidth>stats.clientWidth+3)reasons.push('viewport / horizontal page overflow');
+    if(stats.clipped.length)reasons.push('visible content beyond the viewport (not inside a local scroll container)');
     if(stats.h1.length!==1||!stats.h1[0])reasons.push('missing or multiple visible main H1');
     if(!stats.viewport)reasons.push('missing viewport meta');
     if(stats.adRequests>0)reasons.push('vendor requested before consent');
     if(reasons.length)report.failures.push({path,width,reasons,clipped:stats.clipped});
-    console.log('[VISUAL MATRIX] '+JSON.stringify({path,width,scrollWidth:stats.scrollWidth,unlabelledFields:stats.unlabelledFields.length,smallTargets:stats.smallTargets.length,failures:reasons}));
+    console.log('[VISUAL MATRIX] '+JSON.stringify({path,width,clientWidth:stats.clientWidth,innerWidth:stats.innerWidth,scrollWidth:stats.scrollWidth,unlabelledFields:stats.unlabelledFields.length,smallTargets:stats.smallTargets.length,failures:reasons}));
    }catch(e){report.failures.push({path,width,reasons:[String(e.message).slice(0,300)]});console.error('[VISUAL MATRIX] '+path+' '+width+' '+String(e.message).slice(0,300));}
   }
  }

@@ -32,3 +32,17 @@ main .erc-section-index a:hover,main .erc-section-index a:focus-visible{backgrou
 @media(max-width:840px){main .erc-section-index nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:570px){body:not([data-page="home"]) main .hero h1{font-size:clamp(28px,7.6vw,36px)}main .erc-section-index nav{grid-template-columns:minmax(0,1fr)}main .datatable :is(td,th),main .hub-table :is(td,th){font-size:12px;line-height:1.45}main .note,main .qar-fineprint{font-size:13px}main .field :is(input:not([type="checkbox"]):not([type="radio"]),select),main .stat-field input{font-size:16px}main [id]{scroll-margin-top:100px}}
 @media(prefers-reduced-motion:reduce){main .erc-section-index *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Intrinsic grid minima must not widen a page around long select options,
+   file controls, or narrow two-column forms. Keep table scrolling local. */
+main .input-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+main :is(.input-two,.equipment-builder-grid,.catalog-filter-grid,.armor-layout)>*{min-width:0;max-width:100%}
+main :is(.field,.stat-field){min-width:0;max-width:100%}
+main :is(.field,.stat-field) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){min-width:0;max-width:100%;width:100%}
+main .ar-button-pair{min-width:0}
+main .ar-button-pair .btn{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+main .field input[type="file"]{overflow:hidden}
+main .field input[type="checkbox"],main .field input[type="radio"]{width:auto;align-self:start;height:auto;min-height:20px}
+@media(max-width:570px){main .input-two,main .equipment-builder-grid{grid-template-columns:minmax(0,1fr)}main .ar-button-pair .btn{margin-inline:0}}
+@media(max-width:1100px) and (min-width:851px){main .armor-layout{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){main :is(button.btn,a.btn,summary){min-height:44px}main summary{align-content:center}}
