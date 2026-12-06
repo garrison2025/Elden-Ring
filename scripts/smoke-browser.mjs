@@ -415,6 +415,19 @@ try{
  assert.ok(await evaluate("Number(document.querySelector('#scadutree-after').textContent)>Number(document.querySelector('#scadutree-before').textContent)"));
  assert.equal(await evaluate("document.querySelector('#scadutree-received').textContent"),'48.70');
  console.log('[COMBAT DECISION] Shield guard, enemy weakness and explicit Realm of Shadow blessing browser checks PASS.');
+ await evaluate("document.querySelector('#direct-skill-run').click()");
+ assert.match(await evaluate("document.querySelector('#direct-skill-status').textContent"),/Confirm exact skill/);
+ await evaluate("(()=>{document.querySelector('#direct-skill-confirm').checked=true;document.querySelector('#direct-skill-run').click()})()");
+ assert.equal(await evaluate("document.querySelectorAll('#direct-skill-rows tr').length"),2);
+ assert.match(await evaluate("document.querySelector('#direct-skill-summary').textContent"),/6 FP/);
+ await evaluate("(()=>{const x=document.querySelector('#direct-skill-inputs');x.value='2';x.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#direct-skill-run').click()})()");
+ assert.equal(await evaluate("document.querySelectorAll('#direct-skill-rows tr').length"),3);
+ assert.match(await evaluate("document.querySelector('#direct-skill-summary').textContent"),/12 FP/);
+ await evaluate("document.querySelector('#timed-status-run').click()");
+ assert.match(await evaluate("document.querySelector('#timed-status-summary').textContent"),/2 proc\(s\)/);
+ await evaluate("(()=>{const x=document.querySelector('#timed-status-decay');x.value='200';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#timed-status-run').click()})()");
+ assert.match(await evaluate("document.querySelector('#timed-status-summary').textContent"),/0 proc\(s\)/);
+ console.log('[ADVANCED COMBAT] Skill input / hit controls and timed buildup scenario PASS.');
 
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
