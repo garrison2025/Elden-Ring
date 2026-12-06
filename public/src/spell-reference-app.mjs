@@ -109,18 +109,19 @@ const loadSource=(root)=>{
   if(!root||!Array.isArray(root.weapons)||!root.reinforceTypes||!root.calcCorrectGraphs||!root.attackElementCorrects)throw Error('Invalid local catalyst source.');
   const possible=root.weapons.filter(w=>w.sorceryTool===true)
    .map(w=>w.name).filter((v,i,a)=>a.indexOf(v)===i).sort();
-  if(!possible.length)throw Error('No source-defined sorcery catalyst.');
+  if(!possible.length&&!root.weapons.some(w=>w.incantationTool===true))throw Error('No source-defined catalyst.');
   const select=$('spell-math-staff');select.replaceChildren();
   for(const name of possible){
    const option=document.createElement('option');
    option.value=name;option.textContent=name;select.append(option);
   }
-  select.value=possible.includes("Astrologer's Staff")?"Astrologer's Staff":possible[0];
+  if(possible.length)select.value=possible.includes("Astrologer's Staff")?"Astrologer's Staff":possible[0];
   localSource=root;
-  select.disabled=false;$('spell-recalculate').disabled=false;$('spell-efficiency-run').disabled=false;
-  showComputed();
+  window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root}}));
+  select.disabled=!possible.length;$('spell-recalculate').disabled=!possible.length;$('spell-efficiency-run').disabled=!possible.length;
+  if(possible.length)showComputed();else $('spell-math-status').textContent='No sorcery catalysts in this local file; use the incantation panel below.';
 };
-const resetSource=()=>{localSource=null;sourcePinned=false;$('spell-math-staff').disabled=true;$('spell-recalculate').disabled=true;$('spell-efficiency-run').disabled=true;showComputed();};
+const resetSource=()=>{localSource=null;sourcePinned=false;window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root:null}}));$('spell-math-staff').disabled=true;$('spell-recalculate').disabled=true;$('spell-efficiency-run').disabled=true;showComputed();};
 $('spell-load-math').addEventListener('click',async()=>{
  const button=$('spell-load-math'),status=$('spell-math-status'),job=++sourceRevision;
  sourceController?.abort();sourceController=new AbortController();resetSource();button.disabled=true;

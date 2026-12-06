@@ -7,6 +7,7 @@ import {auditV117FourActionRounding} from './damage-v117-four-action-rounding-au
 import {getV117SourceDamageReactivityEvidence} from './damage-v117-source-reactivity.mjs';
 import {makeObservedUchigatanaArQuickStart,makeObservedUchigatanaActionQuickStart} from './damage-reviewed-quickstart.mjs';
 import {calculateManualMoveSequence} from './damage-moveset-sequence.mjs';
+import {parseMoveProfile} from './move-profile.mjs';
 import {calculateFirstProcHitTimeline} from './damage-first-proc-timeline.mjs';
 import {buildRepeatingThrustMove,BLOOD_RESISTANCE_CORRECTIONS}
  from './damage-sourced-status-presets.mjs';
@@ -629,6 +630,30 @@ const addFrame=()=>{
  invalidateFrames();
 };
 $('damage-frame-add').addEventListener('click',addFrame);
+let moveImportRevision=0;
+$('damage-move-file').addEventListener('change',()=>{moveImportRevision++;$('damage-move-feedback').textContent='Selected file; current moves unchanged until validated.';});
+$('damage-move-import').addEventListener('click',async()=>{
+ const job=++moveImportRevision;const feedback=$('damage-move-feedback');
+ try{
+  const file=$('damage-move-file').files?.[0];if(!file||file.size>64000)throw Error('Select a JSON file up to 64 kB.');
+  const p=parseMoveProfile(await file.text());if(job!==moveImportRevision)return;
+  frames.replaceChildren();for(const move of p.moves){addFrame();const row=frames.lastElementChild;const set=(k,v)=>row.querySelector('[data-frame-field="'+k+'"]').value=String(v);
+   set('label',move.label);set('frames',move.frames);set('hits',move.hitMotionValues.length);set('mv',move.hitMotionValues[0]);set('hitMvs',move.hitMotionValues.join(','));set('hitBuildups',move.hitBuildups?.join(',')??'');}
+  $('damage-frame-fps').value=p.fps;$('damage-move-source').value=p.source;invalidateFrames();invalidateTimeline();
+  feedback.textContent='Applied '+p.moves.length+' user-supplied moves. Source not independently authenticated.';
+ }catch(e){if(job===moveImportRevision)feedback.textContent='Import rejected: '+e.message;}
+});
+$('damage-move-export').addEventListener('click',()=>{
+ const feedback=$('damage-move-feedback');
+ try{
+  const decimals=raw=>{const tokens=raw.split(',').map(x=>x.trim());if(tokens.some(x=>!x||!/^\d+(?:\.\d{1,3})?$/.test(x)))throw Error('Use explicit nonnegative motion and buildup values.');return tokens.map(Number);};
+  const moves=[...frames.children].map(row=>{const v=k=>row.querySelector('[data-frame-field="'+k+'"]').value.trim();const hits=Number(v('hits'));if(!Number.isInteger(hits)||hits<1||hits>100||!v('frames')||!v('mv'))throw Error('Complete move values.');
+   const hitMotionValues=v('hitMvs')?decimals(v('hitMvs')):Array(hits).fill(Number(v('mv')));if(hitMotionValues.length!==hits)throw Error('Hit count does not match motion values.');
+   return {label:v('label'),frames:Number(v('frames')),hitMotionValues,...(v('hitBuildups')?{hitBuildups:decimals(v('hitBuildups'))}:{})};});
+  const profile=parseMoveProfile(JSON.stringify({schemaVersion:1,source:$('damage-move-source').value,fps:Number($('damage-frame-fps').value),moves}));
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}));a.href=url;a.download='elden-ring-move-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);feedback.textContent='Exported current move profile, not certified game data.';
+ }catch(e){feedback.textContent=e.message;}
+});
 $('damage-frame-preset').addEventListener('click',()=>{
  const message=$('damage-preset-message');
  try{

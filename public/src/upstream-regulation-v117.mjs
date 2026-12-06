@@ -100,3 +100,23 @@ async function readPinnedV117(fetcher,signal){
  const summary=inspectV117Json(text);
  return {text,summary};
 }
+
+// Git object identity of public/regulation-vanilla-v1.17.js at the pinned commit.
+// SHA-1 is used solely for byte identity with this existing Git object, not
+// for cryptographic authentication or proof of data rights.
+export const V117_GIT_BLOB='4a4d3da19011c775b94eaeaed1ad3e01d2513324';
+export const V117_GIT_BYTES=1102635;
+export async function gitBlobFingerprint(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.length>V117_MAX_BYTES)invalid('Invalid local source bytes.');
+ const prefix=new TextEncoder().encode('blob '+bytes.length+'\0');
+ const packed=new Uint8Array(prefix.length+bytes.length);packed.set(prefix);packed.set(bytes,prefix.length);
+ const hash=await crypto.subtle.digest('SHA-1',packed);
+ return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+export async function readPinnedV117LocalFile(file){
+ if(!file||file.size!==V117_GIT_BYTES||typeof file.arrayBuffer!=='function')invalid('Choose the exact original pinned 1.17 parameter file (1102635 bytes).');
+ const bytes=new Uint8Array(await file.arrayBuffer());
+ if(bytes.length!==V117_GIT_BYTES||await gitBlobFingerprint(bytes)!==V117_GIT_BLOB)invalid('File does not match the exact pinned Git blob.');
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ return {text,summary:inspectV117Json(text)};
+}

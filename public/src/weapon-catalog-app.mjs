@@ -7,10 +7,11 @@ import {makeWeaponCatalogShareUrl} from './weapon-catalog-navigation.mjs';
 import {makeCatalogSmithingHandoff} from './upgrade-catalog-handoff.mjs';
 import {validateRecoveredSourceReferences} from './recovered-weapon-reference.mjs';
 import {buildRecoveredWeaponPreview} from './recovered-weapon-preview.mjs';
-import {downloadV117Source} from './upstream-regulation-v117.mjs';
+import {downloadV117Source,readPinnedV117LocalFile} from './upstream-regulation-v117.mjs';
 import {buildV117CatalogOverlay,V117_CATALOG_SOURCE_PAGE} from './v117-catalog-overlay.mjs';
 import {buildV117ReconciliationQueue,v117ReconciliationCsv} from './v117-reconciliation-queue.mjs';
 import {buildV117ComparatorCatalog} from './v117-comparator-catalog.mjs';
+import {applyV117ObservedWeightView} from './v117-observed-weight-view.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);return n;};
 const params=new URLSearchParams(location.search);
@@ -28,7 +29,7 @@ for(let i=0;i<5;i++){
  label.append(input);$('catalog-stats').append(label);
 }
 let catalog=null,originalCatalog=null,chosen=null,offset=0,lastUpgradeWeaponId=null,comparedIds=[];
-let referenceOnlyMap=new Map(),referenceOnlyError=null,v117Overlay=null;
+let referenceOnlyMap=new Map(),referenceOnlyError=null,v117Overlay=null,neutralReferenceCatalog=null,weightViewEnabled=false;
 function renderReferenceComparison(){
  const add=$('catalog-compare-add');
  if(chosen){
@@ -236,7 +237,7 @@ function renderV117SourceFacts(){
  const observedWeight=getTarnishedV117DirectWeight(chosen.name);
  if(observedWeight&&row.weightIsDisputed)
   notices.push('COMMUNITY WEIGHT CONFLICT: original '+String(row.communityWeight)+
-   ' remains disputed; separate Tarnished.dev public v1.17 UI shows '+observedWeight.weight+
+   ' remains disputed; '+(weightViewEnabled?'active weight view uses ':'separate Tarnished.dev public v1.17 UI shows ')+observedWeight.weight+
    ' after two exact-input reads. The independent attack parameter source supplies no item weight.');
  else if(observedWeight&&row.communityWeight===null)
   notices.push('COMMUNITY WEIGHT MISSING: separate Tarnished.dev public v1.17 UI shows '+
@@ -618,19 +619,20 @@ $('catalog-v117-export').addEventListener('click',()=>{
   status.textContent='Review export unavailable: '+String(error?.message??error).slice(0,160);
  }
 });
-$('catalog-v117-load').addEventListener('click',async()=>{
- const button=$('catalog-v117-load'),statusText=$('catalog-v117-status');
- if(!catalog||v117Overlay){return;}
- button.disabled=true;
+async function activateV117Source(loader){
+ const button=$('catalog-v117-load'),statusText=$('catalog-v117-status'),local=$('catalog-v117-local');
+ if(!catalog||v117Overlay||button.disabled){return;}
+ button.disabled=true;local.disabled=true;
  statusText.textContent='Fetching exact pinned public v1.17 JSON on your request; no source data is bundled or stored…';
  try{
-  const {text,summary}=await downloadV117Source(fetch);
+  const {text,summary}=await loader();
   const overlay=buildV117CatalogOverlay(originalCatalog??catalog,JSON.parse(text));
   // User chose Tarnished.dev v1.17 as the ONLY numeric comparison standard.
   // Accept all uniquely mapped +0 attack and requirement rows together, not
   // one speculative conflict-by-conflict approval. Abort if coverage breaks.
   const accepted=buildV117ComparatorCatalog(originalCatalog??catalog,overlay);
-  catalog=accepted.catalog;
+  neutralReferenceCatalog=accepted.catalog;catalog=neutralReferenceCatalog;
+  $('catalog-v117-weight-view').disabled=false;
   if(chosen)chosen=catalog.weapons.find(w=>w.id===chosen.id)??null;
   v117Overlay=overlay;
   const counts=overlay.summary;
@@ -645,7 +647,7 @@ $('catalog-v117-load').addEventListener('click',async()=>{
    accepted.summary.weightNotSupplied+' weights remain absent and '+accepted.summary.weightConflictsRemain+
    ' disputed weights remain blocked. '+
    'This is reference-parameter coverage, NOT '+counts.total+' individually observed Tarnished.dev page results.';
-  button.hidden=true;
+  button.hidden=true;local.disabled=true;
   $('catalog-v117-filter').disabled=false;
   $('catalog-v117-export').disabled=false;
   $('catalog-v117-export-status').textContent='Optional provenance audit of differences in the ORIGINAL community sources. The selected v1.17 comparison values are already active; weight remains unsupported where missing or disputed.';
@@ -658,8 +660,21 @@ $('catalog-v117-load').addEventListener('click',async()=>{
  }catch(error){
   statusText.textContent='Source comparison unavailable: '+String(error?.message??error).slice(0,250)+
    '. Original community catalog remains usable.';
-  button.disabled=false;
+  button.disabled=false;local.disabled=false;
  }
+}
+$('catalog-v117-load').addEventListener('click',()=>activateV117Source(()=>downloadV117Source(fetch)));
+$('catalog-v117-local').addEventListener('change',()=>{const file=$('catalog-v117-local').files?.[0];if(file)activateV117Source(()=>readPinnedV117LocalFile(file));});
+$('catalog-v117-weight-view').addEventListener('change',()=>{
+ if(!neutralReferenceCatalog)return;
+ try{
+  const enabled=$('catalog-v117-weight-view').checked;
+  const result=enabled?applyV117ObservedWeightView(neutralReferenceCatalog):null;
+  catalog=result?.catalog??neutralReferenceCatalog;weightViewEnabled=enabled;
+  if(chosen)chosen=catalog.weapons.find(w=>w.id===chosen.id)??null;
+  $('catalog-v117-weight-status').textContent=result?'487/487 observed reference weights active in filters and comparisons; '+result.summary.recovered+' missing weights recovered and '+result.summary.changed+' differing reported weights replaced in this view only. Original community facts and conflicts unchanged. Not game-client certified.':'Original community weights active; missing or disputed weights excluded.';
+  showList(true,true);renderDetails();renderReferenceComparison();
+ }catch(e){$('catalog-v117-weight-view').checked=weightViewEnabled;$('catalog-v117-weight-status').textContent=e.message;}
 });
 $('catalog-stats').addEventListener('input',()=>{
  renderDetails();

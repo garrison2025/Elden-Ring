@@ -186,6 +186,7 @@ try{
   htmlLinks:document.querySelectorAll('a[href="build-planner/"],a[href="level-rune-calculator/"]').length
  })`);
  assert.equal(uiHome.executableScripts,0,'Static homepage must not load calculator JS modules');
+ assert.equal(await evaluate("document.querySelector('#erc-finder').tagName"),'DETAILS','Homepage finder remains native and script-free');
  assert.ok(uiHome.htmlLinks>=2,'Homepage reviewed tool links remain crawlable HTML');
  assert.equal(uiHome.orbit,'ui-orbit-outer');
  assert.match(uiHome.mainH1,/Make every level count/);
@@ -240,6 +241,13 @@ try{
  assert.equal(themeHome.cardEdge,'rgb(68, 70, 64)');
  assert.equal(themeHome.chrome,'#0D1015');
  await navigate('/build-planner/');
+ await evaluate("document.querySelector('#erc-finder-trigger').click()");
+ assert.equal(await evaluate("document.querySelector('#erc-finder').open"),true);
+ await evaluate("(()=>{const x=document.querySelector('#erc-finder-query');x.value='shield';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("[...document.querySelectorAll('#erc-finder-links a:not([hidden])')].some(x=>x.href.endsWith('/weapon-compare/'))"),true);
+ await evaluate("document.querySelector('#erc-finder-close').click()");
+ assert.equal(await evaluate("document.querySelector('#erc-finder').open"),false);
+ console.log('[TOOL FINDER] Local search and dialog close PASS.');
  const themeWorkbench=await evaluate(`(()=>{
   const field=document.querySelector('#origin');
   const result=document.querySelector('#build-result-panel');
@@ -397,7 +405,13 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  assert.equal(await evaluate("document.documentElement.scrollWidth<=window.innerWidth+2"),true,'Enemy profile controls fit mobile');
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[COMBAT DECISION] Shield guard and enemy weakness browser inputs, stale result invalidation and mobile width PASS.');
+ await evaluate("(()=>{document.querySelector('#scadutree-level').value='20';document.querySelector('#scadutree-realm').checked=false;document.querySelector('#scadutree-run').click()})()");
+ assert.equal(await evaluate("document.querySelector('#scadutree-result').hidden"),false,'Blessing preview actually renders');
+ assert.equal(await evaluate("document.querySelector('#scadutree-before').textContent"),await evaluate("document.querySelector('#scadutree-after').textContent"));
+ await evaluate("(()=>{document.querySelector('#scadutree-realm').checked=true;document.querySelector('#scadutree-run').click()})()");
+ assert.ok(await evaluate("Number(document.querySelector('#scadutree-after').textContent)>Number(document.querySelector('#scadutree-before').textContent)"));
+ assert.equal(await evaluate("document.querySelector('#scadutree-received').textContent"),'48.70');
+ console.log('[COMBAT DECISION] Shield guard, enemy weakness and explicit Realm of Shadow blessing browser checks PASS.');
 
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
@@ -1992,6 +2006,11 @@ try{
  await waitFor("document.querySelector('#spell-math-damage').textContent!=='—'||document.querySelector('#spell-math-status').dataset.state==='error'",
   'Pinned public v1.17 source loads and Glintstone Pebble is calculated from catalyst scaling');
  const spellIndependentStatus=await evaluate("document.querySelector('#spell-math-status').textContent");
+ assert.equal(await evaluate("document.querySelector('#incantation-run').disabled"),false,'Pinned source also loads sacred seals');
+ await evaluate("(()=>{const x=document.querySelector('#spell-math-fai');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#incantation-run').click()})()");
+ await waitFor("document.querySelectorAll('#incantation-rows tr').length>=3",'Incantation panel computes actual source-derived seal rows');
+ await evaluate("(()=>{const x=document.querySelector('#spell-math-fai');x.value='10';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#incantation-results').hidden"),true,'Changing Faith invalidates prior spell results');
  assert.ok(!spellIndependentStatus.includes('Source unavailable')&&
   !spellIndependentStatus.includes('Calculation refused'),
   'Independent source calculation unexpectedly failed: '+spellIndependentStatus);
