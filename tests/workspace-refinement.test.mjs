@@ -17,3 +17,10 @@ test('legacy navigation adds a mobile disclosure from the same existing links',a
  const html='<header class="site-header"><div><nav class="nav"><a href="../weapon-database/">Weapons</a></nav></div></header>';
  const out=injectToolNavigation(html,'spell-calculator');assert.match(out,/<details class="mobile-menu">/);assert.match(out,/<nav aria-label="Mobile navigation"><a href="\.\.\/weapon-database\/">Weapons<\/a>/);assert.equal(injectToolNavigation(out,'spell-calculator'),out);
 });
+
+test('static skip link targets a programmatically focusable main without extra scripts',()=>{
+ const out=refineWorkspace('<html><head></head><body><header></header><main class="container"><h1>Tool</h1></main></body></html>','stat-calculator');
+ assert.match(out,/<body><a class="erc-skip-link" href="#erc-main-content">Skip to main content<\/a>/);
+ assert.match(out,/<main class="container" id="erc-main-content" tabindex="-1">/);
+ assert.doesNotMatch(out,/<script/);assert.equal(refineWorkspace(out,'stat-calculator'),out);
+});
