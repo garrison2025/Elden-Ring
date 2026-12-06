@@ -67,7 +67,7 @@ const populatePresets=()=>{
  recommended.value=referenceRows().some(x=>String(x.int)===$('spell-int').value)?
   $('spell-int').value:'';
 };
-recommended.addEventListener('change',()=>{if(recommended.value)$('spell-int').value=recommended.value;update();});
+recommended.addEventListener('change',()=>{if(recommended.value){$('spell-int').value=recommended.value;$('spell-int').dispatchEvent(new Event('input',{bubbles:true}));}else update();});
 const configureUpgrade=()=>{
  const options=[...$('spell-reference-upgrade').options];
  const academy=referenceStaff()==='Academy Glintstone Staff';
@@ -124,7 +124,7 @@ const loadSource=(root)=>{
   }
   if(possible.length)select.value=possible.includes("Astrologer's Staff")?"Astrologer's Staff":possible[0];
   localSource=root;
-  window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root}}));
+  window.dispatchEvent(new CustomEvent('erc:spell-source',{detail:{root,pinned:sourcePinned}}));
   select.disabled=!possible.length;$('spell-recalculate').disabled=!possible.length;$('spell-efficiency-run').disabled=!possible.length;
   if(possible.length)showComputed();else $('spell-math-status').textContent='No sorcery catalysts in this local file; use the incantation panel below.';
 };
