@@ -541,6 +541,11 @@ try{
   'Only explicitly ON/ON permits v1.17 verified effect reference');
  assert.match(await evaluate("document.querySelector('#build-v117-active-rune-physick').textContent"),
   /INT 25/,'ON/ON exact same-input Wretch10 reference should reach INT25');
+ assert.match(await evaluate("document.querySelector('#build-effect-summary').textContent"),/Exact reference-site attribute scene/);
+ assert.equal(await evaluate("document.querySelectorAll('#build-effect-summary tbody tr').length"),8);
+ await evaluate("(()=>{const r=document.querySelector('#build-loadout-rune');r.value='Unmodeled Rune';r.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#build-v117-rune-active').checked"),false,'Changing rune selection clears transient activation');
+ assert.match(await evaluate("document.querySelector('#build-effect-summary').textContent"),/Unmodeled Rune.*OFF/);
  await evaluate("(()=>{const r=document.querySelector('#build-loadout-rune');r.value='';r.dispatchEvent(new Event('input',{bubbles:true}));const t=document.querySelector('#build-loadout-activations input');t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));const a=document.querySelector('#build-v117-rune-active');const b=document.querySelector('#build-v117-physick-active');a.checked=false;b.checked=false;const o=document.querySelector('#origin');o.value='Samurai';o.dispatchEvent(new Event('change',{bubbles:true}))})()");
  assert.ok(!(await evaluate("document.querySelector('#build-loadout-results').textContent")).includes('build-v117-isolated-effect-results'),
   'Clearing selected effects prevents stale source proof from surviving');
