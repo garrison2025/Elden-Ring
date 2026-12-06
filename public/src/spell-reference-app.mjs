@@ -1,5 +1,6 @@
 import {downloadV117Source} from './upstream-regulation-v117.mjs';
 import {parseSpellModelHandoff} from './spell-model-handoff.mjs';
+import {parseKnownEffectAttributes} from './build-effect-handoff.mjs';
 import {calculatePinnedV117PebbleMagic} from './v117-spell-scaling-engine.mjs';
 import {compareSimpleSorceryEfficiency} from './spell-efficiency.mjs';
 import {exactPublicPebbleSpell,V117_PEBBLE_STAFF_ROWS,V117_PEBBLE_ACADEMY_STAFF_ROWS,V117_PEBBLE_ACADEMY_PLUS20_ROWS} from './tarnished-v117-scoped-reference-scenes.mjs';
@@ -16,6 +17,12 @@ if(incoming.status==='supported'){
  }
 }else if(incoming.status==='invalid'){
  $('spell-model-handoff-status').textContent='Invalid or unsupported spell in the link. No spell was preselected; choose one of seven source-scoped sorceries below.';
+}
+const effectAttrs=parseKnownEffectAttributes(location.hash);
+if(effectAttrs){
+ const ids=['spell-math-str','spell-math-dex','spell-int','spell-math-fai','spell-math-arc'];
+ ids.forEach((id,i)=>$(id).value=String(effectAttrs[i]));
+ $('spell-model-handoff-status').textContent='Initial what-if STR/DEX/INT/FAI/ARC '+effectAttrs.join(' / ')+' from an editable attribute preview link. No equipment effects, catalyst, activation or source verification are transferred. Observed reference examples below are separate fixed scenes. Confirm inputs and load data yourself.';
 }
 const referenceStaff=()=>$('spell-reference-staff').value;
 const referenceUpgrade=()=>Number($('spell-reference-upgrade').value);

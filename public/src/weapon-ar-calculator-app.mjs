@@ -7,16 +7,19 @@ import {rankingToCsv} from './ar-cross-weapon-ranking.mjs';
 import {TARNISHED_V117_AFFINITIES} from './tarnished-same-input.mjs';
 import {makeTarnishedSameInputUrl,compareUserEnteredReferenceAr} from './tarnished-same-input.mjs';
 import {parseArWorkbenchHandoff} from './ar-workbench-navigation.mjs';
+import {parseKnownEffectAttributes} from './build-effect-handoff.mjs';
 import {downloadV117Source,V117_PROVENANCE,V117_SOURCE_PAGE} from './upstream-regulation-v117.mjs';
 import {CURRENT_REFERENCE_SAMPLES} from './current-reference-ar.mjs';
 
 const $=id=>document.getElementById(id);
 const handoff=parseArWorkbenchHandoff(location.search);
+const effectAttrs=handoff.stats?null:parseKnownEffectAttributes(location.hash);
 if(handoff.weapon){
  const five=handoff.stats?' · chosen STR/DEX/INT/FAI/ARC '+handoff.stats.join(' / '):' · no character stats were supplied';
  $('qar-incoming-context').textContent='Requested '+handoff.weapon+five+
   '. No data loaded: click Load public v1.17 data and confirm the exact weapon, source-defined affinity and upgrade. Some newer community weapons may be absent from the pinned source.';
 }
+if(effectAttrs){$('qar-incoming-context').textContent=(handoff.weapon?'Requested '+handoff.weapon+'. ':'')+'Initial what-if STR/DEX/INT/FAI/ARC '+effectAttrs.join(' / ')+' from an editable attribute preview link. No equipment effects or source verification are transferred. Confirm inputs, then load data yourself.';}
 const params=new URLSearchParams(location.search);
 // A return link may suggest one source-defined variant. It is only selected
 // if the loaded dataset actually contains the exact variant; never trust the
@@ -358,6 +361,7 @@ const setStats=values=>{
  for(let i=0;i<POWER_STATS.length;i++)fields[POWER_STATS[i]].value=String(values[i]);
 };
 if(handoff.stats)setStats(handoff.stats);
+else if(effectAttrs)setStats(effectAttrs);
 $('qar-twohand').checked=params.get('grip')==='2h';
 setText('qar-grip-label',$('qar-twohand').checked?'Two-handed':'One-handed');
 disableInputs(true);
