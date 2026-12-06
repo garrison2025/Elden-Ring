@@ -87,13 +87,12 @@ function curve(stages,stat){
 export function calculatePinnedV117PebbleMagic(root,{
  staff="Astrologer's Staff",intelligence,reinforcement=25,
  spell='Glintstone Pebble',charged=false,
- strength=10,defense=0,negation=0
+ strength=10,dexterity=10,faith=10,arcane=10,defense=0,negation=0
 }={}){
  if(!rec(root)||!Array.isArray(root.weapons)||!rec(root.reinforceTypes)||
   !rec(root.calcCorrectGraphs)||!rec(root.attackElementCorrects))
   fail('Load a validated public v1.17 compact source first.');
- if(!Number.isInteger(intelligence)||intelligence<1||intelligence>99||
-  !Number.isInteger(strength)||strength<1||strength>99)
+ if([intelligence,strength,dexterity,faith,arcane].some(n=>!Number.isInteger(n)||n<1||n>99))
   fail('Use integer character attributes 1–99.');
  if(!Number.isInteger(reinforcement)||reinforcement<0||reinforcement>25)
   fail('Unsupported catalyst reinforcement level.');
@@ -111,7 +110,8 @@ export function calculatePinnedV117PebbleMagic(root,{
  const selected=root.weapons.filter(x=>x.name===staff&&x.sorceryTool===true);
  if(selected.length!==1)fail('Catalyst is missing, not unique, or is not a sorcery tool.');
  const item=selected[0],req=item.requirements;
- if(!rec(req)||strength<(req.str??0)||intelligence<(req.int??0))
+ const player={str:strength,dex:dexterity,int:intelligence,fai:faith,arc:arcane};
+ if(!rec(req)||Object.entries(req).some(([k,v])=>!Object.hasOwn(player,k)||!Number.isInteger(v)||v<0||v>99||player[k]<v))
   return {status:'UNSUPPORTED_REQUIREMENTS',damage:null,
    warning:'Weapon requirement penalty is not certified; meet catalyst requirements first.'};
  const scalings=mapPairs(item.attributeScaling,'attribute scaling');
@@ -157,7 +157,7 @@ export function calculatePinnedV117PebbleMagic(root,{
   x.spell===spell&&x.staff===staff&&x.reinforcement===reinforcement);
  const fresh=newSpell?.rows.find(x=>x.int===intelligence);
  const newObserved=charged?fresh?.chargedMagic:fresh?.magic;
- const supportedReference=strength===10&&defense===0&&negation===0?
+ const supportedReference=strength===10&&defense===0&&negation===0&&dexterity===10&&faith===10&&arcane===10?
   typeof newObserved==='number'?{int:intelligence,magic:newObserved}:
    typeof crossMagic==='number'?{int:intelligence,magic:crossMagic}:
    verifiedStaffScenes?.find(x=>x.int===intelligence)??null:null;
@@ -169,7 +169,7 @@ export function calculatePinnedV117PebbleMagic(root,{
  return {
   status:referenceCompared?.exactMatch?'INDEPENDENT_MODEL_MATCHES_TARNISHED_V117_SCENE':
    referenceCompared?'SOURCE_MODEL_NUMERIC_MISMATCH':'INDEPENDENT_SOURCE_MODEL_UNVERIFIED_AT_SITE',
-  spell,charged,staff,intelligence,reinforcement,strength,
+  spell,charged,staff,intelligence,reinforcement,strength,dexterity,faith,arcane,fp:spellParam.fp,
   spellBaseMagic:spellAttackCoefficient,catalystScalar:scalar,
   magicBeforeDefense:rawMagic,defense,negation,
   catalystScalingRaw,catalystScalingTruncated,

@@ -7,6 +7,7 @@
 <meta name="description" content="Compare 2–4 Elden Ring weapon variants side by side with separate affinities, reinforcement levels, shared combat attributes and five nominal AR components. Source-limited v1.17 research tool.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/decision-tools.css">
 <style>
 .wc-page{padding-bottom:50px}.wc-hero{background:radial-gradient(circle at 80% 0,rgba(214,173,91,.11),transparent 50%),linear-gradient(140deg,#172125,#10161d);border:1px solid #40534f;border-radius:20px;padding:32px;margin:24px 0}
 .wc-hero h1{font-size:clamp(32px,4vw,52px);line-height:1.1;letter-spacing:-.035em;max-width:800px}
@@ -80,6 +81,14 @@
 <div class="wc-actions"><button id="wc-share" class="btn alt" type="button" disabled>Copy configuration link</button></div>
 <label class="field">Share URL (only chosen names, upgrades, grip and stats; <strong>not</strong> source data)<input id="wc-share-link" type="text" readonly value=""></label>
 </section>
+<section class="panel decision-workspace" id="shield-compare" aria-labelledby="shield-compare-title">
+<div class="eyebrow">Defensive comparison · manual values</div><h2 id="shield-compare-title">Shield Guard Boost &amp; damage negation comparison</h2>
+<p>Compare two shields using their actual displayed guarded damage negation, weight and Guard Boost. Enter the incoming damage and stamina loss before guarding; the sample fields are fictional, not named shield statistics.</p>
+<div class="decision-grid" id="shield-attack"></div><div class="decision-grid"><label class="field">Pre-guard stamina damage<input id="shield-stamina-damage" type="number" min="0" max="100000" value="100" step="0.001"></label><label class="field">Available stamina<input id="shield-stamina" type="number" min="0" max="10000" value="120" step="0.001"></label></div>
+<div class="decision-grid" id="shield-cards"></div><button class="btn" type="button" id="shield-run">Compare successful blocks</button>
+<p id="shield-status" class="note" role="status" aria-live="polite">Manual comparison only. See <a href="https://eldenring.wiki.gg/wiki/Guard_Boost" rel="noopener noreferrer">Guard Boost reference</a>.</p>
+<div class="table-wrap" id="shield-results" hidden tabindex="0" aria-label="Shield guard comparison"><table class="datatable"><thead><tr><th>Shield</th><th>Weight</th><th>Modeled HP chip</th><th>Stamina cost</th><th>Stamina remaining</th><th>Budget</th></tr></thead><tbody id="shield-rows"></tbody></table></div>
+</section>
 <section class="panel info wc-guide">
 <h2>How to interpret a weapon comparison</h2>
 <p><strong>Nominal Attack Rating (AR)</strong> is not the health removed from an enemy. Two weapons with the same total AR can deal different actual damage depending on physical/elemental split, enemy defenses, attack animation, motion values, buffs, skill effects and status buildup. Unmet minimum requirements are flagged rather than quietly treated as a valid recommendation.</p>
@@ -90,4 +99,5 @@
 </main>
 <footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ ELDEN RING CALCULATOR</a><p>Unofficial fan-made tools. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy &amp; Sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>
 <script type="module" src="../src/weapon-compare-app.mjs"></script>
+<script type="module" src="../src/shield-guard-app.mjs"></script>
 </body></html>

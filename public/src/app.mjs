@@ -17,6 +17,7 @@ import {BUILD_PORTABLE_KIND,MAX_BUILD_PORTABLE_JSON_BYTES,
  makePortableBuildJson,parsePortableBuildJson} from './build-portable-json.mjs';
 import {BUILD_BUNDLE_KIND,BUILD_BUNDLE_SCOPE,MAX_BUILD_BUNDLE_JSON_BYTES,
  encodeCombinedBuildBundle,decodeCombinedBuildBundle} from './build-combined-bundle.mjs';
+import {REPRODUCIBLE_BUILD_PRESETS,createReproducibleBuildPreset} from './build-reproducible-presets.mjs';
 import {makeBuildAbShareUrl,validateSharedBuildAb} from './build-compare-share.mjs';
 import {makeBuildIncantationBrowseUrl} from './spell-build-handoff.mjs';
 import {makeBuildCatalystCompareUrl} from './build-catalyst-eligibility.mjs';
@@ -628,20 +629,28 @@ function initBuild(){
     combinedFile.value='';
     combinedMessage('Selection cleared. Both character and equipment remain unchanged.');
   });
-  $('#build-combined-apply').addEventListener('click',async()=>{
+  const presetSelect=$('#build-reproducible-preset');
+  for(const row of REPRODUCIBLE_BUILD_PRESETS)presetSelect.add(new Option(row.title+' · '+row.weapons.join(' / '),row.id));
+  $('#build-combined-apply').addEventListener('click',()=>applyCombined(null));
+  $('#build-reproducible-apply').addEventListener('click',()=>applyCombined(presetSelect.value));
+  async function applyCombined(presetId){
     if(combinedBusy)return;
     combinedBusy=true;
-    $('#build-combined-apply').disabled=true;
+    $('#build-combined-apply').disabled=true;$('#build-reproducible-apply').disabled=true;
     try{
-      const file=combinedFile.files?.[0];
-      if(!file||!file.name.toLowerCase().endsWith('.json')||
-        !Number.isSafeInteger(file.size)||file.size<12||
-        file.size>MAX_BUILD_BUNDLE_JSON_BYTES)
-        throw new RangeError('Choose a combined Build .json file no larger than 20 KiB.');
-      // Strict v1 schema, whole class, numeric stats, every equipment slot,
-      // selected weapon ID and independent DLC gates validated as one unit.
-      const record=decodeCombinedBuildBundle(
-        await file.text(),weaponCatalog?.weapons??null);
+      let record;
+      if(presetId!==null){
+        record=createReproducibleBuildPreset(presetId,weaponCatalog?.weapons??null);
+      }else{
+        const file=combinedFile.files?.[0];
+        if(!file||!file.name.toLowerCase().endsWith('.json')||
+          !Number.isSafeInteger(file.size)||file.size<12||
+          file.size>MAX_BUILD_BUNDLE_JSON_BYTES)
+          throw new RangeError('Choose a combined Build .json file no larger than 20 KiB.');
+        // Strict v1 schema, whole class, numeric stats, every equipment slot,
+        // selected weapon ID and independent DLC gates validated as one unit.
+        record=decodeCombinedBuildBundle(await file.text(),weaponCatalog?.weapons??null);
+      }
       const bridge=equipmentDraftBridge();
       await bridge.ensureReady();
       bridge.preflight(record.equipment,{
@@ -704,9 +713,9 @@ function initBuild(){
     }catch(error){
       combinedMessage('Combined Build rejected; neither part was replaced: '+error.message,true);
     }finally{
-      combinedBusy=false;$('#build-combined-apply').disabled=false;
+      combinedBusy=false;$('#build-combined-apply').disabled=false;$('#build-reproducible-apply').disabled=false;
     }
-  });
+  }
 
   const savedKey='buildlab:local-build:v1';
   $('#save-build').addEventListener('click',()=>{try{

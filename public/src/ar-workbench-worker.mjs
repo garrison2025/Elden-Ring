@@ -70,6 +70,7 @@ self.onmessage=event=>{
       term:m.term,affinityId:m.affinityId,regularUpgrade:m.regularUpgrade,
       somberUpgrade:m.somberUpgrade,stats:m.stats,twoHanded:m.twoHanded,
       allSource:m.allSource,reinforcement:m.reinforcement,wieldableOnly:m.wieldableOnly,
+      sortBy:m.sortBy??'ar',observedWeights:!synthetic&&version==='1.17',
       gameVersion:version,sourceReference:reference
      }),synthetic});
     break;

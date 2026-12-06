@@ -5,6 +5,7 @@
 <title>Elden Ring Spell Calculator | Tarnished v1.17 Independent Model</title>
 <meta name="description" content="Independent sorcery catalyst scaling with verified intermediate truncation and final rounding, compared to 62 twice-observed Tarnished.dev v1.17 source results.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/decision-tools.css">
 <style>#spell-outcome[hidden]{display:none!important}</style></head><body data-page="spell">
 <header class="site-header"><div class="container header-inner"><a class="brand" href="../">✧ <span class="brand-name">ELDEN RING <span class="gold">CALCULATOR</span></span></a>
 <nav class="nav"><a href="../">Tools</a><a href="../weapon-ar-calculator/">Weapon AR</a><a href="../damage-calculator/">Damage</a><a href="../build-planner/">Build Planner</a></nav>
@@ -61,6 +62,10 @@
 <select id="spell-math-staff" disabled><option value="Astrologer's Staff">Astrologer's Staff (load source first)</option></select></label>
 <label class="field" for="spell-math-upgrade">Catalyst reinforcement (+0 to +25, normal)
 <input id="spell-math-upgrade" type="number" min="0" max="25" value="25" step="1"></label>
+<label class="field">Strength<input id="spell-math-str" type="number" min="1" max="99" step="1" value="10"></label>
+<label class="field">Dexterity<input id="spell-math-dex" type="number" min="1" max="99" step="1" value="10"></label>
+<label class="field">Faith<input id="spell-math-fai" type="number" min="1" max="99" step="1" value="10"></label>
+<label class="field">Arcane<input id="spell-math-arc" type="number" min="1" max="99" step="1" value="10"></label>
 <label class="field" for="spell-math-defense">Enemy magic defense
 <input id="spell-math-defense" type="number" min="0" max="100000" value="0" step="1"></label>
 <label class="field" for="spell-math-negation">Enemy magic negation (%)
@@ -69,12 +74,21 @@
 <div class="workbench-actions">
 <button id="spell-load-math" type="button" class="btn">Load pinned v1.17 parameters &amp; calculate</button>
 <button id="spell-recalculate" type="button" class="btn alt" disabled>Recalculate with these inputs</button></div>
+<details><summary>Use a local parameter JSON file instead</summary><label class="field">Local unverified source<input id="spell-local-file" type="file" accept=".json,application/json"></label></details>
 <div class="metric-grid"><div class="metric"><div class="metric-label">Calculated magic damage</div>
 <strong id="spell-math-damage">—</strong></div>
 <div class="metric"><div class="metric-label">Independent damage after catalyst truncation &amp; final rounding</div>
 <strong id="spell-math-raw">—</strong></div></div>
 <p id="spell-math-status" class="note" role="status" aria-live="polite">User action required to load the independent community v1.17 regulation source. No result inferred until loaded.</p>
 <p class="note">62 exact zero-defense Wretch10 same-input public v1.17 scenes have two real Chromium reads, covering seven named sorceries (including charged projectile variants); the independent model uses a separate published coefficient for each attack and a common pinned catalyst scaling formula, with no per-INT patches. Any other catalyst, upgrade, INT or target condition is explicitly labeled <strong>unverified at Tarnished.dev</strong>. A total of <strong>62</strong> same-input public v1.17 reference cases have two independent Chromium reads: 54 previously verified input scenes plus 8 new Magic Glintblade/Night Comet normal and charged projectile input scenes. All use zero enemy defenses/negation with no buffs; only Comet's primary charged projectile is counted, never additional AoE splash. Other catalysts, hybrid/holy/fire spells and all incantations are not certified.</p>
+</section>
+<section class="panel decision-workspace" aria-labelledby="spell-efficiency-title">
+<div class="eyebrow">Same catalyst · same target</div><h2 id="spell-efficiency-title">Compare sorcery damage per FP</h2>
+<p>Compare the seven supported sorceries and their available charged modes at the exact same catalyst, reinforcement, attributes and target settings above. Enter the FP you have available to see whole casts and modeled total projectile damage.</p>
+<label class="field">Available FP budget<input id="spell-fp-budget" type="number" min="0" max="10000" step="1" value="150"></label>
+<button class="btn" id="spell-efficiency-run" type="button" disabled>Compare spell efficiency</button>
+<p class="note" id="spell-efficiency-status" role="status" aria-live="polite">Load a parameter source above first. No cast-time, passive FP reduction or school bonus is inferred.</p>
+<div class="table-wrap" id="spell-efficiency-results" hidden tabindex="0" aria-label="Sorcery efficiency comparison"><table class="datatable"><thead><tr><th>Spell</th><th>Hit</th><th>FP</th><th>Damage / FP</th><th>Casts</th><th>Total budget damage</th><th>Unused FP</th><th>Evidence</th></tr></thead><tbody id="spell-efficiency-rows"></tbody></table></div>
 </section>
 <nav class="related-tools" aria-label="Related tools"><a href="../damage-calculator/">Damage preview</a>
 <a href="../weapon-ar-calculator/">Weapon AR</a><a href="../build-planner/">Build Planner</a></nav>

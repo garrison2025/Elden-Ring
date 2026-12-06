@@ -1,5 +1,6 @@
 import {POWER_STATS,DAMAGE_TYPES,calculateAr} from './weapon-ar.mjs';
 import {describeLocalWeapon} from './ar-workbench-core.mjs';
+import {getTarnishedV117DirectWeight} from './tarnished-v117-public-weights.mjs';
 
 export const RANKING_MAX_VARIANTS=240;
 export const RANKING_FULL_SOURCE_LIMIT=50000;
@@ -18,13 +19,13 @@ const affinityAllowed=(w,affinityId)=>affinityId==='all'||w.affinityId===affinit
  */
 export function rankLocalWeaponVariants(regulation,{
  term='',affinityId='all',stats,regularUpgrade=0,somberUpgrade=0,twoHanded=false,
- allSource=false,reinforcement='both',wieldableOnly=false,
+ allSource=false,reinforcement='both',wieldableOnly=false,sortBy='ar',observedWeights=false,
  gameVersion='v1.17-reference',sourceReference='User-loaded reference data'
 }={}){
  if(!regulation||!Array.isArray(regulation.weapons)||regulation.weapons.length>50000||
    typeof term!=='string'||(!allSource&&term.trim().length<2)||term.length>100)
   fail('Enter at least two characters to select a bounded weapon group.');
- if(typeof allSource!=='boolean'||typeof wieldableOnly!=='boolean'||
+ if(typeof allSource!=='boolean'||typeof wieldableOnly!=='boolean'||typeof observedWeights!=='boolean'||!['ar','ar-per-weight'].includes(sortBy)||
   !['both','regular','somber'].includes(reinforcement))
   fail('Invalid full-source selection, reinforcement or requirement filter.');
  if(!stats||Array.isArray(stats)||typeof stats!=='object'||
@@ -82,7 +83,9 @@ export function rankLocalWeaponVariants(regulation,{
    if(!Number.isInteger(result.total)||result.total<0||!Array.isArray(result.perElement))
     throw new RangeError('Source did not produce a valid integer nominal AR.');
    if(wieldableOnly&&result.missingRequirements.length)continue;
+   const weight=observedWeights?getTarnishedV117DirectWeight(description.referenceFamily)?.weight??null:null;
    rows.push({
+    weight,arPerWeight:weight!==null&&weight>0?result.total/weight:null,
     name:sourceName,family:description.referenceFamily,
     affinityId:description.referenceAffinityId,
     reinforcement:somber?'somber':'regular',
@@ -97,10 +100,15 @@ export function rankLocalWeaponVariants(regulation,{
    excluded.push({name:sourceName,reason:String(error?.message??error).slice(0,180)});
   }
  }
- rows.sort(sortable);
+ rows.sort(sortBy==='ar-per-weight'?(a,b)=>{
+  if(a.arPerWeight===null&&b.arPerWeight===null)return sortable(a,b);
+  if(a.arPerWeight===null)return 1;if(b.arPerWeight===null)return -1;
+  return b.arPerWeight-a.arPerWeight||sortable(a,b);
+ }:sortable);
  return {
   status:'complete-query',term:term.trim(),queryMode:allSource?'whole-loaded-source':exactFamilies?'exact-name-list':'substring',affinityId,regularUpgrade,somberUpgrade,
-  allSource,reinforcement,wieldableOnly,
+  allSource,reinforcement,wieldableOnly,sortBy,observedWeights,
+  weightedCount:rows.filter(r=>r.arPerWeight!==null).length,
   totalMatches:matches.length,rankedCount:rows.length,excludedCount:excluded.length,
   filteredOutCount:matches.length-rows.length-excluded.length,
   excludedExamples:excluded.slice(0,12),rows,gameVersion,
@@ -121,13 +129,13 @@ export function rankingToCsv(result,{sourceLabel='Unverified source'}={}){
  };
  const columns=['Rank','Weapon variant','Family','Affinity source ID','Reinforcement','Level',
   'Nominal total AR','Physical','Magic','Fire','Lightning','Holy',
-  'Meets requirements','Missing requirements','Unmodelled mechanics','Game/source version','Source provenance'];
+  'Meets requirements','Missing requirements','Unmodelled mechanics','Game/source version','Source provenance','Reference weight','Nominal AR per weight'];
  const lines=[columns.map(q).join(',')];
  result.rows.forEach((r,i)=>lines.push([
   i+1,r.name,r.family,r.affinityId,r.reinforcement,r.upgrade,r.total,
   ...DAMAGE_TYPES.map(d=>r.components[d]),r.requirementsMet?'Yes':'No',
   r.missingRequirements.join(' / '),r.scopeFlags.join(' / '),
-  result.gameVersion??'unverified',sourceLabel
+  result.gameVersion??'unverified',sourceLabel,r.weight??'',r.arPerWeight===null||r.arPerWeight===undefined?'':r.arPerWeight.toFixed(3)
  ].map(q).join(',')));
  return '\uFEFF'+lines.join('\r\n')+'\r\n';
 }

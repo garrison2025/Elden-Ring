@@ -1,0 +1,15 @@
+/* Compact decision workspaces reuse the site's dark/gold tokens, reduce layout
+ shift and avoid full-screen motion or extra assets. */
+.decision-workspace{margin-block:1.25rem;padding:clamp(14px,2.2vw,24px);border:1px solid var(--line);border-radius:14px;background:#1b2025;min-width:0}
+.decision-workspace>h2,.decision-workspace>h3{margin:0 0 .7rem}
+.decision-workspace .decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.decision-workspace .decision-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:#15191e}
+.decision-workspace .decision-card h4{margin:0 0 12px;color:var(--gold)}
+.decision-workspace .field{min-width:0}
+.decision-workspace .field input,.decision-workspace .field select{width:100%;min-width:0;box-sizing:border-box}
+.decision-workspace details{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:9px}
+.decision-workspace summary{cursor:pointer;color:var(--gold)}
+.decision-workspace .table-wrap:not([hidden]){animation:decision-reveal .18s ease-out;overflow-x:auto;max-width:100%}
+@keyframes decision-reveal{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.decision-workspace .decision-grid{grid-template-columns:minmax(0,1fr)}.decision-workspace .btn{width:100%;min-height:44px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.decision-workspace .table-wrap:not([hidden]){animation:none}}

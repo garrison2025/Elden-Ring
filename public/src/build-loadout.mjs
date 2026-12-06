@@ -3,6 +3,7 @@ import {V117_DOUBLE_READ_TALISMAN_WEIGHTS} from './v117-isolated-effect-goldens.
 import {hasDisputedWeight} from './community-weapons.mjs';
 import {getTarnishedV117DirectWeight} from './tarnished-v117-public-weights.mjs';
 import {reviewTalismanLoadoutCompatibility} from './talisman-loadout-compatibility.mjs';
+import {TARNISHED_V117_ARMOR_FOUR} from './tarnished-v117-armor-direct.mjs';
 
 export const LOADOUT_WEAPON_SLOTS=Object.freeze(['Right hand 1','Right hand 2','Right hand 3','Left hand 1','Left hand 2','Left hand 3']);
 export const LOADOUT_ARMOR_SLOTS=Object.freeze(['Head','Chest','Arms','Legs']);
@@ -54,7 +55,7 @@ export function validateBuildLoadout(value){
   const name=text(slot.name,'Armor name');
   const m=weight(slot.weight,'Armor weight');
   if(!name&&m!==null)err('Cannot set weight without an armor name.');
-  if(slot.weightSource!==undefined&&!['manual','community'].includes(slot.weightSource))
+  if(slot.weightSource!==undefined&&!['manual','community','site-observed'].includes(slot.weightSource))
    err('Unknown armor weight provenance.');
   return {name,weight:m===null?'':String(m),weightSource:slot.weightSource??'manual'};
  });
@@ -105,6 +106,10 @@ export function evaluateBuildLoadout(input,catalog,{allowSote=false,allowTarnish
   const slot=state.armorSlots[i];
   if(!slot.name)continue;
   let amount=weight(slot.weight,'Armor weight');
+  if(slot.weightSource==='site-observed'){
+   const proof=TARNISHED_V117_ARMOR_FOUR.find(a=>a.slot===LOADOUT_ARMOR_SLOTS[i]&&a.name===slot.name);
+   if(!proof||proof.weight!==amount)amount=null;
+  }
   if(slot.weightSource==='community'){
    const reference=Array.isArray(armorReference)?armorReference.filter(a=>
     a.slot===LOADOUT_ARMOR_SLOTS[i]&&a.name===slot.name):[];
@@ -112,12 +117,12 @@ export function evaluateBuildLoadout(input,catalog,{allowSote=false,allowTarnish
     amount=null; // Source missing or changed: never assert this numeric item weight.
   }
   if(amount===null)unknowns.push({slot:LOADOUT_ARMOR_SLOTS[i],name:slot.name,
-   reason:slot.weightSource==='community'?
+   reason:slot.weightSource==='site-observed'?'Direct armor name, slot or recorded weight does not match the existing observation.':slot.weightSource==='community'?
     'Pinned community armor source must be explicitly loaded and matched; this weight is not currently verified.':
     'Armor weight has not been provided.'});
   else knownWeight+=amount;
   items.push({slot:LOADOUT_ARMOR_SLOTS[i],name:slot.name,weight:amount,
-   provenance:slot.weightSource==='community'?'pinned-community-armor-unverified':'user-entered'});
+   provenance:slot.weightSource==='site-observed'?'tarnished-dev-v1.17-direct-ui':slot.weightSource==='community'?'pinned-community-armor-unverified':'user-entered'});
  }
  // Real site v1.17 confirms one talisman's 0.8 weight. Other named
  // talismans are NOT zero-weight placeholders: withhold an exact total.
