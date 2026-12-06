@@ -10,6 +10,7 @@ import {
 import {validateCommunityCatalog} from './community-weapons.mjs';
 import {CLASSES,validateStats} from './core.mjs';
 import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
+import {summarizeBuildEffects} from './build-effect-summary.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 import {createBuildEquipDraftUrl} from './build-equip-draft-handoff.mjs';
 import {loadPinnedArmorSource,findExactArmor} from './armor-source-optin.mjs';
@@ -244,6 +245,26 @@ function render(){
   }
   const activeRune=byId('build-v117-rune-active')?.checked===true;
   const activePhysick=byId('build-v117-physick-active')?.checked===true;
+  const effects=summarizeBuildEffects(topStats(),evaluated.state,{origin:byId('origin').value,
+   allowTarnishedPack:contentOpts().allowTarnishedPack,runeActive:activeRune,physickActive:activePhysick,
+   armorReference:armorReference?.armors??null});
+  if(effects.entries.length||effects.unknown.length||effects.inactive.length||effects.conflicts.length){
+   const panel=make('section',{className:'build-armor-metric-panel',id:'build-effect-summary'},result);
+   make('h3',{text:'Equipment & active effects · attribute summary'},panel);
+   make('p',{text:effects.status==='exact-reference'?'Exact reference-site attribute scene (not game-client certified).':effects.status==='incompatible'?'Incompatible talismans: combined attributes withheld.':effects.status==='cap-unresolved'?'Attribute cap unresolved: combined values withheld.':'Known attribute effects only · not a complete equipped build.'},panel);
+   if(effects.scenario){
+    const wrap=make('div',{className:'table-wrap',tabindex:'0','aria-label':'Base and known bonus attributes'},panel);
+    const table=make('table',{className:'datatable'},wrap),head=make('tr',{},make('thead',{},table));
+    for(const name of ['Attribute','Base','Known bonus','Scenario subtotal'])make('th',{text:name,scope:'col'},head);
+    const body=make('tbody',{},table);
+    effects.labels.forEach((k,i)=>{const tr=make('tr',{},body);for(const v of [k,effects.base[i],effects.bonuses[i],effects.scenario[i]])make('td',{text:String(v)},tr);});
+   }
+   const items=make('ul',{},panel);
+   for(const e of effects.entries)make('li',{text:e.name+' · '+e.evidence+' · '+(e.delta.map((n,i)=>n?effects.labels[i]+' +'+n:'').filter(Boolean).join(', ')||'No attribute delta in this reference; non-attribute effects separate')},items);
+   for(const e of effects.inactive)make('li',{text:e.name+' · OFF, no bonus applied'},items);
+   for(const e of effects.unknown)make('li',{text:e.name+' · unresolved: '+e.reason},items);
+   make('p',{text:effects.note??'Resolve conflicting items before calculating any combined attribute scenario.'},panel);
+  }
   const activeSite=exactV117ActivationState(topStats(),evaluated.state,{
    origin:byId('origin')?.value??'unverified',
    runeActive:activeRune,physickActive:activePhysick
@@ -462,6 +483,10 @@ function fill(stateInput){
  spellEntries.forEach((x,i)=>{x.value=v.spells[i];});
  tearEntries.forEach((x,i)=>{x.value=v.crystalTears[i];});
  byId('build-loadout-rune').value=v.greatRune;
+ // Draft schema stores item selections, not active transient effects. Never
+ // carry prior activation switches into a newly imported/restored loadout.
+ byId('build-v117-rune-active').checked=false;
+ byId('build-v117-physick-active').checked=false;
  byId('build-loadout-maximum').value=v.maxEquipLoad;
  render();
 }
@@ -596,6 +621,13 @@ function createInputs(){
  for(let i=0;i<10;i++)spellEntries.push(field(spells,'Spell '+(i+1),'text',{
   placeholder:'Name only; no spell scaling assumed'
  }));
+ // Changing the selected item requires the user to explicitly activate it again.
+ rune.addEventListener('input',()=>{byId('build-v117-rune-active').checked=false;});
+ rune.addEventListener('change',()=>{byId('build-v117-rune-active').checked=false;});
+ for(const tear of tearEntries){
+  tear.addEventListener('input',()=>{byId('build-v117-physick-active').checked=false;});
+  tear.addEventListener('change',()=>{byId('build-v117-physick-active').checked=false;});
+ }
  const container=byId('build-loadout-container');
  container.addEventListener('input',render);
  container.addEventListener('change',render);
