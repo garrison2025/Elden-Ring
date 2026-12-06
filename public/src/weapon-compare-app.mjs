@@ -208,6 +208,11 @@ const selected=()=>{
  }
  return result;
 };
+function beginSourceChange(){
+ loaded=false;sourceType='';searches.clear();inspections.clear();resetOutput();
+ for(const c of cards){if(c.validName&&c.upgrades.includes(Number(c.level.value)))c.pendingUpgrade=Number(c.level.value);c.validName=null;c.upgrades=[];c.level.replaceChildren();c.level.disabled=true;c.name.disabled=true;c.list.replaceChildren();}
+ updateCardLabels();
+}
 function enableLoaded(){
  loaded=true;
  for(const c of cards)c.name.disabled=false;
@@ -223,6 +228,7 @@ worker?.addEventListener('message',event=>{
  const m=event.data??{};
  if(m.op==='error'){
   if(m.phase==='load'){
+   if(m.requestId!==sourceJob)return;
    loaded=false;sourceButton.disabled=false;
    sourceStatus.textContent='Source rejected: '+m.message;message(m.message,true);return;
   }
@@ -238,6 +244,7 @@ worker?.addEventListener('message',event=>{
   message('Source operation failed: '+m.message,true);return;
  }
  if(m.op==='loaded'){
+  if(m.requestId!==sourceJob)return;
   sourceStatus.textContent='Loaded '+m.count.toLocaleString('en-US')+
    ' exact source variant records. Numerical results are not game-client certified.';
   sourceButton.disabled=false;enableLoaded();return;
@@ -281,17 +288,35 @@ worker?.addEventListener('message',event=>{
 sourceButton?.addEventListener('click',async()=>{
  if(!worker)return;
  const job=++sourceJob;
+ beginSourceChange();
  sourceButton.disabled=true;sourceStatus.textContent='Fetching pinned text data after your click…';
  try{
   const {text,summary}=await downloadV117Source(fetch);
   if(job!==sourceJob)return;
   if(summary.entries!==3296)throw new Error('Unexpected source coverage.');
   sourceType='pinned';
-  request({op:'load',text,version:'v1.17',reference:V117_PROVENANCE});
+  request({op:'load',requestId:job,text,version:'v1.17',reference:V117_PROVENANCE});
   sourceStatus.textContent='Valid JSON fetched; loading '+summary.entries+' entries into a local browser Worker…';
  }catch(error){
+  if(job!==sourceJob)return;
   sourceButton.disabled=false;sourceStatus.textContent='Unable to load source: '+error.message;
   message(error.message,true);
+ }
+});
+$('wc-load-local').addEventListener('click',async()=>{
+ if(!worker)return;
+ const file=$('wc-local-file').files?.[0];
+ if(!file||file.size<1||file.size>16000000){message('Choose a nonempty JSON file up to 16 MB.',true);return;}
+ const job=++sourceJob;beginSourceChange();sourceButton.disabled=true;
+ sourceStatus.textContent='Reading local JSON in this browser…';
+ try{
+  const text=await file.text();
+  if(job!==sourceJob)return;
+  sourceType='local';
+  request({op:'load',requestId:job,text,version:'local-unverified',reference:'User-provided local JSON; rights and game accuracy not validated'});
+ }catch(error){
+  if(job!==sourceJob)return;
+  sourceButton.disabled=false;sourceStatus.textContent='Local source rejected: '+error.message;message(error.message,true);
  }
 });
 addButton.addEventListener('click',()=>{createCard();resetOutput();});

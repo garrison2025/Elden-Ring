@@ -53,8 +53,21 @@ export function inspectV117Json(text,{expectedEntries=V117_EXPECTED_VARIANTS}={}
 }
 
 /** This retrieves an external GitHub JSON artifact only when the user explicitly clicks. */
-export async function downloadV117Source(fetcher,{signal}={}){
+export async function downloadV117Source(fetcher,{signal,timeoutMs=30000}={}){
  if(typeof fetcher!=='function')invalid('A secure browser fetch implementation is required.');
+ if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000)invalid('Invalid source download timeout.');
+ if(signal?.aborted)throw signal.reason??new Error('Source download cancelled.');
+ const controller=new AbortController();
+ let timer,abort;
+ const interrupted=new Promise((_,reject)=>{
+  abort=()=>{const error=signal?.reason??new Error('Source download cancelled.');controller.abort(error);reject(error);};
+  signal?.addEventListener('abort',abort,{once:true});
+  timer=setTimeout(()=>{const error=new Error('Pinned source download timed out. Retry or import a local JSON file.');controller.abort(error);reject(error);},timeoutMs);
+ });
+ try{return await Promise.race([readPinnedV117(fetcher,controller.signal),interrupted]);}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+}
+async function readPinnedV117(fetcher,signal){
  const response=await fetcher(V117_UPSTREAM_URL,{
   method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
   referrerPolicy:'no-referrer',signal

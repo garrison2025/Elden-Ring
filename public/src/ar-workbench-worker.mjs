@@ -8,7 +8,7 @@ import {auditRawMathParity} from './regulation-parity.mjs';
 import {calculateSourceUpgradeProgression} from './ar-upgrade-progression.mjs';
 import {recheckUnreviewedArDraft} from './ar-observation-recheck.mjs';
 import {calculateStatInvestmentSensitivity} from './ar-stat-sensitivity.mjs';
-import {optimizeFixedBudgetPair} from './ar-fixed-budget.mjs';
+import {optimizeFixedBudgetPair,optimizeFixedBudgetFive} from './ar-fixed-budget.mjs';
 import {createLocalArValidationPlan} from './ar-game-validation-plan.mjs';
 import {recheckUnreviewedArBatch} from './ar-observation-batch-recheck.mjs';
 import {auditCurrentReferenceAr} from './current-reference-ar.mjs';
@@ -27,7 +27,7 @@ self.onmessage=event=>{
     version='SYNTHETIC-EXAMPLE-NOT-GAME';
     reference='Invented regression fixture. Not a game weapon database.';
     names=listCompactWeaponNames(source);selected=null;selectedB=null;selectedScopeFlags=[];
-    self.postMessage({op:'loaded',count:names.length,synthetic:true,preview:searchLocalWeapons(names,'')});
+    self.postMessage({op:'loaded',requestId:m.requestId,count:names.length,synthetic:true,preview:searchLocalWeapons(names,'')});
     break;
    }
    case 'load':{
@@ -41,7 +41,7 @@ self.onmessage=event=>{
     const indexed=listCompactWeaponNames(next);
     if(!indexed.length)throw new RangeError('The file contains no weapon entries.');
     source=next;names=indexed;selected=null;selectedB=null;selectedScopeFlags=[];synthetic=false;
-    self.postMessage({op:'loaded',count:names.length,synthetic:false,preview:searchLocalWeapons(names,'')});
+    self.postMessage({op:'loaded',requestId:m.requestId,count:names.length,synthetic:false,preview:searchLocalWeapons(names,'')});
     break;
    }
    case 'audit':
@@ -118,7 +118,8 @@ self.onmessage=event=>{
    }
    case 'fixed-budget-pair':{
     if(!selected)throw new RangeError('Select an exact source weapon first.');
-    const result=optimizeFixedBudgetPair(selected,m.stats,{origin:m.origin,first:m.first,second:m.second,upgrade:m.upgrade,twoHanded:m.twoHanded});
+    const optimize=m.allFive===true?optimizeFixedBudgetFive:optimizeFixedBudgetPair;
+    const result=optimize(selected,m.stats,{origin:m.origin,first:m.first,second:m.second,upgrade:m.upgrade,twoHanded:m.twoHanded});
     self.postMessage({op:'fixed-budget-pair-result',requestId:m.requestId,result,synthetic});
     break;
    }
@@ -176,7 +177,7 @@ self.onmessage=event=>{
    default:throw new RangeError('Unknown workbench command.');
   }
  }catch(error){
-  if(m.op==='load'){source=null;names=[];selected=null;}
+  if(m.op==='load'){source=null;names=[];selected=null;selectedB=null;selectedScopeFlags=[];}
   if(m.op==='select'){selected=null;selectedScopeFlags=[];}
   if(m.op==='selectB')selectedB=null;
   self.postMessage({op:'error',phase:m.op||'unknown',requestId:m.requestId,message:String(error?.message??error).slice(0,350)});

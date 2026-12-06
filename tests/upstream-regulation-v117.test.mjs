@@ -89,3 +89,18 @@ test('streaming path enforces 16MB cap even if content-length omitted',async()=>
   ok:true,headers:{get:()=>null},body:massive
  })),/streaming limit/);
 });
+
+test('bounded download timeout and explicit cancellation settle even if a fetch stalls',async()=>{
+ let observed;
+ await assert.rejects(()=>downloadV117Source(async(_url,opts)=>{observed=opts.signal;return new Promise(()=>{});},{timeoutMs:10}),/timed out/);
+ assert.equal(observed.aborted,true);
+ const controller=new AbortController();
+ let fetched=false;
+ controller.abort(new Error('cancelled by user'));
+ await assert.rejects(()=>downloadV117Source(async()=>{fetched=true;},{signal:controller.signal}),/cancelled by user/);
+ assert.equal(fetched,false);
+ const pending=new AbortController();
+ const result=downloadV117Source(async()=>new Promise(()=>{}),{signal:pending.signal});
+ pending.abort(new Error('switch source'));
+ await assert.rejects(()=>result,/switch source/);
+});
