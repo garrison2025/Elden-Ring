@@ -243,6 +243,8 @@ try{
  await navigate('/build-planner/');
  await evaluate("document.querySelector('#erc-finder-trigger').click()");
  assert.equal(await evaluate("document.querySelector('#erc-finder').open"),true);
+ await evaluate("(()=>{const q=document.querySelector('#erc-finder-query');q.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));})()");
+ assert.equal(await evaluate("document.activeElement.closest('#erc-finder-links')!==null"),true,'Tool finder supports keyboard result focus');
  await evaluate("(()=>{const x=document.querySelector('#erc-finder-query');x.value='shield';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
  assert.equal(await evaluate("[...document.querySelectorAll('#erc-finder-links a:not([hidden])')].some(x=>x.href.endsWith('/weapon-compare/'))"),true);
  await evaluate("document.querySelector('#erc-finder-close').click()");
@@ -396,6 +398,7 @@ try{
  await evaluate("(()=>{const x=document.querySelector('#shield-stamina');x.value='25';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert.equal(await evaluate("document.querySelector('#shield-results').hidden"),true);
  await navigate('/damage-calculator/');
+ assert.equal(await evaluate("!!document.querySelector('#erc-section-index a[href=\\\"#scadutree-workspace\\\"]')"),true,'Damage page has valid static section navigation');
  await evaluate("document.querySelector('#enemy-profile-analyze').click()");
  await waitFor("document.querySelectorAll('#enemy-profile-rows tr').length===8",'Manual equal-AR enemy weakness lists eight channels');
  await evaluate("(()=>{const x=document.querySelector('#damage-neg-fire');x.value='-20';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#enemy-profile-analyze').click()})()");

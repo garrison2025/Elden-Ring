@@ -1,0 +1,34 @@
+/* Obsidian workspace 2026.12 — a restrained layer, after page-specific styles.
+   No layout reorder, extra fonts, graphics, or changes to calculation controls. */
+:root{--erc-surface:#191d22;--erc-surface-raised:#20252b;--erc-edge:#41454a;--erc-edge-muted:#353a40;--erc-ink:#f4ecdd;--erc-soft:#c3c7c2;--erc-focus:#e6c890;--erc-panel-radius:12px}
+body:not([data-page="home"]) main.container{padding-bottom:28px}
+body:not([data-page="home"]) main .hero{padding-top:clamp(22px,3vw,40px);padding-bottom:clamp(22px,3vw,34px)}
+body:not([data-page="home"]) main .hero h1{font-size:clamp(30px,4.2vw,56px);line-height:1.09;letter-spacing:-.034em;text-wrap:balance}
+body:not([data-page="home"]) main .hero p{font-size:clamp(14px,1.35vw,16px);line-height:1.65}
+main .panel{border-radius:var(--erc-panel-radius);min-width:0}
+body:not([data-page="home"]) main .panel:not(.results):not(.qar-result-panel):not(.tool-card){box-shadow:none}
+main .panel>h2{font-size:clamp(20px,2.1vw,25px);line-height:1.25;letter-spacing:-.018em}
+main .panel>h3{font-size:clamp(16px,1.5vw,18px);line-height:1.35}
+main .field,main .stat-field{color:var(--erc-soft);line-height:1.4}
+main .note,main .qar-fineprint,main .hub-caveat{line-height:1.6}
+main .metric strong,main .kpi,main output,main .datatable td,main .hub-table td{font-variant-numeric:tabular-nums}
+main .datatable,main .hub-table{border-collapse:separate;border-spacing:0}
+main .datatable thead th,main .hub-table thead th{background:#20252a;color:#d1d4cd;font-weight:650;letter-spacing:.01em}
+main .datatable tbody tr:nth-child(even)>*,main .hub-table tbody tr:nth-child(even)>*{background:rgba(255,255,255,.018)}
+main .datatable tbody tr:focus-within>*,main .hub-table tbody tr:focus-within>*{background:rgba(214,182,120,.07)}
+main .table-wrap,main .hub-table-scroll{max-width:100%;min-width:0;overscroll-behavior-inline:contain;scrollbar-color:#68665b #171b20}
+main .btn:disabled{cursor:not-allowed;filter:none;transform:none}
+main .btn:focus-visible,main summary:focus-visible,main .table-wrap:focus-visible,main .hub-table-scroll:focus-visible{outline:2px solid var(--erc-focus);outline-offset:3px}
+main .field input[type="file"]{max-width:100%;height:auto;min-height:44px;padding-block:8px}
+main :is(input[type="checkbox"],input[type="radio"]){accent-color:var(--gold)}
+main [id]{scroll-margin-top:110px}
+main .erc-section-index{margin:0 0 20px;border:1px solid var(--erc-edge-muted);background:#171b20;border-radius:10px;max-width:100%}
+main .erc-section-index summary{padding:12px 15px;min-height:44px;font-size:14px;font-weight:650;color:#e8d9bc;cursor:pointer}
+main .erc-section-index nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 12px}
+main .erc-section-index a{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 10px;border:1px solid transparent;border-radius:7px;color:var(--erc-soft);font-size:13px;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+main .erc-section-index a span{flex:none;font-size:10px;font-variant-numeric:tabular-nums;color:var(--gold)}
+main .erc-section-index a:hover,main .erc-section-index a:focus-visible{background:var(--erc-surface-raised);border-color:var(--erc-edge);color:var(--erc-ink)}
+@media(hover:hover) and (pointer:fine){main .datatable tbody tr:hover>*,main .hub-table tbody tr:hover>*{background:rgba(214,182,120,.04)}}
+@media(max-width:840px){main .erc-section-index nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){body:not([data-page="home"]) main .hero h1{font-size:clamp(28px,7.6vw,36px)}main .erc-section-index nav{grid-template-columns:minmax(0,1fr)}main .datatable :is(td,th),main .hub-table :is(td,th){font-size:12px;line-height:1.45}main .note,main .qar-fineprint{font-size:13px}main .field :is(input:not([type="checkbox"]):not([type="radio"]),select),main .stat-field input{font-size:16px}main [id]{scroll-margin-top:100px}}
+@media(prefers-reduced-motion:reduce){main .erc-section-index *{transition:none!important;scroll-behavior:auto!important}}
