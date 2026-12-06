@@ -14,6 +14,13 @@ export function refineWorkspace(html,uri){
  if(typeof html!=='string'||!html.includes('</head>')||html.includes('assets/workspace-refinement.css'))return html;
  const prefix=uri?'../':'';
  let result=html.replace('</head>','<link rel="stylesheet" href="'+prefix+'assets/workspace-refinement.css">\n</head>');
+ // A native fragment link makes the main landmark keyboard-focusable without
+ // adding it to the normal Tab sequence or loading another script.
+ const main=result.match(/<main\b[^>]*>/);
+ if(main&&!/\bid=/.test(main[0])&&!/\btabindex=/.test(main[0])&&!result.includes('id="erc-main-content"')){
+  result=result.replace(main[0],main[0].slice(0,-1)+' id="erc-main-content" tabindex="-1">');
+  result=result.replace(/(<body\b[^>]*>)/,'$1<a class="erc-skip-link" href="#erc-main-content">Skip to main content</a>');
+ }
  const links=(NAV[uri]??[]).filter(([id])=>html.includes('id="'+id+'"'));
  if(links.length<2)return result;
  const hero=result.match(/<section\b[^>]*class="hero(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/section>/);

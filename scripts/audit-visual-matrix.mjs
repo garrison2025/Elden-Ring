@@ -34,6 +34,7 @@ async function nav(path){await send('Page.navigate',{url:origin+path});for(let i
 const output=live?'.audit/visual-production':'.audit/visual-local';
 const report={origin,revision:null,kind:'Headless Chromium first-fold viewport screenshots, default ad-off, reduced motion. No external source activation, full task/contrast/keyboard/screen-reader or field performance certification.',widths:[360,390,768,1024,1440],routes:[],samples:[],failures:[],status:'NOT RUN'};
 const heights={360:800,390:844,768:1024,1024:768,1440:900};
+report.keyboardSamples=[];
 const probe=String.raw`(()=>{
  const doc=document.documentElement,w=doc.clientWidth;
  const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!e.closest('[hidden],[inert]');};
@@ -76,6 +77,9 @@ try{
    try{
     await nav(path);await evalJs('document.fonts.ready.then(()=>true)');await sleep(100);
     const stats=await evalJs(probe);
+    // Fresh page, actual browser keyboard input; not a synthetic DOM click.
+    // Do this once per route, after the default screenshot has been captured.
+
     const screenshot=slug+'-'+width+'.png';
     const shot=await send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
     await writeFile(join(output,screenshot),Buffer.from(shot.data,'base64'));
@@ -93,17 +97,31 @@ try{
     if(stats.adRequests>0)reasons.push('vendor requested before consent');
     if(stats.unlabelledFields.length)reasons.push('visible form control has no name');
     if(stats.smallTargets.length)reasons.push('main action target is shorter than 44px');
+    if(width===1440){
+     await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+     const focused=await evalJs('document.activeElement?.classList.contains("erc-skip-link")===true');
+     if(focused){
+      await send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      await sleep(80);
+     }
+     const skipped=focused&&await evalJs('document.activeElement?.id==="erc-main-content"');
+     report.keyboardSamples.push({path,firstTabSkipLink:focused,enterFocusesMain:skipped});
+     if(!focused||!skipped)reasons.push('keyboard skip-link activation failed');
+    }
     if(reasons.length)report.failures.push({path,width,reasons,clipped:stats.clipped,unlabelledFields:stats.unlabelledFields,smallTargets:stats.smallTargets});
     console.log('[VISUAL MATRIX] '+JSON.stringify({path,width,clientWidth:stats.clientWidth,innerWidth:stats.innerWidth,scrollWidth:stats.scrollWidth,unlabelledFields:stats.unlabelledFields.length,smallTargets:stats.smallTargets.length,failures:reasons}));
    }catch(e){report.failures.push({path,width,reasons:[String(e.message).slice(0,300)]});console.error('[VISUAL MATRIX] '+path+' '+width+' '+String(e.message).slice(0,300));}
   }
  }
  assert.equal(report.samples.length,routes.length*report.widths.length,'Incomplete screenshot matrix');
+ assert.equal(report.keyboardSamples.length,routes.length,'Incomplete keyboard skip-link matrix');
  report.status=report.failures.length?'FAIL':'PASS';
  if(report.failures.length)process.exitCode=1;
 }catch(e){report.status='FAIL';report.error=String(e);console.error(e);process.exitCode=1;}
 finally{
  await mkdir(output,{recursive:true});await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');
- console.log('[VISUAL MATRIX SUMMARY] '+JSON.stringify({status:report.status,screenshots:report.samples.length,failures:report.failures,error:report.error}));
+ console.log('[VISUAL MATRIX SUMMARY] '+JSON.stringify({status:report.status,screenshots:report.samples.length,keyboardSamples:report.keyboardSamples.length,failures:report.failures,error:report.error}));
  for(const p of pending.values()){clearTimeout(p.timer);p.no(Error('Browser shutting down'))}pending.clear();try{ws?.close()}catch{}if(child.exitCode===null)child.kill('SIGTERM');await sleep(400);if(child.exitCode===null)child.kill('SIGKILL');server.close();await rm(profile,{recursive:true,force:true}).catch(()=>{});
 }
