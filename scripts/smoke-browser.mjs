@@ -506,6 +506,11 @@ try{
  await waitFor("document.querySelectorAll('#build-inline-ar-rows tr').length===2",'Real source computes two equipped weapon rows inline');
  assert.match(await evaluate("document.querySelector('#build-inline-ar-status').textContent"),/pinned v1.17 parameters/);
  assert.equal(await evaluate("document.querySelector('#build-inline-ar-rows tr td:nth-child(4)').textContent"),'+0');
+ await evaluate("(()=>{const t=document.querySelector('#build-loadout-talismans input');t.value='Starscourge Heirloom';t.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelectorAll('#build-inline-effects-rows tr').length"),2);
+ assert.match(await evaluate("document.querySelector('#build-inline-effects-status').textContent"),/Known-attribute preview/);
+ await evaluate("(()=>{const t=document.querySelector('#build-loadout-talismans input');t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#build-inline-effects-results').hidden"),true);
  await evaluate("document.querySelector('#build-inline-ar-clear').click()");
  assert.equal(await evaluate("document.querySelector('#build-inline-ar-results').hidden"),true);
  assert.equal(await evaluate("document.querySelectorAll('#build-inline-ar-rows tr').length"),0);
