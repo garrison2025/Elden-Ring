@@ -11,6 +11,8 @@ import {validateCommunityCatalog} from './community-weapons.mjs';
 import {CLASSES,validateStats} from './core.mjs';
 import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
 import {normalizeWeaponSettings,makeBuildWeaponSettingsUrl} from './build-weapon-settings.mjs';
+import {calculateBuildWeaponAr} from './build-inline-ar.mjs';
+import {downloadV117Source,readPinnedV117LocalFile} from './upstream-regulation-v117.mjs';
 import {summarizeBuildEffects} from './build-effect-summary.mjs';
 import {buildKnownEffectLinks} from './build-effect-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
@@ -70,11 +72,13 @@ const contentOpts=()=>({
 });
 function render(){
  if(!active||!catalog)return;
+ clearInlineAr();
  const result=byId('build-loadout-results');result.replaceChildren();
  latestResult=null;
  try{
   const evaluated=evaluateBuildLoadout(state(),catalog,{...contentOpts(),armorReference:armorReference?.armors??null});
   latestResult=evaluated;
+  renderInlineAr(evaluated);
   const unwearable=evaluated.compatibility.status==='UNWEARABLE';
   const heading=make('h3',{text:unwearable?
    'Unwearable talisman selection — exact equip load withheld':
@@ -468,10 +472,44 @@ function render(){
   status('Loadout evaluated locally. '+(evaluated.unknowns.length?
    'Unknown weights remain excluded from exact totals.':'All occupied equipment slots have explicit or source-reported weights.'));
  }catch(error){
+  clearInlineAr();
+  if(inlineSource&&!inlineLoading)byId('build-inline-ar-status').textContent='Invalid loadout: '+error.message;
   status('Loadout blocked: '+error.message,true);
   make('p',{text:'No equipped-weight result was published. '+error.message},result);
  }
 }
+let inlineSource=null,inlineRevision=0,inlineController=null,inlineLoading=false;
+const clearInlineAr=()=>{byId('build-inline-ar-results').hidden=true;byId('build-inline-ar-rows').replaceChildren();};
+function renderInlineAr(evaluated){
+ if(!inlineSource)return;
+ const status=byId('build-inline-ar-status');
+ try{
+  const rows=calculateBuildWeaponAr(inlineSource,evaluated.state,catalog,topStats().slice(3));
+  const body=byId('build-inline-ar-rows');
+  for(const row of rows){
+   const tr=make('tr',{},body);
+   const verdict=row.status==='calculated'?(row.defaulted?'Default affinity and/or +0 used. ':'')+'Nominal source AR. '+row.scopeFlags.join(' · '):
+    row.status==='requirements-unmet'?'Requirements unmet: '+row.missing.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(', '):row.reason;
+   for(const v of [row.slot,row.weapon,row.variant??'—',row.upgrade===null?'—':'+'+row.upgrade,row.grip,row.total??'—',...['physical','magic','fire','lightning','holy'].map(k=>row.components?.[k]??'—'),verdict])make('td',{text:String(v)},tr);
+  }
+  byId('build-inline-ar-results').hidden=!rows.length;
+  status.textContent=rows.length?rows.filter(x=>x.status==='calculated').length+'/'+rows.length+' equipped slots calculated from pinned v1.17 parameters. Base allocated attributes only; no passive, buff, skill, spell or actual enemy damage. Missing choices use source default and/or +0 explicitly. No current-game certification.':'Source ready. Choose equipment to see AR.';
+ }catch(e){clearInlineAr();status.textContent='Calculation unavailable: '+e.message;}
+}
+async function loadInlineAr(loader){
+ const job=++inlineRevision;inlineController?.abort();inlineController=new AbortController();
+ inlineSource=null;inlineLoading=true;clearInlineAr();
+ const btn=byId('build-inline-ar-load'),status=byId('build-inline-ar-status');
+ btn.disabled=true;status.textContent='Loading the requested v1.17 reference source…';
+ try{
+  const response=await loader(inlineController.signal);
+  if(job!==inlineRevision)return;
+  inlineSource=JSON.parse(response.text);inlineLoading=false;btn.disabled=false;render();
+ }catch(e){if(job!==inlineRevision)return;inlineLoading=false;btn.disabled=false;status.textContent='Source unavailable: '+e.message;}
+}
+byId('build-inline-ar-load').addEventListener('click',()=>loadInlineAr(signal=>downloadV117Source(fetch,{signal})));
+byId('build-inline-ar-file').addEventListener('change',()=>{const file=byId('build-inline-ar-file').files?.[0];if(file)loadInlineAr(()=>readPinnedV117LocalFile(file));});
+byId('build-inline-ar-clear').addEventListener('click',()=>{inlineRevision++;inlineController?.abort();inlineSource=null;inlineLoading=false;clearInlineAr();byId('build-inline-ar-load').disabled=false;byId('build-inline-ar-file').value='';byId('build-inline-ar-status').textContent='Reference removed from this session.';});
 function fill(stateInput){
  const v=validateBuildLoadout(stateInput);
  // Before writing ANY equipped slot, verify source IDs and DLC availability.

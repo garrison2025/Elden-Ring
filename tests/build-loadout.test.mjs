@@ -108,7 +108,9 @@ test('build page adds real user-controlled equipment without claiming full effec
  assert.match(js,/armorReference:armorReference/);
  assert.match(js,/decodeBuildLoadout/);
  assert.match(js,/navigator\.clipboard\.writeText/);
- assert.match(js,/weapon-ar-calculator/);
+ assert.match(js,/makeBuildWeaponSettingsUrl\(weapon\.name,stats,slot\.settings\)/);
+ const links=readFileSync(new URL('../public/src/build-weapon-settings.mjs',import.meta.url),'utf8');
+ assert.match(links,/weapon-ar-calculator/);
 });
 
 test('two different new directly observed v1.17 shields contribute exact weight in loadout',()=>{
