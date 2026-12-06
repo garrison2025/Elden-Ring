@@ -1998,6 +1998,13 @@ try{
  assert.deepEqual(await evaluate("['str','dex','int','fai','arc'].map(k=>document.getElementById('qar-'+k).value)"),['20','15','25','15','15']);
  assert.match(await evaluate("document.querySelector('#qar-incoming-context').textContent"),/Initial what-if/);
  await navigate('/spell-calculator/');
+ await evaluate("(()=>{document.querySelector('#spell-int').value='60';document.querySelector('#projectile-physical-scaling').value='300';document.querySelector('#projectile-run').click()})()");
+ assert.equal(await evaluate("document.querySelectorAll('#projectile-rows tr').length"),7);
+ assert.match(await evaluate("document.querySelector('#projectile-plan').textContent"),/FP-only mixed-cast optimum/);
+ await evaluate("(()=>{const x=document.querySelector('#projectile-rock-hits');x.value='1';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("document.querySelector('#projectile-results').hidden"),true);
+ await navigate('/build-planner/');
+ await navigate('/spell-calculator/');
  await waitFor("document.querySelector('#spell-magic')?.textContent==='242'",
   'The exact public Glintstone Pebble v1.17 sample renders without extrapolation');
  await evaluate("(()=>{const x=document.querySelector('#spell-int');x.value='30';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
