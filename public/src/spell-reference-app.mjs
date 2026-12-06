@@ -99,7 +99,7 @@ const showComputed=()=>{
      ', final spell magic rounded after target stages. '+
    (sourcePinned&&result.referenceCompared?'Actual public site two-pass damage '+result.referenceCompared.publicSiteMagic+
      ', independent calculation '+result.damage+'. ':'No same-input Tarnished.dev benchmark for this configuration. ')+
-   result.warning;
+   (sourcePinned?result.warning:'Local parameter file and all numerical outputs are user-supplied or derived, not independently authenticated.');
  }catch(error){
   info.dataset.state='error';
   info.textContent='Calculation refused: '+String(error?.message??error).slice(0,250);

@@ -157,7 +157,7 @@ export function calculatePinnedV117PebbleMagic(root,{
   x.spell===spell&&x.staff===staff&&x.reinforcement===reinforcement);
  const fresh=newSpell?.rows.find(x=>x.int===intelligence);
  const newObserved=charged?fresh?.chargedMagic:fresh?.magic;
- const supportedReference=[strength,dexterity,faith,arcane].every(n=>n===10)&&defense===0&&negation===0?
+ const supportedReference=strength===10&&defense===0&&negation===0&&dexterity===10&&faith===10&&arcane===10?
   typeof newObserved==='number'?{int:intelligence,magic:newObserved}:
    typeof crossMagic==='number'?{int:intelligence,magic:crossMagic}:
    verifiedStaffScenes?.find(x=>x.int===intelligence)??null:null;

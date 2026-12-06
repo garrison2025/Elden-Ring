@@ -45,7 +45,7 @@ const state=()=>({
  schemaVersion:1,
  weaponSlots:weaponEntries.map(r=>({id:r.select.value,manualWeight:r.weight.value.trim()})),
  armorSlots:armorEntries.map(r=>({name:r.name.value,weight:r.weight.value.trim(),
-  weightSource:r.weight.dataset.source==='community'?'community':'manual'})),
+  weightSource:['community','site-observed'].includes(r.weight.dataset.source)?r.weight.dataset.source:'manual'})),
  talismans:talismanEntries.map(x=>x.value),
  spells:spellEntries.map(x=>x.value),
  crystalTears:tearEntries.map(x=>x.value),
