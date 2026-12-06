@@ -138,8 +138,11 @@ try{
   }
  }
  assert.equal(report.contrastSamples.length,routes.length,'Incomplete contrast diagnostic');
+ const contrastChecked=report.contrastSamples.reduce((n,x)=>n+x.checked,0);
+ assert.ok(contrastChecked>0,'Contrast diagnostic resolved no eligible text; investigate computed backgrounds');
  assert.equal(report.reflowSamples.length,routes.length*2,'Incomplete reflow diagnostic');
- report.additionalDiagnostics={solidContrast:'Advisory; unresolved gradients and other complex backgrounds require manual checks. No contrast certification.',reflow:'Advisory; CSS viewport equivalents only, not actual UA zoom or text-only resizing.',contrastLowCount:report.contrastSamples.reduce((n,x)=>n+x.lowCount,0),reflowFlagged:report.reflowSamples.filter(x=>x.reasons.length).length};
+ for(const item of report.reflowSamples)if(item.reasons.length)report.failures.push({...item,kind:'reflow'});
+ report.additionalDiagnostics={solidContrast:'Advisory; unresolved gradients and other complex backgrounds require manual checks. No contrast certification.',reflow:'Required CSS viewport reflow gate; not actual UA zoom or text-only resizing.',contrastChecked,contrastUnresolved:report.contrastSamples.reduce((n,x)=>n+x.unresolved,0),contrastLowCount:report.contrastSamples.reduce((n,x)=>n+x.lowCount,0),reflowFlagged:report.reflowSamples.filter(x=>x.reasons.length).length};
  assert.equal(report.samples.length,routes.length*report.widths.length,'Incomplete screenshot matrix');
  assert.equal(report.keyboardSamples.length,routes.length,'Incomplete keyboard skip-link matrix');
  report.status=report.failures.length?'FAIL':'PASS';

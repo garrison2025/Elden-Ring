@@ -24,8 +24,14 @@ export function inspectSolidContrast(){
   const colors=[];let opaque=false,why='';
   for(let x=e;x;x=x.parentElement){
    const a=style(x);
-   if(Number(a.opacity)!==1||a.filter!=='none'||a.mixBlendMode!=='normal'||a.backgroundBlendMode!=='normal'||(a.backdropFilter&&a.backdropFilter!=='none')){why='opacity, filter or blending';break;}
+   if(Number(a.opacity)!==1){why='ancestor opacity '+a.opacity;break;}
+   if(a.filter&&a.filter!=='none'){why='ancestor filter '+a.filter;break;}
+   if(a.mixBlendMode&&a.mixBlendMode!=='normal'){why='ancestor mix-blend '+a.mixBlendMode;break;}
    if(!opaque){
+    // Computed background-blend-mode may list one "normal" per image
+    // layer. A resolved opaque inner background hides outer gradients.
+    if(a.backgroundBlendMode&&a.backgroundBlendMode.split(',').some(v=>v.trim()!=='normal')){why='background blending '+a.backgroundBlendMode;break;}
+    if(a.backdropFilter&&a.backdropFilter!=='none'){why='backdrop filter';break;}
     if(a.backgroundImage!=='none'){why='image or gradient';break;}
     const b=rgbColor(a.backgroundColor);if(!b){why='unsupported background color';break;}
     if(b[3]>0)colors.push(b);if(b[3]===1)opaque=true;

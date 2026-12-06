@@ -68,3 +68,5 @@ html{scroll-padding-top:88px}
 @media(max-width:570px){html{scroll-padding-top:12px}}
 
 main .stat-field small{color:var(--erc-soft)}
+
+@media(max-width:350px){.footer-links{flex-wrap:wrap;gap:10px 14px}main code{white-space:normal;overflow-wrap:anywhere}}
