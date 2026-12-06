@@ -130,9 +130,13 @@ try{
     const reasons=[];
     if(s.innerWidth!==width||s.scrollWidth>s.clientWidth+3||Math.abs(s.clientWidth-width)>3)reasons.push('page overflow');
     if(s.clipped.length)reasons.push('visible clipped content');
+    // Diagnose text overflow that can escape a parent even when its own
+    // bounding box fits. Never hide or suppress the page overflow gate.
+    let textOverflow=[];
+    if(reasons.length)textOverflow=await evalJs(`(()=>{const out=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),w=document.documentElement.clientWidth;let n;while((n=walker.nextNode())&&out.length<20){const e=n.parentElement;if(!e||!n.textContent.trim()||!e.getClientRects().length||e.closest('script,style,[hidden],[inert]'))continue;let contained=false;for(let p=e;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX)&&p.getBoundingClientRect().right<=w+3){contained=true;break;}}if(contained)continue;const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects()){if(b.right>w+3||b.left< -3){out.push({tag:e.tagName,id:e.id||null,text:n.textContent.trim().slice(0,120),left:Math.round(b.left),right:Math.round(b.right)});break;}}}return out})()`);
     if(s.h1.length!==1)reasons.push('missing main heading');
     if(s.adRequests)reasons.push('unexpected vendor request');
-    report.reflowSamples.push({path,width,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,reasons,clipped:s.clipped});
+    report.reflowSamples.push({path,width,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,reasons,clipped:s.clipped,textOverflow});
     console.log('[REFLOW] '+JSON.stringify(report.reflowSamples.at(-1)));
    }catch(e){report.reflowSamples.push({path,width,reasons:[String(e.message)]});}
   }

@@ -30,3 +30,6 @@ PR #285 run 47636480984: 160 screenshots, 32 keyboard skip-link cases, zero fail
 
 ## First contrast/reflow diagnostic — 47636835942
 Artifact 15982187630: 160 layout and 32 keyboard checks passed, 60/64 narrow reflow scenarios passed. At 320px: home/updates footer links overflow; validation-status long code text overflows; damage document scroll width 335px. Contrast diagnostic produced **zero evaluated, 7,353 unresolved**; zero low counts therefore provide no positive contrast evidence. Fix the computed background blending check, require nonzero coverage, report checked and unresolved counts, and promote reflow to a required gate. Correct public update monitoring copy to monthly. Re-test before merging.
+
+## Corrected diagnostic — 47639370774
+160 layout screenshots and 32 keyboard checks passed. Solid-background contrast: 6,637 evaluated, zero below thresholds, 716 unresolved; this is not a full WCAG pass. Reflow: 63/64 passed; validation-status at 320px still had a 344px document scroll width. Apply a route-scoped narrow reflow fix to long source text, grid minima and action wrapping, and collect overflowing text range diagnostics if the gate fails. No clipping or relaxation of the overflow gate. Final merge requires all checks green; remaining source rights/coverage and full accessibility are recorded limitations, not claims of completion.
