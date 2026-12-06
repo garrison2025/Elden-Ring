@@ -1,4 +1,5 @@
 import {loadTier} from './core.mjs';
+import {normalizeWeaponSettings} from './build-weapon-settings.mjs';
 import {V117_DOUBLE_READ_TALISMAN_WEIGHTS} from './v117-isolated-effect-goldens.mjs';
 import {hasDisputedWeight} from './community-weapons.mjs';
 import {getTarnishedV117DirectWeight} from './tarnished-v117-public-weights.mjs';
@@ -48,7 +49,8 @@ export function validateBuildLoadout(value){
   const id=text(slot.id,'Weapon ID',100);
   const m=weight(slot.manualWeight,'Manual weapon weight');
   if(!id&&m!==null)err('Cannot set weight for an empty weapon slot.');
-  return {id,manualWeight:m===null?'':String(m)};
+  const settings=normalizeWeaponSettings(slot.settings,id);
+  return {id,manualWeight:m===null?'':String(m),...(settings?{settings}:{})};
  });
  const armor=a.map((slot,i)=>{
   if(!slot||typeof slot!=='object'||Array.isArray(slot))err('Armor slot '+i+' missing.');

@@ -492,6 +492,7 @@ try{
  await waitFor("document.querySelector('#build-loadout-container')?.hidden===false&&document.querySelector('#build-loadout-weapons select')?.options.length>480",
   'Build Planner opens six source weapon slots after local data load');
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-weapons select').length"),6);
+ assert.equal(await evaluate("document.querySelectorAll('#build-loadout-weapons .build-weapon-settings').length"),6);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-armor input[type=text]').length"),4);
  assert.equal(await evaluate("document.querySelectorAll('#build-loadout-spells input').length"),10);
  // Actual six-slot readiness and comparison handoff; class changes rebuild
@@ -1461,6 +1462,10 @@ try{
    'Real 568-item armor source loads only after button click');
   const armorLoad=await evaluate("document.querySelector('#armor-full-status').textContent");
   assert.ok(armorLoad.includes('Pinned 568'),'Expected exact pinned public armor source: '+armorLoad);
+  await evaluate("(()=>{document.querySelector('#armor-full-run').click();document.querySelector('#armor-full-cancel').click()})()");
+  assert.match(await evaluate("document.querySelector('#armor-full-status').textContent"),/Search cancelled/);
+  assert.equal(await evaluate("document.querySelector('#armor-full-results').hidden"),true);
+  assert.equal(await evaluate("document.querySelector('#armor-full-run').disabled"),false);
   await evaluate("(()=>{const q=document.querySelector('#armor-full-metric');q.value='physical';q.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#armor-full-run').click()})()");
   await waitFor("document.querySelector('#armor-full-heading')?.textContent.startsWith('Best Physical negation:')||document.querySelector('#armor-full-status')?.dataset.state==='error'",
    'Full source physical negation Worker solution must become visible');

@@ -10,6 +10,7 @@ import {
 import {validateCommunityCatalog} from './community-weapons.mjs';
 import {CLASSES,validateStats} from './core.mjs';
 import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
+import {normalizeWeaponSettings,makeBuildWeaponSettingsUrl} from './build-weapon-settings.mjs';
 import {summarizeBuildEffects} from './build-effect-summary.mjs';
 import {buildKnownEffectLinks} from './build-effect-handoff.mjs';
 import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
@@ -44,7 +45,7 @@ const field=(parent,label,type='text',attrs={})=>{
 };
 const state=()=>({
  schemaVersion:1,
- weaponSlots:weaponEntries.map(r=>({id:r.select.value,manualWeight:r.weight.value.trim()})),
+ weaponSlots:weaponEntries.map(r=>{const raw=r.upgrade.value.trim();if(raw&&!/^(?:[0-9]|1[0-9]|2[0-5])$/.test(raw))throw new RangeError('Weapon upgrade must be a whole number 0–25.');const settings=normalizeWeaponSettings({variant:r.variant.value,upgrade:raw?Number(raw):null,twoHanded:r.grip.checked},r.select.value);return {id:r.select.value,manualWeight:r.weight.value.trim(),...(settings?{settings}:{})};}),
  armorSlots:armorEntries.map(r=>({name:r.name.value,weight:r.weight.value.trim(),
   weightSource:['community','site-observed'].includes(r.weight.dataset.source)?r.weight.dataset.source:'manual'})),
  talismans:talismanEntries.map(x=>x.value),
@@ -454,10 +455,9 @@ function render(){
      const weapon=catalog.weapons.find(w=>w.id===slot.id);
      if(!weapon||weapon.expansion==='Shadow of the Erdtree'&&!opts.allowSote||
       weapon.expansion==='Tarnished Pack'&&!opts.allowTarnishedPack)continue;
-     const u=new URL('../weapon-ar-calculator/',location.href);
-     u.searchParams.set('weapon',weapon.name);
-     u.searchParams.set('player',stats.join(','));
-     const link=make('a',{href:u.toString(),className:'btn alt',text:'AR: '+weapon.name},box);
+     const href=makeBuildWeaponSettingsUrl(weapon.name,stats,slot.settings);
+     const description=slot.settings?' · '+[slot.settings.variant||'Choose affinity',slot.settings.upgrade===null?'Choose upgrade':'+'+slot.settings.upgrade,slot.settings.twoHanded?'2H':'1H'].join(' · '):'';
+     const link=make('a',{href,className:'btn alt',text:'AR: '+weapon.name+description},box);
      link.referrerPolicy='no-referrer';
     }
    }catch{
@@ -483,7 +483,7 @@ function fill(stateInput){
   if(id&&!catalog.weapons.some(w=>w.id===id))
    throw new RangeError('Imported weapon ID is not in the current catalog: '+id);
  }
- weaponEntries.forEach((r,i)=>{r.select.value=v.weaponSlots[i].id;r.weight.value=v.weaponSlots[i].manualWeight;});
+ weaponEntries.forEach((r,i)=>{const slot=v.weaponSlots[i];r.select.value=slot.id;r.weight.value=slot.manualWeight;r.variant.value=slot.settings?.variant??'';r.upgrade.value=slot.settings?.upgrade??'';r.grip.checked=slot.settings?.twoHanded===true;});
  armorEntries.forEach((r,i)=>{
   r.name.value=v.armorSlots[i].name;r.weight.value=v.armorSlots[i].weight;
   r.weight.dataset.source=v.armorSlots[i].weightSource;
@@ -520,8 +520,15 @@ function createInputs(){
   // A user changing the weapon must not inherit an in-game manual weight
   // override entered for a different weapon. Programmatic validated imports
   // still restore both the selected ID and its explicitly saved override.
-  select.addEventListener('change',()=>{w.value='';});
-  weaponEntries.push({select,weight:w});
+  const settings=make('details',{className:'build-weapon-settings'},box);
+  make('summary',{text:'Optional affinity, upgrade & grip'},settings);
+  const variant=field(settings,'Exact source variant (optional)','text',{placeholder:'e.g. Keen Uchigatana',maxlength:'110'});
+  const upgrade=field(settings,'Requested upgrade (+0–25)','text',{placeholder:'Leave blank to choose later',inputmode:'numeric',maxlength:'2'});
+  const gripLabel=make('label',{className:'ar-check'},settings);
+  const grip=make('input',{type:'checkbox'},gripLabel);make('span',{text:'Two-handed preview'},gripLabel);
+  make('p',{className:'note',text:'Requests only. The AR tool must confirm the exact variant and supported upgrade from its loaded source; no compatibility or effective AR is assumed.'},settings);
+  select.addEventListener('change',()=>{w.value='';variant.value='';upgrade.value='';grip.checked=false;});
+  weaponEntries.push({select,weight:w,variant,upgrade,grip});
  }
  for(const slot of LOADOUT_ARMOR_SLOTS){
   const box=make('div',{className:'build-loadout-item'},armor);

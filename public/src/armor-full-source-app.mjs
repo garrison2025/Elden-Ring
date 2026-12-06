@@ -46,7 +46,7 @@ const status=(message,error=false)=>{
  $('armor-full-status').textContent=message;
  $('armor-full-status').dataset.state=error?'error':'ready';
 };
-let armors=null,worker=null,revision=0;
+let armors=null,worker=null,revision=0,pending=null,deadline=null;
 const metricNames=Object.keys(ARMOR_METRICS);
 const weightedFields=new Map();
 for(const key of metricNames){
@@ -84,11 +84,28 @@ const toggleMode=()=>{
 };
 $('armor-full-mode').addEventListener('change',toggleMode);
 
-try{worker=new Worker(new URL('./armor-full-source-worker.mjs',import.meta.url),{type:'module'});}
-catch(error){status('Browser cannot start local optimization Worker: '+error.message,true);
- $('armor-full-load').disabled=true;}
+function endSearch(terminate=false){
+ if(deadline!==null){clearTimeout(deadline);deadline=null;}
+ pending=null;$('armor-full-cancel').disabled=true;
+ if(terminate&&worker){worker.terminate();worker=null;}
+}
+function ensureWorker(){
+ if(worker)return true;
+ try{
+  const instance=new Worker(new URL('./armor-full-source-worker.mjs',import.meta.url),{type:'module'});
+  worker=instance;instance.addEventListener('message',event=>{if(worker===instance)handleResult(event);});
+  instance.addEventListener('error',()=>{if(worker!==instance)return;revision++;endSearch(true);$('armor-full-run').disabled=!armors;status('Local worker failed; retry the search with narrower constraints.',true);});
+  return true;
+ }catch(error){status('Browser cannot start local optimization Worker: '+error.message,true);return false;}
+}
+if(!ensureWorker())$('armor-full-load').disabled=true;
+$('armor-full-cancel').addEventListener('click',()=>{
+ if(pending===null)return;
+ invalidate();status('Search cancelled. Loaded armor and constraints are retained. Run again whenever ready.');
+});
 const invalidate=()=>{
  revision++;
+ if(pending!==null)endSearch(true);
  $('armor-full-results').hidden=true;
  $('armor-full-rows').replaceChildren();
  $('armor-local-top-five').hidden=true;
@@ -114,7 +131,7 @@ const parseExclude=()=>{
  return excluded;
 };
 $('armor-full-load').addEventListener('click',async()=>{
- if(!worker)return;
+ if(!ensureWorker())return;
  const button=$('armor-full-load');button.disabled=true;
  status('Downloading the pinned public armor JSON on your explicit request…');
  try{
@@ -132,8 +149,9 @@ $('armor-full-load').addEventListener('click',async()=>{
  }catch(error){button.disabled=false;status('Source unavailable: '+error.message+'. Manual optimizer remains usable.',true);}
 });
 $('armor-full-run').addEventListener('click',()=>{
- if(!armors||!worker)return;
+ if(!armors)return;
  invalidate();
+ if(!ensureWorker())return;
  try{
   const value=$('minPoise').value.trim();
   if(!/^(?:0|[1-9]\d{0,2})$/.test(value))throw new RangeError('Enter a whole minimum Poise 0–500.');
@@ -158,18 +176,19 @@ $('armor-full-run').addEventListener('click',()=>{
   const candidateRows=restrict?verified.accepted:armors;
   if(!candidateRows.length)throw new RangeError('No Tarnished.dev-verified candidates support '+options.metric+'.');
   const requestId=++revision;
-  $('armor-full-run').disabled=true;
+  $('armor-full-run').disabled=true;pending=requestId;$('armor-full-cancel').disabled=false;
+  deadline=setTimeout(()=>{if(pending!==requestId)return;invalidate();status('Search stopped at the 30-second local time limit. Narrow the candidates or constraints, then retry. No partial optimum was published.',true);},30000);
   status((restrict?
    'Individually field-verified '+options.metric+': '+candidateRows.length+' candidates, '+
     verified.excluded.length+' other rows excluded. ':
    'Unverified source-only research: '+candidateRows.length+' candidates. ')+
    'Exact local computation; weighted scoring is NOT Tarnished.dev scoring parity…');
   worker.postMessage({op:'optimize',requestId,armors:candidateRows,options});
- }catch(error){status('Cannot start source optimizer: '+error.message,true);}
+ }catch(error){endSearch(true);$('armor-full-run').disabled=false;status('Cannot start source optimizer: '+error.message,true);}
 });
-worker?.addEventListener('message',event=>{
- const m=event.data||{};if(m.requestId!==revision)return;
- $('armor-full-run').disabled=false;
+function handleResult(event){
+ const m=event.data||{};if(m.requestId!==revision||m.requestId!==pending||!['error','result'].includes(m.op))return;
+ endSearch();$('armor-full-run').disabled=false;
  if(m.op==='error'){status('Exact source optimization blocked: '+m.message,true);return;}
  if(m.op!=='result')return;
  const r=m.result;
@@ -254,7 +273,7 @@ worker?.addEventListener('message',event=>{
  status('Exact local '+r.metricLabel+' optimization completed in Worker. '+
   r.stages.map(x=>x.slot+': '+x.stateCount+' states').join(' · ')+
   '. Search outputs require an independent same-input comparison before being labeled Tarnished.dev optimizer parity.');
-});
+}
 $('armor-v117-confirm-wretch').addEventListener('change',invalidate);
 $('armor-v117-apply-first').addEventListener('click',()=>{
  if(!armors)return;
