@@ -23,6 +23,15 @@ export function injectToolNavigation(html,uri=''){
  const links=additional.map(([href,label])=>{
   return '<a href="'+prefix+href+'">'+label+'</a>';
  }).join('');
+ // Legacy headers without a mobile disclosure previously lost all navigation
+ // below the desktop breakpoint. Reuse their actual links, not guessed URLs.
+ if(!header.includes('class="mobile-menu"')){
+  const primary=header.match(/<nav\b[^>]*class="nav"[^>]*>([\s\S]*?)<\/nav>/);
+  if(primary){
+   const mobile='<details class="mobile-menu"><summary aria-label="Open main navigation">Menu ☰</summary><nav aria-label="Mobile navigation">'+primary[1]+'</nav></details>';
+   header=header.replace(primary[0],primary[0]+mobile);
+  }
+ }
  const marker='</nav><details class="mobile-menu">';
  if(!header.includes(marker))return html;
  header=header.replace(marker,

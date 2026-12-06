@@ -70,6 +70,7 @@ try{
  await send('Page.enable');await send('Runtime.enable');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  for(const width of report.widths){
   await send('Emulation.setDeviceMetricsOverride',{width,height:heights[width],deviceScaleFactor:1,mobile:width<768});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:width<768,maxTouchPoints:width<768?5:1});
   for(const path of routes){
    const slug=path==='/'?'home':path.slice(1,-1);
    try{
@@ -90,7 +91,9 @@ try{
     if(stats.h1.length!==1||!stats.h1[0])reasons.push('missing or multiple visible main H1');
     if(!stats.viewport)reasons.push('missing viewport meta');
     if(stats.adRequests>0)reasons.push('vendor requested before consent');
-    if(reasons.length)report.failures.push({path,width,reasons,clipped:stats.clipped});
+    if(stats.unlabelledFields.length)reasons.push('visible form control has no name');
+    if(stats.smallTargets.length)reasons.push('main action target is shorter than 44px');
+    if(reasons.length)report.failures.push({path,width,reasons,clipped:stats.clipped,unlabelledFields:stats.unlabelledFields,smallTargets:stats.smallTargets});
     console.log('[VISUAL MATRIX] '+JSON.stringify({path,width,clientWidth:stats.clientWidth,innerWidth:stats.innerWidth,scrollWidth:stats.scrollWidth,unlabelledFields:stats.unlabelledFields.length,smallTargets:stats.smallTargets.length,failures:reasons}));
    }catch(e){report.failures.push({path,width,reasons:[String(e.message).slice(0,300)]});console.error('[VISUAL MATRIX] '+path+' '+width+' '+String(e.message).slice(0,300));}
   }
