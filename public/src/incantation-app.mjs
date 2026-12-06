@@ -2,14 +2,14 @@ import {INCANTATIONS,calculateIncantationPreview} from './incantation-preview.mj
 const $=id=>document.getElementById(id);
 const host=$('incantation-workspace');
 if(host){
- let source=null,revision=0;
+ let source=null;
  const select=$('incantation-seal'),run=$('incantation-run'),status=$('incantation-status'),rows=$('incantation-rows'),out=$('incantation-results');
  const clear=()=>{out.hidden=true;rows.replaceChildren();};
  const number=id=>{const v=$(id).value.trim();if(!v)throw Error('Complete every numeric input.');return Number(v);};
  const types=['physical','fire','lightning','holy'];
  const say=(s,bad=false)=>{status.textContent=s;status.dataset.state=bad?'error':'unverified';};
  window.addEventListener('erc:spell-source',e=>{
-  revision++;clear();source=e.detail?.root??null;select.replaceChildren();run.disabled=true;select.disabled=true;
+  clear();source=e.detail?.root??null;select.replaceChildren();run.disabled=true;select.disabled=true;
   if(!source){say('Load the parameter source above first.');return;}
   for(const name of [...new Set(source.weapons.filter(w=>w.incantationTool===true&&typeof w.name==='string').map(w=>w.name))].sort())select.add(new Option(name,name));
   if(!select.options.length){say('No sacred seals in this source.',true);return;}

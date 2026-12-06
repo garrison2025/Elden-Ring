@@ -186,6 +186,7 @@ try{
   htmlLinks:document.querySelectorAll('a[href="build-planner/"],a[href="level-rune-calculator/"]').length
  })`);
  assert.equal(uiHome.executableScripts,0,'Static homepage must not load calculator JS modules');
+ assert.equal(await evaluate("document.querySelector('#erc-finder').tagName"),'DETAILS','Homepage finder remains native and script-free');
  assert.ok(uiHome.htmlLinks>=2,'Homepage reviewed tool links remain crawlable HTML');
  assert.equal(uiHome.orbit,'ui-orbit-outer');
  assert.match(uiHome.mainH1,/Make every level count/);
@@ -240,6 +241,13 @@ try{
  assert.equal(themeHome.cardEdge,'rgb(68, 70, 64)');
  assert.equal(themeHome.chrome,'#0D1015');
  await navigate('/build-planner/');
+ await evaluate("document.querySelector('#erc-finder-trigger').click()");
+ assert.equal(await evaluate("document.querySelector('#erc-finder').open"),true);
+ await evaluate("(()=>{const x=document.querySelector('#erc-finder-query');x.value='shield';x.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert.equal(await evaluate("[...document.querySelectorAll('#erc-finder-links a:not([hidden])')].some(x=>x.href.endsWith('/weapon-compare/'))"),true);
+ await evaluate("document.querySelector('#erc-finder-close').click()");
+ assert.equal(await evaluate("document.querySelector('#erc-finder').open"),false);
+ console.log('[TOOL FINDER] Local search and dialog close PASS.');
  const themeWorkbench=await evaluate(`(()=>{
   const field=document.querySelector('#origin');
   const result=document.querySelector('#build-result-panel');
