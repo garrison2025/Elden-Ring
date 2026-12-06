@@ -14,6 +14,19 @@ try{
  for(const p of info.excludedFromSearchRoutes){const x=await get(p);assert.match(x.body,/<meta name="robots" content="noindex/);}
  for(const agent of agents.slice(1)){for(const p of ['/','/build-planner/','/weapon-ar-calculator/','/damage-calculator/']){const x=await get(p,agent);assert.ok(!/noindex/i.test(x.robots||''));assert.ok(x.body.includes('<link rel="canonical" href="'+origin+p+'">'));}}
  const share=await get('/build-planner/?origin=Samurai&stats=30%2C11%2C21%2C12%2C30%2C9%2C8%2C8');assert.ok(share.body.includes('<link rel="canonical" href="'+origin+'/build-planner/">'));
+ for(const p of ['/weapon-ar-calculator/','/weapon-compare/','/damage-calculator/','/spell-calculator/','/weapon-upgrade-calculator/']){
+  const x=await get(p+'?audit=canonical-probe');
+  assert.ok(x.body.includes('<link rel="canonical" href="'+origin+p+'">'),p+' parameter canonical');
+  assert.ok(!/noindex/i.test(x.robots||''),p+' unexpected noindex header');
+ }
+ for(const host of ['https://www.eldenringcalculator.com','https://elden-ring-5i9.pages.dev']){
+  for(const p of ['/','/build-planner/','/weapon-ar-calculator/']){
+   const r=await fetch(host+p,{redirect:'manual',signal:AbortSignal.timeout(20000)});
+   const location=r.headers.get('location');report.checks.push({host,path:p,status:r.status,location});
+   assert.ok([301,308].includes(r.status),host+p+' is not a permanent redirect: '+r.status);
+   assert.equal(new URL(location,host+p).href,origin+p,host+p+' does not preserve the route');
+  }
+ }
  const llms=await get('/llms.txt');assert.ok(llms.body.includes(origin+'/build-planner/'));
  const missing=await fetch(origin+'/seo-audit-nonexistent-20261201/',{redirect:'manual',signal:AbortSignal.timeout(20000)});report.checks.push({path:'/seo-audit-nonexistent-20261201/',status:missing.status});assert.equal(missing.status,404);
  report.status='PASS';

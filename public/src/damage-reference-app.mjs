@@ -72,8 +72,8 @@ for(const key of ENEMY_TYPES){
  const tr=make('tr',tbody);
  make('th',tr).textContent=labels[key];
  const d=make('td',tr),n=make('td',tr);
- numeric(d,'damage-def-'+key,100,0,100000);
- numeric(n,'damage-neg-'+key,0,-100,100);
+ numeric(d,'damage-def-'+key,100,0,100000).setAttribute('aria-label',labels[key]+' defense');
+ numeric(n,'damage-neg-'+key,0,-100,100).setAttribute('aria-label',labels[key]+' damage negation percent');
 }
 const config=()=>({
  attack:Object.fromEntries(DAMAGE_TYPES.map(key=>[key,$('damage-attack-'+key).value])),
