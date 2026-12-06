@@ -521,6 +521,7 @@ worker?.addEventListener('message',event=>{
    invalidateRanking();rankingStatus('Ranking unavailable: '+m.message,'error');return;
   }
   if(m.phase==='load'||m.phase==='demo'){
+   if(m.requestId!==downloadRevision)return;
    dataLoaded=false;
    $('qar-workspace').hidden=true;
    sourceButton.disabled=false;$('qar-demo').disabled=false;$('qar-load-file').disabled=false;
@@ -545,13 +546,13 @@ worker?.addEventListener('message',event=>{
   tbody.replaceChildren();
   for(const row of r.rows){
    const tr=document.createElement('tr');
-   for(const value of [row.stats[r.first],row.stats[r.second],row.total,(row.gain>0?'+':'')+row.gain,row.moved]){
+   for(const value of [POWER_STATS.map(k=>row.stats[k]).join(' / '),row.total,(row.gain>0?'+':'')+row.gain,row.moved]){
     const td=document.createElement('td');td.textContent=String(value);tr.append(td);
    }
    tbody.append(tr);
   }
   $('qar-budget-results').hidden=!r.rows.length;
-  $('qar-budget-status').textContent=sourcePrefix()+r.eligible+' of '+r.evaluated+' splits meet requirements. Baseline AR '+r.baselineTotal+'. '+(r.rows.length?'Showing up to five best legal splits.':'No eligible split in this pair.');
+  $('qar-budget-status').textContent=sourcePrefix()+(r.mode==='bounded'?'Bounded search (not guaranteed globally optimal). ':r.mode==='exact'?'Exact five-stat search. ':r.mode==='infeasible'?'No legal five-stat allocation at this budget. ':'Exact pair search. ')+r.eligible+' of '+r.evaluated+' evaluated splits meet requirements. Baseline AR '+r.baselineTotal+'. '+(r.rows.length?'Showing up to five best evaluated legal splits.':'No eligible split.');
   $('qar-budget-status').dataset.state='ready';
   $('qar-budget-run').disabled=!dataLoaded||!selectedDescription;
   return;
@@ -582,6 +583,7 @@ worker?.addEventListener('message',event=>{
   return;
  }
  if(m.op==='loaded'){
+  if(m.requestId!==downloadRevision)return;
   resetBenchmark();
   dataLoaded=true;
   benchmarkButton.disabled=sourceKind!=='pinned';
@@ -676,7 +678,7 @@ sourceButton.addEventListener('click',async()=>{
   const {text,summary}=await downloadV117Source(fetch,{signal:controller.signal});
   if(revision!==downloadRevision)return;
   sourceStatus('Checked '+summary.entries+' source records; preparing local calculator…','loading');
-  request({op:'load',text,version:'1.17',reference:V117_PROVENANCE});
+  request({op:'load',requestId:revision,text,version:'1.17',reference:V117_PROVENANCE});
  }catch(error){
   if(revision!==downloadRevision)return;
   sourceButton.disabled=false;
@@ -688,13 +690,16 @@ $('qar-load-file').addEventListener('click',async()=>{
  const file=$('qar-file').files?.[0];
  if(!file){sourceStatus('Select a .json file before importing.','error');return;}
  if(file.size>16_000_000){sourceStatus('The local JSON exceeds the 16 MB limit.','error');return;}
- downloadRevision++;controller?.abort();
+ const revision=++downloadRevision;controller?.abort();
  sourceKind='local';dataLoaded=false;clearSelection();
  $('qar-rank-panel').hidden=true;invalidateRanking();$('qar-workspace').hidden=true;
  sourceStatus('Reading local JSON into the browser worker…','loading');
- try{request({op:'load',text:await file.text(),version:'local-unverified',
-  reference:'User-provided local JSON; rights and game accuracy not validated'});}
- catch(error){sourceStatus(error.message,'error');}
+ try{
+  const text=await file.text();
+  if(revision!==downloadRevision)return;
+  request({op:'load',requestId:revision,text,version:'local-unverified',
+   reference:'User-provided local JSON; rights and game accuracy not validated'});
+ }catch(error){if(revision===downloadRevision)sourceStatus(error.message,'error');}
 });
 $('qar-demo').addEventListener('click',()=>{
  resetBenchmark();
@@ -702,7 +707,7 @@ $('qar-demo').addEventListener('click',()=>{
  sourceKind='demo';dataLoaded=false;clearSelection();
  $('qar-rank-panel').hidden=true;invalidateRanking();$('qar-workspace').hidden=true;
  sourceStatus('Starting fictional demonstration…','loading');
- request({op:'demo'});
+ request({op:'demo',requestId:downloadRevision});
 });
 $('qar-search').addEventListener('input',()=>{
  searchPreference='';userExplicitSelection=true;
@@ -729,7 +734,7 @@ $('qar-rank-all').addEventListener('change',invalidateRanking);
 $('qar-rank-wieldable').addEventListener('change',invalidateRanking);
 $('qar-rank-more').addEventListener('click',renderRankingPage);
 $('qar-rank-run').addEventListener('click',rankWeaponVariants);
-for(const id of ['qar-budget-origin','qar-budget-first','qar-budget-second'])
+for(const id of ['qar-budget-origin','qar-budget-first','qar-budget-second','qar-budget-all'])
  $(id).addEventListener('change',invalidateBudget);
 $('qar-budget-run').addEventListener('click',()=>{
  invalidateBudget();
@@ -738,8 +743,8 @@ $('qar-budget-run').addEventListener('click',()=>{
   const stats=safeStats(),upgrade=Number($('qar-upgrade').value);
   if(!selectedDescription.upgradeLevels.includes(upgrade))throw new RangeError('Choose a supported upgrade.');
   $('qar-budget-run').disabled=true;
-  $('qar-budget-status').textContent='Checking every legal split locally…';
-  request({op:'fixed-budget-pair',requestId:budgetRevision,stats,origin:$('qar-budget-origin').value,first:$('qar-budget-first').value,second:$('qar-budget-second').value,upgrade,twoHanded:$('qar-twohand').checked});
+  $('qar-budget-status').textContent='Searching legal stat allocations locally…';
+  request({op:'fixed-budget-pair',requestId:budgetRevision,stats,allFive:$('qar-budget-all').checked,origin:$('qar-budget-origin').value,first:$('qar-budget-first').value,second:$('qar-budget-second').value,upgrade,twoHanded:$('qar-twohand').checked});
  }catch(error){
   $('qar-budget-status').textContent=error.message;
   $('qar-budget-status').dataset.state='error';
