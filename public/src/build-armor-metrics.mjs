@@ -7,7 +7,7 @@
 import {ARMOR_METRICS} from './armor-source-optin.mjs';
 import {LOADOUT_ARMOR_SLOTS,validateBuildLoadout} from './build-loadout.mjs';
 const fail=msg=>{throw new RangeError(msg)};
-const valid=(v,kind)=>Number.isFinite(v)&&v>=0&&v<=(kind==='negation'?99:800)&&
+const valid=(v,kind)=>Number.isFinite(v)&&v>=(kind==='negation'?-99:0)&&v<=(kind==='negation'?99:800)&&
  (kind!=='resistance'||Number.isInteger(v));
 const round=x=>Math.round(x*1e6)/1e6;
 export function summarizeEquippedArmorMetrics(input,reference){

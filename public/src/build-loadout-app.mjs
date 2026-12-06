@@ -8,6 +8,9 @@ import {
  validateBuildLoadout,evaluateBuildLoadout,encodeBuildLoadout,decodeBuildLoadout
 } from './build-loadout.mjs';
 import {validateCommunityCatalog} from './community-weapons.mjs';
+import {CLASSES,validateStats} from './core.mjs';
+import {reviewEquippedWeapons} from './build-equipped-weapon-review.mjs';
+import {makeWeaponCompareCandidatesUrl} from './weapon-compare-candidate-handoff.mjs';
 import {createBuildEquipDraftUrl} from './build-equip-draft-handoff.mjs';
 import {loadPinnedArmorSource,findExactArmor} from './armor-source-optin.mjs';
 import {summarizeEquippedArmorMetrics} from './build-armor-metrics.mjs';
@@ -52,10 +55,11 @@ let catalog=null,weaponEntries=[],armorEntries=[],talismanEntries=[],spellEntrie
 let active=false,latestResult=null,armorReference=null;
 const savedKey='buildlab:equipment-loadout:v1';
 const topStats=()=>{
- const values=[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>Number(x.value));
- if(values.length!==8||values.some(x=>!Number.isInteger(x)||x<1||x>99))
-  throw new RangeError('Correct all eight Build attributes before linking a weapon.');
- return values;
+ const cls=CLASSES.find(c=>c.name===byId('origin')?.value);
+ if(!cls||cls.dlc&&!byId('build-tarnished-pack')?.checked)
+  throw new RangeError('Choose an available starting class.');
+ const values=[...document.querySelectorAll('#stat-grid [data-stat]')].map(x=>x.value);
+ return validateStats(values,cls);
 };
 const contentOpts=()=>({
  allowSote:byId('build-sote')?.checked===true,
@@ -376,7 +380,46 @@ function render(){
    const box=make('div',{className:'build-loadout-ar-links'},result);
    make('p',{text:'Selected weapons: open optional v1.17 reference AR using current Build stats (separate source opt-in required).'},box);
    try{
-    const stats=topStats().slice(3);
+    const base=topStats(),stats=base.slice(3);
+    const review=reviewEquippedWeapons(evaluated.state,catalog,base,{
+     origin:byId('origin').value,...opts,armorReference:armorReference?.armors??null});
+    const panel=make('section',{className:'build-armor-metric-panel',id:'build-equipped-weapon-review'},box);
+    make('h3',{text:'Equipped weapon readiness · base attributes'},panel);
+    make('p',{text:review.rows.length+' occupied weapon slots · '+review.knownCount+' with known requirements · '+review.oneHandEligible+' meet 1H · '+review.twoHandEligible+' meet 2H source assumptions.'},panel);
+    const wrap=make('div',{className:'table-wrap',tabindex:'0','aria-label':'Equipped weapon readiness'},panel);
+    const table=make('table',{className:'datatable'},wrap);
+    const head=make('tr',{},make('thead',{},table));
+    for(const label of ['Slot','Weapon','1H requirements','2H requirements','Weight'])make('th',{text:label,scope:'col'},head);
+    const body=make('tbody',{},table);
+    const requirement=(r,grip)=>!r.known?(r.sourceDisputed?'DISPUTED':'UNKNOWN'):
+     r[grip+'Points']===0?'Met':r[grip+'Missing'].map(x=>x.stat+' +'+x.points).join(', ');
+    for(const row of review.rows){
+     const tr=make('tr',{},body);
+     for(const value of [row.slot,row.name,requirement(row,'oneHand'),requirement(row,'twoHand'),row.weight===null?'UNKNOWN':String(row.weight)])
+      make('td',{text:value},tr);
+    }
+    make('p',{text:review.note},panel);
+    if(review.comparisonUrl){
+     make('a',{id:'build-equipped-compare',href:review.comparisonUrl,className:'btn alt',text:'Compare equipped weapons →',referrerpolicy:'no-referrer'},panel);
+    }else if(review.compareSelectionRequired){
+     make('p',{text:'Choose two to four distinct equipped weapons for one comparison. No slots are silently dropped.'},panel);
+     const picks=review.uniqueNames.map(name=>{
+      const label=make('label',{className:'field'},panel);
+      const check=make('input',{type:'checkbox'},label);make('span',{text:name},label);
+      return {name,check};
+     });
+     const link=make('a',{id:'build-equipped-compare',className:'btn alt',text:'Compare selected weapons →',referrerpolicy:'no-referrer'},panel);
+     link.hidden=true;
+     const feedback=make('p',{role:'status','aria-live':'polite',text:'Select 2–4 weapons.'},panel);
+     const update=()=>{
+      const names=picks.filter(x=>x.check.checked).map(x=>x.name);
+      if(names.length<2||names.length>4){link.hidden=true;link.removeAttribute('href');feedback.textContent='Select 2–4 weapons.';return;}
+      link.href=makeWeaponCompareCandidatesUrl(names,stats);link.hidden=false;
+      feedback.textContent=names.length+' weapons selected. Confirm source variants after opening.';
+     };
+     for(const pick of picks)pick.check.addEventListener('change',event=>{event.stopPropagation();update();});
+     for(const pick of picks)pick.check.addEventListener('input',event=>event.stopPropagation());
+    }
     for(const slot of selected){
      const weapon=catalog.weapons.find(w=>w.id===slot.id);
      if(!weapon||weapon.expansion==='Shadow of the Erdtree'&&!opts.allowSote||
@@ -558,7 +601,9 @@ function createInputs(){
  container.addEventListener('change',render);
  byId('build-sote')?.addEventListener('change',render);
  byId('build-tarnished-pack')?.addEventListener('change',render);
- byId('stat-grid')?.addEventListener('input',render);
+ // Character controller emits this for every render, including origin changes,
+ // reset, presets, restore and imported drafts that do not emit input events.
+ document.addEventListener('buildlab:character-rendered',render);
  void rune;
 }
 byId('build-loadout-load-armor').addEventListener('click',async()=>{
