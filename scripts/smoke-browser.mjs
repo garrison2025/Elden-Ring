@@ -382,6 +382,22 @@ try{
  await waitFor("document.querySelector('#wc-output')?.hidden===false",'Local JSON comparison renders results');
  assert.match(await evaluate("document.querySelector('#wc-result-scope').textContent"),/User-loaded, unreviewed/);
  console.log('[WEAPON COMPARE LOCAL] Import, stale result clearing, local reinforcement and unverified provenance PASS.');
+ await evaluate("document.querySelector('#shield-run').click()");
+ await waitFor("document.querySelectorAll('#shield-rows tr').length===2",'Shield comparison renders both manually entered rows');
+ assert.deepEqual(await evaluate("[...document.querySelectorAll('#shield-rows tr')].map(x=>Number(x.children[3].textContent))"),[50,35]);
+ await evaluate("(()=>{const x=document.querySelector('#shield-stamina');x.value='25';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#shield-results').hidden"),true);
+ await navigate('/damage-calculator/');
+ await evaluate("document.querySelector('#enemy-profile-analyze').click()");
+ await waitFor("document.querySelectorAll('#enemy-profile-rows tr').length===8",'Manual equal-AR enemy weakness lists eight channels');
+ await evaluate("(()=>{const x=document.querySelector('#damage-neg-fire');x.value='-20';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#enemy-profile-analyze').click()})()");
+ assert.equal(await evaluate("document.querySelector('#enemy-profile-rows tr td').textContent"),'fire');
+ await evaluate("(()=>{const x=document.querySelector('#enemy-profile-ar');x.value='250';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#enemy-profile-results').hidden"),true);
+ await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
+ assert.equal(await evaluate("document.documentElement.scrollWidth<=window.innerWidth+2"),true,'Enemy profile controls fit mobile');
+ await send('Emulation.clearDeviceMetricsOverride');
+ console.log('[COMBAT DECISION] Shield guard and enemy weakness browser inputs, stale result invalidation and mobile width PASS.');
 
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",

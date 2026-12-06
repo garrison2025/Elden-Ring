@@ -36,7 +36,6 @@ if(root){
  });
  $('enemy-profile-export').addEventListener('click',()=>{
   try{
-   const current=get();
    const profile={id:'manual-'+Date.now(),name:$('enemy-profile-name').value,phase:$('enemy-profile-phase').value,journey:$('enemy-profile-journey').value,source:$('enemy-profile-source').value,enemy:selectedSnapshot()};
    const normalized=validateEnemyProfiles({schemaVersion:1,profiles:[profile]});
    const blob=new Blob([JSON.stringify({schemaVersion:1,profiles:normalized},null,2)],{type:'application/json'});
@@ -44,7 +43,9 @@ if(root){
    say('Exported current inputs as a user-labelled profile, not certified game data.');
   }catch(e){say(e.message,true);}
  });
- $('damage-enemy-fields').addEventListener('input',clear);
- $('damage-enemy-fields').addEventListener('change',clear);
- $('damage-reset-enemy').addEventListener('click',clear);
+ const invalidate=()=>{clear();say('Manual target values changed; re-run weakness analysis. Imported names are not proof of current values.');};
+ $('damage-enemy-fields').addEventListener('input',invalidate);
+ $('damage-enemy-fields').addEventListener('change',invalidate);
+ $('damage-reset-enemy').addEventListener('click',invalidate);
+ $('enemy-profile-ar').addEventListener('input',clear);
 }

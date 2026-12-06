@@ -6,6 +6,7 @@
 <meta name="description" content="Preview Elden Ring damage per hit and estimated DPS with manual attack rating, motion value, enemy defense and negation per damage type. Free browser-only calculator.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/decision-tools.css">
 <link rel="stylesheet" href="../assets/damage-reference.css">
 </head><body data-page="damage">
 <header class="site-header"><div class="container header-inner">
@@ -65,7 +66,7 @@
 <thead><tr><th>Damage channel</th><th>Enemy defense</th><th>Negation (%)</th></tr></thead>
 <tbody id="damage-enemy-fields"></tbody></table></div>
 <button type="button" id="damage-reset-enemy" class="btn alt">Reset to fictional example</button>
-<section id="enemy-profile-library" class="decision-workspace" aria-labelledby="enemy-profile-title">
+<div id="enemy-profile-library" class="decision-workspace" role="region" aria-labelledby="enemy-profile-title">
 <div class="eyebrow">Local data · no external requests</div><h3 id="enemy-profile-title">Enemy profiles &amp; damage-type weakness</h3>
 <p>Use your own documented encounter data, including phase and journey. Import or export a JSON file; no named enemy defense values are invented. Compare all eight damage channels at equal AR to identify the highest modeled damage under the current inputs.</p>
 <div class="decision-grid"><label class="field">Import local enemy profiles<input id="enemy-profile-file" type="file" accept=".json,application/json"></label><label class="field">Loaded encounter<select id="enemy-profile-select" disabled><option value="">Choose a profile</option></select></label></div>
@@ -75,7 +76,7 @@
 <button id="enemy-profile-analyze" class="btn" type="button">Compare damage-type weaknesses</button>
 <p id="enemy-profile-status" role="status" aria-live="polite" class="note">Manual or imported inputs only; actual game-client encounter data remains unverified.</p>
 <div class="table-wrap" id="enemy-profile-results" hidden tabindex="0" aria-label="Modeled enemy weaknesses"><table class="datatable"><thead><tr><th>Channel</th><th>Defense</th><th>Negation</th><th>Modeled hit</th></tr></thead><tbody id="enemy-profile-rows"></tbody></table></div>
-</section>
+</div>
 <p class="note"><strong>Named Boss context:</strong> the following sources currently supply Blood Loss thresholds only. Choosing a Boss does <strong>not</strong> replace the fictional defense/negation inputs in the table above.</p>
 <div class="damage-boss-source-panel" id="damage-boss-status-reference">
 <h3>Boss Blood Loss reference · NG solo only</h3>

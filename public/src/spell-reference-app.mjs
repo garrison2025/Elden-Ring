@@ -1,6 +1,7 @@
 import {downloadV117Source} from './upstream-regulation-v117.mjs';
 import {parseSpellModelHandoff} from './spell-model-handoff.mjs';
 import {calculatePinnedV117PebbleMagic} from './v117-spell-scaling-engine.mjs';
+import {compareSimpleSorceryEfficiency} from './spell-efficiency.mjs';
 import {exactPublicPebbleSpell,V117_PEBBLE_STAFF_ROWS,V117_PEBBLE_ACADEMY_STAFF_ROWS,V117_PEBBLE_ACADEMY_PLUS20_ROWS} from './tarnished-v117-scoped-reference-scenes.mjs';
 const $=id=>document.getElementById(id);
 const incoming=parseSpellModelHandoff(location.search);
@@ -75,30 +76,28 @@ $('spell-int').addEventListener('input',()=>{
 });
 configureUpgrade();populatePresets();update();
 
-let localSource=null;
+let localSource=null,sourceRevision=0,sourceController=null,sourcePinned=false;
+const readNumber=id=>{const raw=$(id).value.trim();if(!raw)throw new RangeError('Complete every numeric input.');return Number(raw);};
+const inputs=()=>({staff:$('spell-math-staff').value,intelligence:readNumber('spell-int'),reinforcement:readNumber('spell-math-upgrade'),strength:readNumber('spell-math-str'),dexterity:readNumber('spell-math-dex'),faith:readNumber('spell-math-fai'),arcane:readNumber('spell-math-arc'),defense:readNumber('spell-math-defense'),negation:readNumber('spell-math-negation')});
+const clearEfficiency=()=>{$('spell-efficiency-results').hidden=true;$('spell-efficiency-rows').replaceChildren();$('spell-efficiency-status').textContent='Inputs changed; run the comparison again.';};
 const showComputed=()=>{
+ clearEfficiency();
  const info=$('spell-math-status');
  $('spell-math-damage').textContent='—';
  $('spell-math-raw').textContent='—';
  if(!localSource)return;
  try{
-  const num=id=>Number($(id).value);
-  const result=calculatePinnedV117PebbleMagic(localSource,{
-   spell:$('spell-math-spell').value,charged:$('spell-math-charged').checked,
-   staff:$('spell-math-staff').value,
-   intelligence:num('spell-int'),reinforcement:num('spell-math-upgrade'),
-   defense:num('spell-math-defense'),negation:num('spell-math-negation')
-  });
+  const result=calculatePinnedV117PebbleMagic(localSource,{...inputs(),spell:$('spell-math-spell').value,charged:$('spell-math-charged').checked});
   if(result.damage===null){
    info.dataset.state='error';info.textContent=result.warning;return;
   }
   $('spell-math-damage').textContent=String(result.damage);
   $('spell-math-raw').textContent=String(result.sourceMathDamage);
-  info.dataset.state=result.referenceCompared?.exactMatch?'ready':'unverified';
-  info.textContent=result.status+' · '+result.spell+' coefficient '+result.spellBaseMagic+'% × correction graph × reinforcement × enemy defense stage. '+
+  info.dataset.state=sourcePinned&&result.referenceCompared?.exactMatch?'ready':'unverified';
+  info.textContent=(sourcePinned?result.status:'USER-IMPORTED SOURCE — not authenticated')+' · '+result.spell+' coefficient '+result.spellBaseMagic+'% × correction graph × reinforcement × enemy defense stage. '+
    'Catalyst scaling (before spell attack) truncated to '+result.catalystScalingTruncated+
      ', final spell magic rounded after target stages. '+
-   (result.referenceCompared?'Actual public site two-pass damage '+result.referenceCompared.publicSiteMagic+
+   (sourcePinned&&result.referenceCompared?'Actual public site two-pass damage '+result.referenceCompared.publicSiteMagic+
      ', independent calculation '+result.damage+'. ':'No same-input Tarnished.dev benchmark for this configuration. ')+
    result.warning;
  }catch(error){
@@ -106,31 +105,37 @@ const showComputed=()=>{
   info.textContent='Calculation refused: '+String(error?.message??error).slice(0,250);
  }
 };
-$('spell-load-math').addEventListener('click',async()=>{
- const button=$('spell-load-math'),status=$('spell-math-status');
- button.disabled=true;
- status.dataset.state='unverified';
- status.textContent='Downloading independently pinned public v1.17 catalyst parameters at your request…';
- try{
-  const response=await downloadV117Source(fetch);
-  const root=JSON.parse(response.text);
+const loadSource=(root)=>{
+  if(!root||!Array.isArray(root.weapons)||!root.reinforceTypes||!root.calcCorrectGraphs||!root.attackElementCorrects)throw Error('Invalid local catalyst source.');
   const possible=root.weapons.filter(w=>w.sorceryTool===true)
    .map(w=>w.name).filter((v,i,a)=>a.indexOf(v)===i).sort();
-  if(!possible.includes("Astrologer's Staff"))throw Error('Pinned source missing benchmark staff');
+  if(!possible.length)throw Error('No source-defined sorcery catalyst.');
   const select=$('spell-math-staff');select.replaceChildren();
   for(const name of possible){
    const option=document.createElement('option');
    option.value=name;option.textContent=name;select.append(option);
   }
-  select.value="Astrologer's Staff";
+  select.value=possible.includes("Astrologer's Staff")?"Astrologer's Staff":possible[0];
   localSource=root;
-  select.disabled=false;$('spell-recalculate').disabled=false;
-  button.hidden=true;
+  select.disabled=false;$('spell-recalculate').disabled=false;$('spell-efficiency-run').disabled=false;
   showComputed();
- }catch(error){
-  button.disabled=false;status.dataset.state='error';
-  status.textContent='Source unavailable or invalid: '+String(error?.message??error).slice(0,250);
- }
+};
+const resetSource=()=>{localSource=null;sourcePinned=false;$('spell-math-staff').disabled=true;$('spell-recalculate').disabled=true;$('spell-efficiency-run').disabled=true;showComputed();};
+$('spell-load-math').addEventListener('click',async()=>{
+ const button=$('spell-load-math'),status=$('spell-math-status'),job=++sourceRevision;
+ sourceController?.abort();sourceController=new AbortController();resetSource();button.disabled=true;
+ status.dataset.state='unverified';status.textContent='Downloading pinned v1.17 catalyst parameters at your request…';
+ try{
+  const response=await downloadV117Source(fetch,{signal:sourceController.signal});
+  if(job!==sourceRevision)return;sourcePinned=true;loadSource(JSON.parse(response.text));button.disabled=false;
+ }catch(error){if(job!==sourceRevision)return;button.disabled=false;status.dataset.state='error';status.textContent='Source unavailable or invalid: '+String(error?.message??error).slice(0,250);}
+});
+$('spell-local-file').addEventListener('change',async()=>{
+ const file=$('spell-local-file').files?.[0];if(!file)return;
+ const job=++sourceRevision;sourceController?.abort();resetSource();$('spell-load-math').disabled=false;
+ const status=$('spell-math-status');
+ try{if(file.size<1||file.size>16000000)throw Error('Choose a nonempty JSON file up to 16 MB.');const text=await file.text();if(job!==sourceRevision)return;loadSource(JSON.parse(text));}
+ catch(e){if(job===sourceRevision){status.textContent=e.message;status.dataset.state='error';}}
 });
 $('spell-recalculate').addEventListener('click',showComputed);
 const ensureChargeChoice=()=>{
@@ -141,7 +146,24 @@ const ensureChargeChoice=()=>{
 $('spell-math-spell').addEventListener('change',()=>{ensureChargeChoice();showComputed();});
 ensureChargeChoice();
 for(const name of ['spell-int','spell-math-spell','spell-math-charged','spell-math-staff','spell-math-upgrade',
- 'spell-math-defense','spell-math-negation']){
+ 'spell-math-defense','spell-math-negation','spell-math-str','spell-math-dex','spell-math-fai','spell-math-arc']){
  $(name).addEventListener('input',showComputed);
  $(name).addEventListener('change',showComputed);
 }
+
+$('spell-fp-budget').addEventListener('input',clearEfficiency);
+$('spell-efficiency-run').addEventListener('click',()=>{
+ clearEfficiency();if(!localSource)return;
+ const status=$('spell-efficiency-status');
+ try{
+  const result=compareSimpleSorceryEfficiency(localSource,inputs(),readNumber('spell-fp-budget'));
+  for(const row of result.rows){const tr=document.createElement('tr');
+   for(const v of [row.spell+(row.charged?' (charged)':''),row.damage,row.fp,row.damagePerFp.toFixed(2),row.casts,row.totalDamage,row.unusedFp,sourcePinned&&row.referenceMatch?'Same-input reference match':'Unverified']){
+    const td=document.createElement('td');td.textContent=String(v);tr.append(td);
+   }$('spell-efficiency-rows').append(tr);
+  }
+  $('spell-efficiency-results').hidden=false;
+  status.textContent=result.rows.length+' supported spell modes; '+result.excluded.length+' unavailable or excluded. '+result.note+(result.excluded.length?' Exclusions: '+result.excluded.map(x=>x.spell+(x.charged?' charged':'')+': '+x.reason).join(' · '):'');
+  status.dataset.state=result.rows.length?'ready':'error';
+ }catch(e){status.textContent=e.message;status.dataset.state='error';}
+});
