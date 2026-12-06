@@ -17,7 +17,7 @@ if(host){
   select.disabled=false;run.disabled=false;say('Source loaded; choose a seal and calculate. No game-client certification.');
  });
  host.addEventListener('input',clear);host.addEventListener('change',clear);
- for(const id of ['spell-int','spell-math-str','spell-math-dex','spell-math-fai','spell-math-arc','spell-fp-budget'])$(id).addEventListener('input',clear);
+ for(const id of ['spell-int','spell-math-str','spell-math-dex','spell-math-fai','spell-math-arc','spell-fp-budget']){ $(id).addEventListener('input',clear);$(id).addEventListener('change',clear); }
  run.addEventListener('click',()=>{
   clear();if(!source)return;try{
    const stats5=['spell-math-str','spell-math-dex','spell-int','spell-math-fai','spell-math-arc'].map(number);

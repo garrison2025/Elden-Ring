@@ -405,7 +405,13 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true});
  assert.equal(await evaluate("document.documentElement.scrollWidth<=window.innerWidth+2"),true,'Enemy profile controls fit mobile');
  await send('Emulation.clearDeviceMetricsOverride');
- console.log('[COMBAT DECISION] Shield guard and enemy weakness browser inputs, stale result invalidation and mobile width PASS.');
+ await evaluate("(()=>{document.querySelector('#scadutree-level').value='20';document.querySelector('#scadutree-realm').checked=false;document.querySelector('#scadutree-run').click()})()");
+ assert.equal(await evaluate("document.querySelector('#scadutree-result').hidden"),false,'Blessing preview actually renders');
+ assert.equal(await evaluate("document.querySelector('#scadutree-before').textContent"),await evaluate("document.querySelector('#scadutree-after').textContent"));
+ await evaluate("(()=>{document.querySelector('#scadutree-realm').checked=true;document.querySelector('#scadutree-run').click()})()");
+ assert.ok(await evaluate("Number(document.querySelector('#scadutree-after').textContent)>Number(document.querySelector('#scadutree-before').textContent)"));
+ assert.equal(await evaluate("document.querySelector('#scadutree-received').textContent"),'48.70');
+ console.log('[COMBAT DECISION] Shield guard, enemy weakness and explicit Realm of Shadow blessing browser checks PASS.');
 
  await navigate('/stat-calculator/');
  await waitFor("document.getElementById('after-hp')?.textContent==='1450'",
@@ -2000,6 +2006,11 @@ try{
  await waitFor("document.querySelector('#spell-math-damage').textContent!=='—'||document.querySelector('#spell-math-status').dataset.state==='error'",
   'Pinned public v1.17 source loads and Glintstone Pebble is calculated from catalyst scaling');
  const spellIndependentStatus=await evaluate("document.querySelector('#spell-math-status').textContent");
+ assert.equal(await evaluate("document.querySelector('#incantation-run').disabled"),false,'Pinned source also loads sacred seals');
+ await evaluate("(()=>{const x=document.querySelector('#spell-math-fai');x.value='60';x.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#incantation-run').click()})()");
+ await waitFor("document.querySelectorAll('#incantation-rows tr').length>=3",'Incantation panel computes actual source-derived seal rows');
+ await evaluate("(()=>{const x=document.querySelector('#spell-math-fai');x.value='10';x.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert.equal(await evaluate("document.querySelector('#incantation-results').hidden"),true,'Changing Faith invalidates prior spell results');
  assert.ok(!spellIndependentStatus.includes('Source unavailable')&&
   !spellIndependentStatus.includes('Calculation refused'),
   'Independent source calculation unexpectedly failed: '+spellIndependentStatus);

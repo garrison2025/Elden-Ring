@@ -237,7 +237,7 @@ function renderV117SourceFacts(){
  const observedWeight=getTarnishedV117DirectWeight(chosen.name);
  if(observedWeight&&row.weightIsDisputed)
   notices.push('COMMUNITY WEIGHT CONFLICT: original '+String(row.communityWeight)+
-   ' remains disputed; separate Tarnished.dev public v1.17 UI shows '+observedWeight.weight+
+   ' remains disputed; '+(weightViewEnabled?'active weight view uses ':'separate Tarnished.dev public v1.17 UI shows ')+observedWeight.weight+
    ' after two exact-input reads. The independent attack parameter source supplies no item weight.');
  else if(observedWeight&&row.communityWeight===null)
   notices.push('COMMUNITY WEIGHT MISSING: separate Tarnished.dev public v1.17 UI shows '+

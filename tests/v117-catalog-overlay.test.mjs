@@ -64,13 +64,18 @@ test('strict inputs reject malformed catalog or missing source reinforcement tab
  assert.throws(()=>buildV117CatalogOverlay(catalog(),{}),RangeError);
  assert.throws(()=>buildV117CatalogOverlay(catalog(),{weapons:[],reinforceTypes:{}}),RangeError);
 });
-test('page only requests 3296 source variants after explicit user click, never promotes weight or overwrites canonical source',()=>{
+test('page requests 3296 variants only on click; local file and observed weight view require separate user actions',()=>{
  const html=readFileSync(new URL('../public/weapon-database/index.html',import.meta.url),'utf8');
  const app=readFileSync(new URL('../public/src/weapon-catalog-app.mjs',import.meta.url),'utf8');
  for(const id of ['catalog-v117-load','catalog-v117-panel','catalog-v117-filter','catalog-v117-attack',
   'catalog-v117-requirements','catalog-v117-differences','catalog-v117-status'])
   assert.match(html,new RegExp('id="'+id+'"'),id);
- assert.match(app,/\$\('catalog-v117-load'\)\.addEventListener\('click',async/);
+ assert.match(app,/\$\('catalog-v117-load'\)\.addEventListener\('click',\(\)=>activateV117Source\(\(\)=>downloadV117Source\(fetch\)\)\);/);
+ assert.match(app,/\$\('catalog-v117-local'\)\.addEventListener\('change',/);
+ assert.match(app,/activateV117Source\(\(\)=>readPinnedV117LocalFile\(file\)\)/);
+ assert.match(app,/\$\('catalog-v117-weight-view'\)\.addEventListener\('change',/);
+ assert.match(app,/enabled\?applyV117ObservedWeightView\(neutralReferenceCatalog\):null/);
+ assert.match(app,/catalog=result\?\.catalog\?\?neutralReferenceCatalog/);
  assert.match(app,/downloadV117Source\(fetch\)/);
  assert.match(app,/v117Overlay=overlay/);
  assert.match(app,/renderV117SourceFacts/);
