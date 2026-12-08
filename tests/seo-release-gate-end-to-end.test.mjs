@@ -9,7 +9,7 @@ import {NONINDEX_RESEARCH_ROUTES} from '../scripts/seo-index-policy.mjs';
 const ROUTES=Object.freeze(["","about","armor-optimizer","armor","build-planner","builds","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","great-runes","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","spell-scaling-calculator","spells","stat-calculator","talismans","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator","weapons"]);
 const INDEXED=ROUTES.filter(slug=>!NONINDEX_RESEARCH_ROUTES.includes(slug));
 const site='https://elden-test.example.org';
-import {AD_LOADER as SOCIAL_BAR,AD_MARKUP} from '../scripts/ad-consent-markup.mjs';
+const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|id=["']ad-(?:allow|decline|preferences)["']/i;
 const url=s=>s?'/'+s+'/':'/';
 async function fixture(approved,cloudflareBranch=''){
  const tmp=await mkdtemp(join(tmpdir(),'elden-all-index-'));
@@ -32,7 +32,7 @@ test('explicitly approved public build indexes 29 user-facing pages and withhold
   assert.equal(await readFile(join(dist,'_headers'),'utf8'),'');
   for(const slug of ROUTES){
    const path=url(slug),html=await readFile(join(dist,slug?slug+'/index.html':'index.html'),'utf8');
-   assert.ok(!html.includes(SOCIAL_BAR),path+' fixture must not load ads');
+   assert.ok(!retiredAdvertising.test(html),path+' fixture must not load ads');
    if(INDEXED.includes(slug)){
     assert.equal((html.match(/<meta name="robots" content="index,follow">/g)||[]).length,1,path);
     assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1,path);
@@ -80,13 +80,10 @@ test('Cloudflare main indexes only 29 reviewed destinations without manual flag'
   assert.ok(sitemap.includes('https://eldenringcalculator.com/weapon-compare/'));
   for(const slug of ROUTES){
    const html=await readFile(join(dist,slug?slug+'/index.html':'index.html'),'utf8');
-   const expected=INDEXED.includes(slug)&&slug!=='privacy';
-   assert.equal(html.split(SOCIAL_BAR).length-1,expected?1:0,slug);
-   if(expected)assert.ok(html.includes(AD_MARKUP+'</body>'),slug+' exact placement');
-   assert.ok(!html.includes('https://bauval.org/'),slug+' must never request a third party from initial HTML');
-   if(slug==='privacy')assert.match(html,/Adsterra Social Bar advertising/);
+   assert.doesNotMatch(html,retiredAdvertising,slug+' must not include retired advertising');
   }
-  assert.ok(!(await readFile(join(dist,'404.html'),'utf8')).includes(SOCIAL_BAR));
+  assert.doesNotMatch(await readFile(join(dist,'404.html'),'utf8'),retiredAdvertising);
+  await assert.rejects(readFile(join(dist,'assets/ad-consent.js'),'utf8'),{code:'ENOENT'});
  }finally{await rm(tmp,{recursive:true,force:true})}
 });
 test('preview and local builds never leak canonical or public sitemap',async()=>{
@@ -103,7 +100,7 @@ test('preview and local builds never leak canonical or public sitemap',async()=>
     assert.match(html,/<meta name="robots" content="noindex,(?:follow|nofollow)">/,slug);
     assert.ok(!html.includes('rel="canonical"'),slug);
     assert.ok(!html.includes('application/ld+json'),slug);
-    assert.ok(!html.includes(SOCIAL_BAR),slug+' preview must not load ads');
+    assert.ok(!retiredAdvertising.test(html),slug+' preview must not load ads');
    }
    await assert.rejects(access(join(dist,'sitemap.xml')));
   }finally{await rm(tmp,{recursive:true,force:true})}

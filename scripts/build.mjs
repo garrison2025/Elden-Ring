@@ -3,7 +3,6 @@ import path from 'node:path';
 import {injectToolNavigation} from './navigation.mjs';
 import {injectToolFinder} from './tool-finder.mjs';
 import {refineWorkspace} from './workspace-refinement.mjs';
-import {injectAdConsent} from './ad-consent-markup.mjs';
 import {enrichGeoMetadata,addTaskLinks,writeGeoAssets,canonicalizePresetLinks} from './geo-release.mjs';
 import {injectContactFooter} from './site-contact.mjs';
 import {injectReviewedSeo,SEO_PAGE_INTENT} from './seo-reviewed-metadata.mjs';
@@ -174,11 +173,6 @@ for(const file of htmlPages){
  html=refineWorkspace(html,uri);
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
- // Social Bar runs only on reviewed public pages of the real Cloudflare production build.
- // Keep privacy, developer workspaces and preview builds free of advertising.
- if(productionDeployment&&indexable&&uri!=='privacy'){
-  html=injectAdConsent(html);
- }
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
