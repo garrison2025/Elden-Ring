@@ -10,6 +10,8 @@ import {HUB_ROUTES} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
 const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|id=["']ad-(?:allow|decline|preferences)["']/i;
 const origin='https://eldenringcalculator.com';
+const adsenseTag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1528586776567779" crossorigin="anonymous"></script>';
+const adsenseScriptUrl='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
 const allRoutes=[...routes,...Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)];
 const routePath=s=>s?'/'+s+'/':'/';
@@ -131,13 +133,16 @@ export async function auditSearchBuild(directory='dist'){
     !notFound.includes('<meta name="theme-color" content="#0D1015">')||
     /<link[^>]+rel="canonical"/i.test(notFound))
   throw Error('[SEO AUDIT] Custom 404 page could be indexed or misrepresented');
+ const authorizedSellers=(await load('ads.txt')).split(/\r?\n/).map(line=>line.trim());
+ if(authorizedSellers.filter(line=>line==='google.com, pub-1528586776567779, DIRECT, f08c47fec0942fa0').length!==1)
+  throw Error('[SEO AUDIT] Missing or duplicate AdSense ads.txt record');
  const home=await load('index.html');
  // The homepage is a crawlable, content-first tool directory, not a
  // calculator screen. Loading app.mjs here would parse every calculator's
  // build/weapon dependency graph without any corresponding home controls.
- // Allow static JSON-LD and the inline production ad tag without loading app modules.
+ // Allow static JSON-LD and the approved production ad tags without loading app modules.
  if(retiredAdvertising.test(notFound)||await exists('assets/ad-consent.js'))throw Error('[SEO AUDIT] Retired ad integration found');
- if(/<script\b[^>]*\bsrc\s*=/.test(home)||
+ if(/<script\b[^>]*\bsrc\s*=/.test(home.replace(adsenseTag,''))||
     /<script\b[^>]*type=["']module["']/i.test(home)||
     /<link\b[^>]*rel=["']modulepreload["']/i.test(home))
   throw Error('[SEO AUDIT] Homepage loads unused executable JS/module preloads');
@@ -201,6 +206,10 @@ export async function auditSearchBuild(directory='dist'){
   if(monetagLoads.length!==(adExpected?1:0)||
      (adExpected&&!html.includes("<head><script>(function(s){s.dataset.zone='12446692',s.src='https://al5sm.com/tag.min.js'")))
    throw Error('[SEO AUDIT] Incorrect Monetag installation: '+routePath(slug));
+  const adsenseLoads=html.split(adsenseScriptUrl).length-1;
+  const head=html.slice(html.indexOf('<head>'),html.indexOf('</head>'));
+  if(adsenseLoads!==(adExpected?1:0)||(adExpected&&!head.includes(adsenseTag)))
+   throw Error('[SEO AUDIT] Incorrect AdSense installation: '+routePath(slug));
   if(released&&expected.includes(routePath(slug))){
    if(!html.includes('property="og:image"')||!html.includes('"@id":"'+origin+'/#operator"'))throw Error('[SEO AUDIT] Missing brand/OG evidence: '+slug);
   }
