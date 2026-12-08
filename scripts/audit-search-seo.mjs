@@ -26,6 +26,7 @@ export async function auditSearchBuild(directory='dist'){
  const exists=async p=>{try{await access(path.join(root,p));return true}catch{return false}};
  const info=JSON.parse(await load('deployment-info.json'));
  const released=!info.researchNoindex;
+ const production=info.releaseMode==='cloudflare-main-reviewed-routes';
  const expected=allRoutes.filter(slug=>!NONINDEX_RESEARCH_ROUTES.includes(slug)).map(routePath).sort();
  const result={releaseMode:released?'full-reviewed-routes':'preview-noindex',
   reviewedPages:[],researchIndexedPages:[],researchWithheldPages:[],internalLinks:0,verifiedFragments:0,unindexedLinks:0,
@@ -134,7 +135,7 @@ export async function auditSearchBuild(directory='dist'){
  // The homepage is a crawlable, content-first tool directory, not a
  // calculator screen. Loading app.mjs here would parse every calculator's
  // build/weapon dependency graph without any corresponding home controls.
- // Allow static JSON-LD but reject executable script entries in the index.
+ // Allow static JSON-LD and the inline production ad tag without loading app modules.
  if(retiredAdvertising.test(notFound)||await exists('assets/ad-consent.js'))throw Error('[SEO AUDIT] Retired ad integration found');
  if(/<script\b[^>]*\bsrc\s*=/.test(home)||
     /<script\b[^>]*type=["']module["']/i.test(home)||
@@ -195,6 +196,11 @@ export async function auditSearchBuild(directory='dist'){
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
   if(retiredAdvertising.test(html))throw Error('[SEO AUDIT] Retired ad integration found: '+slug);
+  const adExpected=production&&slug!=='privacy'&&expected.includes(routePath(slug));
+  const monetagLoads=[...html.matchAll(/https:\/\/al5sm\.com\/tag\.min\.js/g)];
+  if(monetagLoads.length!==(adExpected?1:0)||
+     (adExpected&&!html.includes("<head><script>(function(s){s.dataset.zone='12446692',s.src='https://al5sm.com/tag.min.js'")))
+   throw Error('[SEO AUDIT] Incorrect Monetag installation: '+routePath(slug));
   if(released&&expected.includes(routePath(slug))){
    if(!html.includes('property="og:image"')||!html.includes('"@id":"'+origin+'/#operator"'))throw Error('[SEO AUDIT] Missing brand/OG evidence: '+slug);
   }
