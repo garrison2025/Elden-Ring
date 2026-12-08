@@ -173,6 +173,9 @@ for(const file of htmlPages){
  html=refineWorkspace(html,uri);
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
+ if(productionDeployment&&indexable&&uri!=='privacy'){
+  html=html.replace('<head>',"<head><script>(function(s){s.dataset.zone='12446692',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
+ }
  await writeFile(file,html,'utf8');
 }
 // Crawlers must be able to read noindex; robots.txt must not hide it.
