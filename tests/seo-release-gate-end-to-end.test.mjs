@@ -9,7 +9,8 @@ import {NONINDEX_RESEARCH_ROUTES} from '../scripts/seo-index-policy.mjs';
 const ROUTES=Object.freeze(["","about","armor-optimizer","armor","build-planner","builds","class-optimizer","damage-calculator","equip-load-calculator","game-evidence-queue","great-runes","level-rune-calculator","privacy","respec-planner","soft-caps","spell-calculator","spell-scaling-calculator","spells","stat-calculator","talismans","updates","validation-status","weapon-ar-calculator","weapon-ar-lab","weapon-ar-validation","weapon-compare","weapon-data-workbench","weapon-database","weapon-requirements","weapon-source-review","weapon-upgrade-calculator","weapons"]);
 const INDEXED=ROUTES.filter(slug=>!NONINDEX_RESEARCH_ROUTES.includes(slug));
 const site='https://elden-test.example.org';
-const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|id=["']ad-(?:allow|decline|preferences)["']/i;
+const retiredAdvertising=/ad-consent\.js|bauval\.org|al5sm\.com|12446692|id=["']ad-(?:allow|decline|preferences)["']/i;
+const socialBarTag='<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script>';
 const url=s=>s?'/'+s+'/':'/';
 async function fixture(approved,cloudflareBranch=''){
  const tmp=await mkdtemp(join(tmpdir(),'elden-all-index-'));
@@ -80,7 +81,10 @@ test('Cloudflare main indexes only 29 reviewed destinations without manual flag'
   assert.ok(sitemap.includes('https://eldenringcalculator.com/weapon-compare/'));
   for(const slug of ROUTES){
    const html=await readFile(join(dist,slug?slug+'/index.html':'index.html'),'utf8');
-   assert.doesNotMatch(html,retiredAdvertising,slug+' must not include retired advertising');
+   const socialBarExpected=INDEXED.includes(slug)&&slug!=='privacy';
+   assert.equal(html.split(socialBarTag).length-1,socialBarExpected?1:0,slug+' Social Bar count');
+   if(socialBarExpected)assert.ok(html.includes(socialBarTag+'</body>'),slug+' Social Bar placement');
+   assert.doesNotMatch(html.replace(socialBarTag,''),retiredAdvertising,slug+' must not include retired advertising');
   }
   assert.doesNotMatch(await readFile(join(dist,'404.html'),'utf8'),retiredAdvertising);
   await assert.rejects(readFile(join(dist,'assets/ad-consent.js'),'utf8'),{code:'ENOENT'});
