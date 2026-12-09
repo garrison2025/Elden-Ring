@@ -174,7 +174,6 @@ for(const file of htmlPages){
  // Always display the verified support address; leave all index gates intact.
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
  if(productionDeployment&&indexable&&uri!=='privacy'){
-  html=html.replace('<head>',"<head><script>(function(s){s.dataset.zone='12446692',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>");
   html=html.replace('</head>','<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1528586776567779" crossorigin="anonymous"></script></head>');
  }
  await writeFile(file,html,'utf8');
