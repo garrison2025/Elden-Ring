@@ -175,6 +175,7 @@ for(const file of htmlPages){
  html=injectContactFooter(html,{required:Object.hasOwn(SEO_PAGE_INTENT,uri)});
  if(productionDeployment&&indexable&&uri!=='privacy'){
   html=html.replace('</head>','<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1528586776567779" crossorigin="anonymous"></script></head>');
+  html=html.replace('</body>','<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script></body>');
  }
  await writeFile(file,html,'utf8');
 }
