@@ -8,9 +8,10 @@ import {fileURLToPath} from 'node:url';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
 import {HUB_ROUTES} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
-const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|al5sm\.com|12446692|id=["']ad-(?:allow|decline|preferences)["']/i;
+const retiredAdvertising=/ad-consent\.js|bauval\.org|al5sm\.com|12446692|id=["']ad-(?:allow|decline|preferences)["']/i;
 const origin='https://eldenringcalculator.com';
 const adsenseTag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1528586776567779" crossorigin="anonymous"></script>';
+const socialBarTag='<script data-cfasync="false" src="https://bauval.org/14/c68d609480dba21463d833ed1ad8cca6"></script>';
 const adsenseScriptUrl='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
 const routes=['','about','build-planner','class-optimizer','equip-load-calculator','level-rune-calculator','privacy','respec-planner','soft-caps','weapon-upgrade-calculator','weapon-requirements'];
 const allRoutes=[...routes,...Object.keys(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS)];
@@ -142,7 +143,7 @@ export async function auditSearchBuild(directory='dist'){
  // build/weapon dependency graph without any corresponding home controls.
  // Allow static JSON-LD and the approved production ad tags without loading app modules.
  if(retiredAdvertising.test(notFound)||await exists('assets/ad-consent.js'))throw Error('[SEO AUDIT] Retired ad integration found');
- if(/<script\b[^>]*\bsrc\s*=/.test(home.replace(adsenseTag,''))||
+ if(/<script\b[^>]*\bsrc\s*=/.test(home.replace(adsenseTag,'').replace(socialBarTag,''))||
     /<script\b[^>]*type=["']module["']/i.test(home)||
     /<link\b[^>]*rel=["']modulepreload["']/i.test(home))
   throw Error('[SEO AUDIT] Homepage loads unused executable JS/module preloads');
@@ -200,8 +201,12 @@ export async function auditSearchBuild(directory='dist'){
   const htmlFile=(slug?slug+'/':'')+'index.html';
   if(!await exists(htmlFile))continue;
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
-  if(retiredAdvertising.test(html))throw Error('[SEO AUDIT] Retired ad integration found: '+slug);
   const adExpected=production&&slug!=='privacy'&&expected.includes(routePath(slug));
+  if(retiredAdvertising.test(html.replace(socialBarTag,'')))
+   throw Error('[SEO AUDIT] Retired ad integration found: '+slug);
+  const socialBarLoads=html.split(socialBarTag).length-1;
+  if(socialBarLoads!==(adExpected?1:0)||(adExpected&&!html.includes(socialBarTag+'</body>')))
+   throw Error('[SEO AUDIT] Incorrect Social Bar installation: '+routePath(slug));
   const adsenseLoads=html.split(adsenseScriptUrl).length-1;
   const head=html.slice(html.indexOf('<head>'),html.indexOf('</head>'));
   if(adsenseLoads!==(adExpected?1:0)||(adExpected&&!head.includes(adsenseTag)))
