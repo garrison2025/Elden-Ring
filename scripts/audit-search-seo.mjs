@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {PUBLIC_RESEARCH_PAGE_DESCRIPTIONS} from './seo-public-research.mjs';
 import {HUB_ROUTES} from './keyword-hubs.mjs';
 import {NONINDEX_RESEARCH_ROUTES} from './seo-index-policy.mjs';
-const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|id=["']ad-(?:allow|decline|preferences)["']/i;
+const retiredAdvertising=/ad-consent\.js|bauval\.org|Adsterra|al5sm\.com|12446692|id=["']ad-(?:allow|decline|preferences)["']/i;
 const origin='https://eldenringcalculator.com';
 const adsenseTag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1528586776567779" crossorigin="anonymous"></script>';
 const adsenseScriptUrl='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
@@ -202,10 +202,6 @@ export async function auditSearchBuild(directory='dist'){
   const html=await load(htmlFile),base=new URL(routePath(slug),origin);
   if(retiredAdvertising.test(html))throw Error('[SEO AUDIT] Retired ad integration found: '+slug);
   const adExpected=production&&slug!=='privacy'&&expected.includes(routePath(slug));
-  const monetagLoads=[...html.matchAll(/https:\/\/al5sm\.com\/tag\.min\.js/g)];
-  if(monetagLoads.length!==(adExpected?1:0)||
-     (adExpected&&!html.includes("<head><script>(function(s){s.dataset.zone='12446692',s.src='https://al5sm.com/tag.min.js'")))
-   throw Error('[SEO AUDIT] Incorrect Monetag installation: '+routePath(slug));
   const adsenseLoads=html.split(adsenseScriptUrl).length-1;
   const head=html.slice(html.indexOf('<head>'),html.indexOf('</head>'));
   if(adsenseLoads!==(adExpected?1:0)||(adExpected&&!head.includes(adsenseTag)))
