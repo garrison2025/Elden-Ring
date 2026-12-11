@@ -569,19 +569,19 @@ body[data-page="home"] .hero-inner h1 em{text-shadow:0 10px 35px rgba(205,150,73
 body[data-page="home"] .hero-visual{pointer-events:none}
 body[data-page="home"] .hero-ring{backface-visibility:hidden}
 body[data-page="home"] .hero-ring.ring-outer{
- animation:ui-orbit-outer 36s linear infinite;
+ animation:ui-orbit-outer 4s ease-out 1 both;
  border-color:rgba(228,190,119,.53);
  box-shadow:0 0 0 25px rgba(234,192,122,.04),0 0 0 61px rgba(234,192,122,.025);
 }
-body[data-page="home"] .hero-ring.ring-inner{animation:ui-orbit-inner 48s linear infinite}
+body[data-page="home"] .hero-ring.ring-inner{animation:ui-orbit-inner 4s ease-out 1 both}
 body[data-page="home"] .hero-ring.ring-outer:after{
  content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;
  transform:translateX(-50%);border-radius:50%;background:#f6d69b;
  box-shadow:0 0 0 5px rgba(224,180,109,.12),0 0 14px rgba(246,214,155,.24);
 }
 body[data-page="home"] .hero-point{border-color:rgba(232,195,126,.46);background:rgba(22,32,36,.95)}
-@keyframes ui-orbit-outer{from{transform:rotate(-16deg)}to{transform:rotate(344deg)}}
-@keyframes ui-orbit-inner{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes ui-orbit-outer{from{transform:rotate(-48deg)}to{transform:rotate(-16deg)}}
+@keyframes ui-orbit-inner{from{transform:rotate(14deg)}to{transform:rotate(-16deg)}}
 /* One visual grammar for reviewed and exploratory tool cards. */
 body[data-page="home"] .tool-card{
  border:1px solid #3a4947;border-radius:15px;
