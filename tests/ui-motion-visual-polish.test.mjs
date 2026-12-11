@@ -50,3 +50,12 @@ test('visual module does not participate in math, stored state, URLs or network 
  assert.match(core,/export function runeRange\(start,target\)/);
  assert.match(core,/export function loadTier\(weight,maxWeight\)/);
 });
+
+test('decorative hero rings settle within four seconds instead of looping',()=>{
+ for(const name of ['outer','inner']){
+  const declarations=[...css.matchAll(new RegExp('animation:\\s*ui-orbit-'+name+'\\s+([^;}]*)','g'))].map(x=>x[1].trim());
+  assert.deepEqual(declarations,['4s ease-out 1 both']);
+ }
+ assert.match(css,/@keyframes ui-orbit-outer\{[^]*?to\{transform:rotate\(-16deg\)\}\}/);
+ assert.match(css,/@keyframes ui-orbit-inner\{[^]*?to\{transform:rotate\(-16deg\)\}\}/);
+});
