@@ -1,8 +1,20 @@
 name: Mobile Web Vitals local lab
 on:
   push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'monitoring/**'
+      - 'package.json'
+      - 'docs/geo/**'
+      - '.github/workflows/seo-mobile-lab.yml'
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: elden-seo-mobile-lab-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   mobile-lab:
     runs-on: ubuntu-latest

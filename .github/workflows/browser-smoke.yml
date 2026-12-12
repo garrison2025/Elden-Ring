@@ -1,8 +1,20 @@
 name: Build-to-Smithing browser smoke
 on:
   push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'monitoring/**'
+      - 'package.json'
+      - 'docs/geo/**'
+      - '.github/workflows/browser-smoke.yml'
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: elden-browser-smoke-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
