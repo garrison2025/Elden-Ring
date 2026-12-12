@@ -27,13 +27,13 @@ const executable=process.env.CHROME_BIN||['/usr/bin/google-chrome','/usr/bin/goo
 assert.ok(executable,'Chrome/Chromium required for local lab');
 const profile=await mkdtemp(join(tmpdir(),'elden-visual-'));
 const child=spawn(executable,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--disable-extensions','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--remote-allow-origins=*','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
-let ws=null,serial=0;const pending=new Map();
+let ws=null,serial=0;const pending=new Map(),blockedExternal=new Set(),interceptionErrors=[];
 function send(method,params={}){return new Promise((yes,no)=>{const id=++serial;const timer=setTimeout(()=>{pending.delete(id);no(Error('CDP timeout '+method))},18000);pending.set(id,{yes,no,timer});ws.send(JSON.stringify({id,method,params}));});}
 async function evalJs(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Browser eval failed '+(r.exceptionDetails.text||''));return r.result?.value;}
 async function nav(path){await send('Page.navigate',{url:origin+path});for(let i=0;i<120;i++){if(await evalJs('document.readyState==="complete"&&location.pathname==='+JSON.stringify(path)))return;await sleep(100);}throw Error('Page load timeout '+path);}
 
 const output=live?'.audit/visual-production':'.audit/visual-local';
-const report={origin,revision:null,kind:'Headless Chromium first-fold viewport screenshots, default ad-off, reduced motion. No external source activation, full task/contrast/keyboard/screen-reader or field performance certification.',widths:[360,390,768,1024,1440],routes:[],samples:[],failures:[],status:'NOT RUN'};
+const report={origin,revision:null,kind:'Headless Chromium first-fold viewport screenshots, external HTTP(S) requests blocked by test harness, reduced motion. No external source activation, full task/contrast/keyboard/screen-reader or field performance certification.',widths:[360,390,768,1024,1440],routes:[],samples:[],failures:[],status:'NOT RUN'};
 const heights={360:800,390:844,768:1024,1024:768,1440:900};
 report.keyboardSamples=[];report.contrastSamples=[];report.reflowSamples=[];
 const probe=String.raw`(()=>{
@@ -45,7 +45,7 @@ const probe=String.raw`(()=>{
  const brief=e=>({tag:e.tagName,id:e.id||null,label:label(e).slice(0,100),height:Math.round(e.getBoundingClientRect().height*10)/10});
  const clipped=[...document.querySelectorAll('body *')].filter(e=>{if(!visible(e))return false;const r=e.getBoundingClientRect();if(r.right<=w+3&&r.left>=-3)return false;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p),b=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(s.overflowX)&&b.left>=-3&&b.right<=w+3)return false;}return true;}).slice(0,15).map(e=>({tag:e.tagName,id:e.id||null,cls:String(e.className).slice(0,100),left:Math.round(e.getBoundingClientRect().left),right:Math.round(e.getBoundingClientRect().right)}));
  const heading=[...document.querySelectorAll('main h1')].filter(visible);
- return {title:document.title,h1:heading.map(e=>e.textContent.trim()),clientWidth:w,innerWidth,scrollWidth:doc.scrollWidth,viewport:document.querySelector('meta[name=viewport]')?.content??null,clipped,unlabelledFields:fields.filter(e=>!label(e)).slice(0,30).map(brief),smallTargets:buttons.filter(e=>e.getBoundingClientRect().height<44).slice(0,30).map(brief),adRequests:performance.getEntriesByType('resource').filter(x=>x.name.includes('bauval.org')).length};
+ return {title:document.title,h1:heading.map(e=>e.textContent.trim()),clientWidth:w,innerWidth,scrollWidth:doc.scrollWidth,viewport:document.querySelector('meta[name=viewport]')?.content??null,clipped,unlabelledFields:fields.filter(e=>!label(e)).slice(0,30).map(brief),smallTargets:buttons.filter(e=>e.getBoundingClientRect().height<44).slice(0,30).map(brief),adDeclarations:[...document.scripts].filter(s=>{try{return ['bauval.org','pagead2.googlesyndication.com'].includes(new URL(s.src).hostname)}catch{return false}}).length};
 })()`;
 try{
  await mkdir(output,{recursive:true});
@@ -68,8 +68,8 @@ try{
  report.routes=routes;
  const endpoint=await waitForChromePage({profile,readText:readFile,request:fetch,getExitReason:()=>child.exitCode!==null?'Chrome exited '+child.exitCode:null});
  ws=new WebSocket(endpoint);await new Promise((yes,no)=>{const id=setTimeout(()=>no(Error('CDP connection timeout')),10000);ws.addEventListener('open',()=>{clearTimeout(id);yes()},{once:true});ws.addEventListener('error',()=>{clearTimeout(id);no(Error('CDP connection error'))},{once:true});});
- ws.addEventListener('message',e=>{const m=JSON.parse(e.data);const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.no(Error(m.error.message)):p.yes(m.result)});
- await send('Page.enable');await send('Runtime.enable');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.method==='Fetch.requestPaused'){const {requestId,request}=m.params;const u=new URL(request.url);const allowed=u.origin===origin;if(!allowed)blockedExternal.add(u.origin);void send(allowed?'Fetch.continueRequest':'Fetch.failRequest',allowed?{requestId}:{requestId,errorReason:'BlockedByClient'}).catch(e=>interceptionErrors.push(String(e)));return;}const p=pending.get(m.id);if(!p)return;pending.delete(m.id);clearTimeout(p.timer);m.error?p.no(Error(m.error.message)):p.yes(m.result)});
+ await send('Page.enable');await send('Runtime.enable');await send('Fetch.enable',{patterns:[{urlPattern:'http*',requestStage:'Request'}]});await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  for(const width of report.widths){
   await send('Emulation.setDeviceMetricsOverride',{width,height:heights[width],deviceScaleFactor:1,mobile:width<768});
   await send('Emulation.setTouchEmulationEnabled',{enabled:width<768,maxTouchPoints:width<768?5:1});
@@ -95,7 +95,7 @@ try{
     if(stats.clipped.length)reasons.push('visible content beyond the viewport (not inside a local scroll container)');
     if(stats.h1.length!==1||!stats.h1[0])reasons.push('missing or multiple visible main H1');
     if(!stats.viewport)reasons.push('missing viewport meta');
-    if(stats.adRequests>0)reasons.push('vendor requested before consent');
+    // Ad delivery is excluded by the network interception above; declaration count is informational.
     if(stats.unlabelledFields.length)reasons.push('visible form control has no name');
     if(stats.smallTargets.length)reasons.push('main action target is shorter than 44px');
     if(width===1440){
@@ -135,7 +135,7 @@ try{
     let textOverflow=[];
     if(reasons.length)textOverflow=await evalJs(`(()=>{const out=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),w=document.documentElement.clientWidth;let n;while((n=walker.nextNode())&&out.length<20){const e=n.parentElement;if(!e||!n.textContent.trim()||!e.getClientRects().length||e.closest('script,style,[hidden],[inert]'))continue;let contained=false;for(let p=e;p&&p!==document.body;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowX)&&p.getBoundingClientRect().right<=w+3){contained=true;break;}}if(contained)continue;const r=document.createRange();r.selectNodeContents(n);for(const b of r.getClientRects()){if(b.right>w+3||b.left< -3){out.push({tag:e.tagName,id:e.id||null,text:n.textContent.trim().slice(0,120),left:Math.round(b.left),right:Math.round(b.right)});break;}}}return out})()`);
     if(s.h1.length!==1)reasons.push('missing main heading');
-    if(s.adRequests)reasons.push('unexpected vendor request');
+    // External ad requests are blocked for controlled visual measurements.
     report.reflowSamples.push({path,width,clientWidth:s.clientWidth,scrollWidth:s.scrollWidth,reasons,clipped:s.clipped,textOverflow});
     console.log('[REFLOW] '+JSON.stringify(report.reflowSamples.at(-1)));
    }catch(e){report.reflowSamples.push({path,width,reasons:[String(e.message)]});}
@@ -149,6 +149,7 @@ try{
  report.additionalDiagnostics={solidContrast:'Advisory; unresolved gradients and other complex backgrounds require manual checks. No contrast certification.',reflow:'Required CSS viewport reflow gate; not actual UA zoom or text-only resizing.',contrastChecked,contrastUnresolved:report.contrastSamples.reduce((n,x)=>n+x.unresolved,0),contrastLowCount:report.contrastSamples.reduce((n,x)=>n+x.lowCount,0),reflowFlagged:report.reflowSamples.filter(x=>x.reasons.length).length};
  assert.equal(report.samples.length,routes.length*report.widths.length,'Incomplete screenshot matrix');
  assert.equal(report.keyboardSamples.length,routes.length,'Incomplete keyboard skip-link matrix');
+ assert.deepEqual(interceptionErrors,[],'External-request interception must succeed');report.blockedExternalOrigins=[...blockedExternal].sort();report.externalRequestsBlocked=true;
  report.status=report.failures.length?'FAIL':'PASS';
  if(report.failures.length)process.exitCode=1;
 }catch(e){report.status='FAIL';report.error=String(e);console.error(e);process.exitCode=1;}

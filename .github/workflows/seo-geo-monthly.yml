@@ -38,11 +38,11 @@ jobs:
         env:
           EXPECTED_REVISION: ${{ github.event_name == 'push' && github.sha || '' }}
         run: node scripts/audit-production-geo.mjs
-      - name: Live mobile lab without generating ad impressions
+      - name: Live mobile lab with external requests blocked
         env:
           AUDIT_LIVE_ORIGIN: https://eldenringcalculator.com
         run: node scripts/audit-mobile-vitals.mjs
-      - name: Live all-route screenshot and viewport gate
+      - name: Live all-route screenshot and viewport diagnostics (external requests blocked)
         env:
           AUDIT_LIVE_ORIGIN: https://eldenringcalculator.com
           EXPECTED_REVISION: ${{ github.event_name == 'push' && github.sha || '' }}
