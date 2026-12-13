@@ -47,12 +47,22 @@ jobs:
           AUDIT_LIVE_ORIGIN: https://eldenringcalculator.com
           EXPECTED_REVISION: ${{ github.event_name == 'push' && github.sha || '' }}
         run: node scripts/audit-visual-matrix.mjs
+      - name: Compare accepted SEO evidence (advisory)
+        if: always()
+        run: |
+          if [ -f tests/seo-baseline.live.json ] && [ -f .audit/seo-live.json ]; then
+            python3 tools/seo_drift.py --baseline tests/seo-baseline.live.json --current .audit/seo-live.json --output .audit/seo-drift.json || echo '::warning::SEO drift comparison unavailable'
+          else
+            echo 'SEO drift NOT_RUN: no accepted baseline or current evidence'
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: production-geo-evidence
           path: |
             .audit/production-geo.json
+            .audit/seo-live.json
+            .audit/seo-drift.json
             .audit/live-mobile-vitals-lab.json
             .audit/visual-production/
           if-no-files-found: warn
