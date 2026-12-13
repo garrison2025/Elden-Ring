@@ -1,0 +1,395 @@
+{
+  "kind": "seo-live",
+  "production": "https://eldenringcalculator.com",
+  "status": "PASS",
+  "revision": "966851e3ba98b05a75f1325d193bcb796785b9ec",
+  "scope": "Existing ordinary-UA production observations only; not verified bot access or indexation",
+  "pages": [
+    {
+      "route": "/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/",
+      "canonical": [
+        "https://eldenringcalculator.com/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Calculators – Build, Rune & Equip Load Tools",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/about/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/about/",
+      "canonical": [
+        "https://eldenringcalculator.com/about/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "About Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/armor-optimizer/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/armor-optimizer/",
+      "canonical": [
+        "https://eldenringcalculator.com/armor-optimizer/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Custom Armor Optimizer | Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/armor/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/armor/",
+      "canonical": [
+        "https://eldenringcalculator.com/armor/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Armor Sets – Search Weight &amp; Poise",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/build-planner/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/build-planner/",
+      "canonical": [
+        "https://eldenringcalculator.com/build-planner/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Build Calculator &amp; Character Planner",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/builds/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/builds/",
+      "canonical": [
+        "https://eldenringcalculator.com/builds/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Builds – Strength, Faith &amp; Level Plans",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/class-optimizer/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/class-optimizer/",
+      "canonical": [
+        "https://eldenringcalculator.com/class-optimizer/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Starting Class Calculator &amp; Optimizer",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/damage-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/damage-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/damage-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Damage Calculator – Defense, Negation & DPS",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/equip-load-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/equip-load-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/equip-load-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Equip Load Calculator – Roll Thresholds",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/great-runes/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/great-runes/",
+      "canonical": [
+        "https://eldenringcalculator.com/great-runes/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Great Runes – Effects &amp; Godrick Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/level-rune-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/level-rune-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/level-rune-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Level &amp; Rune Calculator – Costs by Level",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/privacy/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/privacy/",
+      "canonical": [
+        "https://eldenringcalculator.com/privacy/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Privacy Policy | Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/respec-planner/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/respec-planner/",
+      "canonical": [
+        "https://eldenringcalculator.com/respec-planner/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Respec Calculator – Reallocate Stats",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/soft-caps/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/soft-caps/",
+      "canonical": [
+        "https://eldenringcalculator.com/soft-caps/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Soft Caps – All Stat Breakpoints",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/spell-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/spell-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/spell-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Spell Calculator | Tarnished v1.17 Independent Model",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/spell-scaling-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/spell-scaling-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/spell-scaling-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Seal Calculator – Compare Incant Scaling",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/spells/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/spells/",
+      "canonical": [
+        "https://eldenringcalculator.com/spells/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Spells &amp; Incantations – FP Reference",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/stat-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/stat-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/stat-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Stat Calculator – HP, FP, Stamina &amp; Load",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/talismans/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/talismans/",
+      "canonical": [
+        "https://eldenringcalculator.com/talismans/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Talismans – Stat Bonus &amp; Load Guide",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/updates/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/updates/",
+      "canonical": [
+        "https://eldenringcalculator.com/updates/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Recent Updates &amp; Changelog | Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/validation-status/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/validation-status/",
+      "canonical": [
+        "https://eldenringcalculator.com/validation-status/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Calculator Accuracy &amp; Data Status | Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-ar-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-ar-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-ar-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapon AR Calculator – Upgrades &amp; Scaling",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-compare/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-compare/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-compare/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapon Comparison Table – 2–4 Builds | Elden Ring Calculator",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-data-workbench/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-data-workbench/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-data-workbench/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Advanced Weapon Data Explorer: Affinities &amp; Upgrades",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-database/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-database/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-database/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapon Database | Base Stats & Requirements",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-requirements/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-requirements/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-requirements/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapon Requirements Calculator – 1H &amp; 2H STR",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-source-review/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-source-review/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-source-review/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapon Sources: 72 +0 References &amp; Conflicts",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapon-upgrade-calculator/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapon-upgrade-calculator/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapon-upgrade-calculator/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Smithing Stone Calculator – Regular &amp; Somber",
+      "sitemap_listed": true
+    },
+    {
+      "route": "/weapons/",
+      "http_status": 200,
+      "final_url": "https://eldenringcalculator.com/weapons/",
+      "canonical": [
+        "https://eldenringcalculator.com/weapons/"
+      ],
+      "robots_meta": [
+        "index,follow"
+      ],
+      "title": "Elden Ring Weapons – Browse Categories &amp; Requirements",
+      "sitemap_listed": true
+    }
+  ],
+  "provenance": {
+    "run_id": 49069329797,
+    "artifact_id": 16657775289,
+    "artifact_entry": "seo-live.json",
+    "source_sha256": "00409f62772fd5dfd36959d49f4ceee533bc302e2117a9d47688e002e9f5a04e",
+    "workflow_checkout_commit": "966851e3ba98b05a75f1325d193bcb796785b9ec",
+    "source_url": "https://github.com/garrison2025/Elden-Ring/actions/runs/49069329797",
+    "pages_checksum_fnv1a_utf16": "c2813e51"
+  }
+}
