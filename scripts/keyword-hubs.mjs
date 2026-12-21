@@ -1,3 +1,4 @@
+import {renderDecision} from '../public/src/gear-decisions.mjs';
 /**
  * Original keyword-intent hubs built from EXISTING trusted site data only.
  * No copied editorial descriptions, unlicensed game assets or made-up values.
@@ -280,7 +281,8 @@ const extras=[['weapons','Weapons'],['armor','Armor'],['talismans','Talismans'],
 export function renderKeywordHub(slug,catalog){
  if(!HUB_ROUTES.includes(slug))throw Error('Unregistered keyword hub '+slug);
  const m=target[slug],prefix='../',body=generators[slug](catalog);
- const related=extras.filter(([n])=>n!==slug).map(([n,label])=>link('../'+n+'/',label)).join(' · ');
+ const shortcut={weapons:'Check swap weight',armor:'Check Poise after a swap',talismans:'Compare HP and damage reduction',spells:'Budget a spell combo'}[slug]
+ const related=(shortcut?'<a href="#decision">'+shortcut+'</a> · ':'')+extras.filter(([n])=>n!==slug).map(([n,label])=>link('../'+n+'/',label)).join(' · ');
  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
  '<title>'+e(m.title)+'</title>'+
  '<meta name="description" content="'+e(m.lead)+'">'+
@@ -292,7 +294,7 @@ export function renderKeywordHub(slug,catalog){
  '<nav class="nav" aria-label="Main navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../weapon-database/">Weapons</a><a href="../class-optimizer/">Class Optimizer</a><a href="../level-rune-calculator/">Rune Calculator</a></nav><details class="mobile-menu"><summary aria-label="Open mobile navigation">Menu ☰</summary><nav aria-label="Mobile navigation"><a href="../">Tools</a><a href="../build-planner/">Build Planner</a><a href="../weapons/">Weapons</a><a href="../spells/">Spells</a></nav></details>'+
  '<a class="header-status" href="../validation-status/"><span class="status-dot"></span> Accuracy record</a></div></header>'+
  '<main class="container hub-page"><nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../">Elden Ring Calculator</a></li><li aria-current="page">'+e(m.title)+'</li></ol></nav><section class="hero hub-hero"><div class="eyebrow">Source-attributed Elden Ring reference · browser-only</div><h1>'+e(m.h1)+'</h1><p>'+e(m.lead)+'</p><span class="pill">'+e(m.badge)+'</span></section>'+
- '<nav class="hub-anchor" aria-label="Related topic references">'+related+'</nav>'+body+(intentGuides[slug]?.()||'')+caveat+
+ '<nav class="hub-anchor" aria-label="Related topic references">'+related+'</nav>'+body+renderDecision(slug)+(intentGuides[slug]?.()||'')+caveat+
  '<section class="panel hub-panel hub-footer-links"><h2>Next: use the right dedicated calculator</h2><p>'+link('../build-planner/','Build Calculator')+' · '+link('../weapon-database/','Weapon Database')+' · '+link('../armor-optimizer/','Armor Optimizer')+' · '+link('../equip-load-calculator/','Equip Load')+' · '+link('../validation-status/','Accuracy & Sources')+'</p></section></main>'+
  '<footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ ELDEN RING CALCULATOR</a><p>Unofficial fan-made reference. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy &amp; sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>'+
  '<script type="module" src="../src/keyword-hubs-client.mjs"></script></body></html>';
