@@ -216,7 +216,7 @@ export async function auditSearchBuild(directory='dist'){
   }
   if(Object.hasOwn(PUBLIC_RESEARCH_PAGE_DESCRIPTIONS,slug)){
    if(HUB_ROUTES.includes(slug)){
-    const hubCss=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/keyword-hubs\.css">/g)];
+    const hubCss=[...html.matchAll(/<link\s+rel="stylesheet"\s+href="\.\.\/assets\/keyword-hubs\.css(?:\?v=[a-f0-9]{7,40})?">/g)];
     if(hubCss.length!==1||html.includes('research-tools.css'))
      throw Error('[SEO AUDIT] New search hub lost its dedicated stylesheet or imported unrelated research CSS: '+slug);
    }else{
