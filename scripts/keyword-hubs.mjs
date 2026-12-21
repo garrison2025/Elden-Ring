@@ -301,7 +301,7 @@ export function renderKeywordHub(slug,catalog){
  '<title>'+e(m.title)+'</title>'+
  '<meta name="description" content="'+e(m.lead)+'">'+
  '<link rel="icon" type="image/svg+xml" href="../favicon.svg">'+
- '<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/keyword-hubs.css"></head>'+
+ '<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/keyword-hubs.css?v=a8a1b3c"></head>'+
  '<body data-page="hub-'+e(slug)+'">'+
  '<header class="site-header"><div class="container header-inner">'+
  '<a class="brand" href="../" aria-label="Elden Ring Calculator homepage"><span class="brand-mark" aria-hidden="true">✧</span><span><span class="brand-name">ELDEN RING <span class="gold">CALCULATOR</span></span></span></a>'+
