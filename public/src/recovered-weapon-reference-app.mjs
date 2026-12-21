@@ -3,14 +3,17 @@ import {validateRecoveredSourceReferences} from './recovered-weapon-reference.mj
 const byId=id=>document.getElementById(id);
 const make=(tag,value)=>{const x=document.createElement(tag);if(value!==undefined)x.textContent=String(value);return x;};
 const status=byId('ref72-status'),tbody=byId('ref72-rows'),search=byId('ref72-search');
+const conflicts=byId('ref72-disputed'),reset=byId('ref72-reset'),count=byId('ref72-count');
+const labels=Array.from(tbody.closest('table').querySelectorAll('thead th'),th=>th.textContent);
 let records=[];
 function render(){
  const term=search.value.trim().toLocaleLowerCase();
- const filtered=records.filter(x=>!term||(x.name+' '+x.category).toLocaleLowerCase().includes(term));
+ const filtered=records.filter(x=>(!conflicts.checked||x.disputedFields.length>0)&&(!term||(x.name+' '+x.category).toLocaleLowerCase().includes(term)));
+ count.textContent=filtered.length ? filtered.length+' of '+records.length+' weapons · '+filtered.filter(w=>w.disputedFields.length).length+' with source conflicts' : 'No matching weapons. Clear filters or try a shorter name.';
  const frag=document.createDocumentFragment();
  for(const w of filtered){
   const tr=make('tr');
-  const name=make('th',w.name);name.scope='row';tr.append(name);
+  const name=make('th',w.name);name.scope='row';if(w.disputedFields.length)name.append(make('div','Disputed: '+w.disputedFields.join(' + ')));tr.append(name);
   tr.append(make('td',w.category),make('td',w.reference.weight),
    make('td',w.reference.attackAtPlusZero.join(' / ')),make('td',w.reference.critical),
    make('td',w.reference.scalingAtPlusZero.join(' / ')));
@@ -49,7 +52,9 @@ function render(){
     }
    }
   }else td.append(make('div','Reference only — not game verified'));
-  tr.append(td);frag.append(tr);
+  tr.append(td);
+  Array.from(tr.children).forEach((cell,i)=>{if(i)cell.dataset.label=labels[i];});
+  frag.append(tr);
  }
  tbody.replaceChildren(frag);
 }
@@ -67,6 +72,11 @@ Promise.all([
   counts.crosscheckedReferences+' second-source pages read; '+counts.sourceConflicts+' disputed weapons ('+
   counts.attackConflicts+' attack, '+counts.scalingConflicts+' scaling, '+counts.requirementConflicts+
   ' requirements); '+counts.thirdSourceFields+' field-level third references, not independently verified; 0 in-game verified.';
- render();search.disabled=false;
+ render();search.disabled=false;conflicts.disabled=false;reset.disabled=false;
 }).catch(error=>{status.textContent='SOURCE REFERENCE AUDIT BLOCKED: '+error.message;status.className='feedback bad';});
 search.disabled=true;search.addEventListener('input',render);
+
+conflicts.addEventListener('change',render);
+reset.addEventListener('click',()=>{
+ search.value='';conflicts.checked=false;render();search.focus();
+});

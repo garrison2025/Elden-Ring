@@ -3,7 +3,22 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Elden Ring Weapon Sources: 72 +0 References &amp; Conflicts</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css">
-</head><body>
+<style>
+.ref72-actions,.ref72-actions label{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;min-height:44px;margin:.5rem 0}
+.ref72-actions label{cursor:pointer}
+.ref72-actions input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+.ref72-actions button{min-height:44px}
+.ref72-list td a{display:block;margin:.4rem 0}
+@media(max-width:700px){
+.ref72-list .datatable,.ref72-list .datatable :is(tbody,tr,td,th){display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.ref72-list .datatable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ref72-list .datatable tbody tr{margin:0 0 1rem;border:1px solid #647482;border-radius:12px}
+.ref72-list .datatable tbody th{font-size:1.1rem;color:#f4d59d}
+.ref72-list .datatable tbody td::before{content:attr(data-label);display:block;color:#d4bb89;font-weight:600;margin-bottom:.3rem}
+.ref72-list .datatable td a{display:flex;align-items:center;min-height:44px}
+.ref72-actions button{width:100%}
+}
+</style></head><body>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="../"><span class="brand-mark" aria-hidden="true">✧</span><span class="brand-name">ELDEN RING <span class="gold">CALCULATOR</span></span></a>
 <nav class="nav"><a href="../weapon-database/">Weapon Database</a><a href="../validation-status/">Accuracy Record</a></nav></div></header>
 <main class="container">
@@ -15,11 +30,13 @@
 <section class="panel"><h2>Source-data audit</h2><p class="note" id="ref72-status" role="status" aria-live="polite">Loading 72 source references…</p>
 <p>Source context: <a href="https://www.tarnished.dev/weapon-calculator" rel="noopener noreferrer">Tarnished.dev weapon calculator (patch 1.17)</a> is a comparison target, not independent proof that its values are identical to Regulation 1.17.3. Factual candidates below are individually linked to <a href="https://eldenring.wiki.gg/wiki/Weapons" rel="noopener noreferrer">Eldenpedia</a>; all 72 have been crosschecked with separate individual pages on <a href="https://tarnished.app/weapons/buckler" rel="noopener noreferrer">Tarnished.app</a> (a different website from Tarnished.dev). Omitted scaling rows are <em>not</em> assumed to be proven absent; explicit <code>-</code> readings are shown only where a named Standard +0 source actually prints them, and fractional Base displays are not rounded up as game evidence.</p>
 <label class="field">Filter weapon names / class <input type="search" maxlength="100" id="ref72-search" placeholder="Try Buckler, Visage Shield, Greatshield…"></label>
-<div class="table-wrap"><table class="datatable"><thead><tr><th scope="col">Weapon</th><th scope="col">Class</th><th scope="col">Weight</th><th scope="col">+0 PHY/MAG/FIRE/LGT/HOLY</th><th scope="col">Critical</th><th scope="col">STR/DEX/INT/FAI/ARC scaling</th><th scope="col">Independent published reference</th><th scope="col">Evidence</th></tr></thead>
+<div class="ref72-actions"><label><input type="checkbox" id="ref72-disputed" disabled> Only show source conflicts</label><button class="btn alt" id="ref72-reset" type="button" disabled>Clear filters</button></div>
+<p id="ref72-count" role="status" aria-live="polite"></p>
+<div class="table-wrap ref72-list"><table class="datatable" aria-label="Weapon source comparisons"><thead><tr><th scope="col">Weapon</th><th scope="col">Class</th><th scope="col">Weight</th><th scope="col">+0 PHY/MAG/FIRE/LGT/HOLY</th><th scope="col">Critical</th><th scope="col">STR/DEX/INT/FAI/ARC scaling</th><th scope="col">Independent published reference</th><th scope="col">Evidence</th></tr></thead>
 <tbody id="ref72-rows"></tbody></table></div>
 </section>
 <section class="panel"><h2>When can I rely on a listed value?</h2>
 <p>Capture 20 currently disputed field checks locally at <a href="../game-evidence-queue/">Game-menu Evidence Collection</a>. Independent inspection of the actual current game client: game title-screen App/Regulation versions, uninfused +0 weapon detail panels, per-field comparison to source, and a reviewer decision. Source agreement is not a gameplay screenshot. Source-versus-source conflicts affect 8 weapons: 5 attack-vector disagreements, 3 initial-scaling disagreements and the Visage Shield Strength requirement disagreement. Buckler contributes to both attack and scaling conflicts. All 9 disputed fields now also have a named third published source. Agreement among webpages is not independent game verification and source histories may overlap. Erdtree Greatshield's third source even retains a pre-1.17 weight (13.5 versus 11.5), so do not trust its patch provenance automatically.</p>
-<p>Review source methodology in <a href="../validation-status/">Accuracy Record</a>. No external API, image upload, background monitoring, analytics or accounts.</p></section>
-</main><script type="module" src="../src/recovered-weapon-reference-app.mjs"></script>
+<p>Review source methodology in <a href="../validation-status/">Accuracy Record</a>. The comparison uses two local data files. Opening a source takes you to another website. See our <a href="../privacy/">privacy page</a> for information about advertising scripts.</p></section>
+</main><script type="module" src="../src/recovered-weapon-reference-app.mjs?v=20261222"></script>
 </body></html>
