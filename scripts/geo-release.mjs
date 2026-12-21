@@ -11,7 +11,7 @@ const tasks={
  'armor-optimizer':['How do I compare armor under a weight limit?','Lock the required slots, enter the maximum weight and choose a Poise or defense objective. Source coverage limits still apply.','equip-load-calculator','armor'],
  'spell-scaling-calculator':['How do I compare Sacred Seal scaling?','Compare two observed Incant Scaling readings or explicitly load the version-scoped source model. Scaling is not final damage.','spells','build-planner','spell-calculator']
 };
-const label=s=>s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const label=s=>({'weapon-ar-calculator':'Weapon AR Calculator','level-rune-calculator':'Level & Rune Calculator','weapon-compare':'Weapon Comparison','validation-status':'Accuracy & Sources'}[s]) || s.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
 export function addTaskLinks(html,slug){
  const task=tasks[slug];if(!task)return html;
  const [question,answer,...links]=task;

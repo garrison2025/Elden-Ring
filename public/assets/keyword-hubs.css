@@ -26,3 +26,8 @@
 .hub-compare-checkbox input:focus-visible{outline:2px solid #e9d09f;outline-offset:2px}
 .hub-plan a.btn{min-height:44px;display:inline-flex;align-items:center;margin-top:.65rem;white-space:normal;text-align:center}
 @media(max-width:600px){.hub-compare-bar button{flex:1 1 100%;width:100%}}
+
+.hub-footer-links nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.hub-footer-links nav a{box-sizing:border-box;display:flex;align-items:center;min-height:46px;padding:.7rem 1rem;border:1px solid #9c845a;border-radius:.65rem;color:#f4d59d;line-height:1.4;overflow-wrap:anywhere}
+.hub-footer-links nav a:is(:hover,:focus-visible){background:#25313b;outline:2px solid #f4d59d;outline-offset:2px}
+@media(max-width:600px){.hub-footer-links nav a{width:100%;white-space:normal}.hub-controls input,.hub-controls select,.hub-search input{font-size:16px;min-height:44px;box-sizing:border-box;max-width:100%}}

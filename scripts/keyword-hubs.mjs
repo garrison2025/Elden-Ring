@@ -278,6 +278,20 @@ const intentGuides=Object.freeze({
 
 const generators={'weapons':weaponBody,'armor':armorBody,'talismans':talismanBody,'spells':spellBody,'great-runes':runeBody,'builds':buildsBody,'spell-scaling-calculator':sealBody};
 const extras=[['weapons','Weapons'],['armor','Armor'],['talismans','Talismans'],['spells','Spells'],['great-runes','Great Runes'],['builds','Builds'],['spell-scaling-calculator','Seal Calculator']];
+const followUp = {
+  weapons: ['Will the weapon work with your stats?', 'First check the grip you plan to use. Once you meet the requirements, compare attack ratings with the same upgrade level and affinity.', ['weapon-requirements','Check one hand vs. two'], ['weapon-compare','Compare up to four weapons']],
+  armor: ['How much weight can you spend on armor?', 'Equip your weapons and talismans first. Use the remaining weight budget to find armor that meets your Poise goal without changing your roll.', ['equip-load-calculator','Find your roll limit'], ['armor-optimizer','Search armor combinations']],
+  talismans: ['Does swapping a talisman break your build?', 'Remove the old bonus from your stats before testing weapon requirements. If maximum load also changes, use the new maximum when checking your roll.', ['weapon-requirements','Check unboosted stats'], ['equip-load-calculator','Recheck your load']],
+  spells: ['What if the combo costs too much FP?', 'Try replacing the most expensive cast and compare damage per FP. For incantations, keep Faith and the spell fixed while comparing seals.', ['spell-calculator','Compare damage per FP'], ['spell-scaling-calculator','Compare Sacred Seals']],
+  'great-runes': ['Can you still use your gear after a death?', 'Turn off the Great Rune bonus above. Check the weapon that needs the most Strength or Dexterity, then check your roll with the lower maximum load.', ['weapon-requirements','Test requirements without the bonus'], ['equip-load-calculator','Check the new roll tier']],
+  builds: ['New character or rebirth?', 'A new character can save levels by choosing a different origin. For an existing character, keep your starting class and redistribute only the points you earned.', ['class-optimizer','Compare starting classes'], ['respec-planner','Reallocate at the same level']],
+  'spell-scaling-calculator': ['Does the higher scaling value help your spell?', 'Test the same incantation against the same defenses. Keep equipment bonuses fixed, then compare how many casts fit into your FP budget.', ['spell-calculator','Check incantation damage'], ['spells','Plan a casting sequence']]
+}
+function renderFollowUp(slug) {
+  const [heading,guide,...destinations]=followUp[slug]
+  return '<section class="panel hub-panel hub-footer-links"><h2>'+e(heading)+'</h2><p>'+e(guide)+'</p><nav aria-label="Next steps">'+destinations.map(([route,title])=>link('../'+route+'/',title)).join('')+'</nav></section>'
+}
+
 export function renderKeywordHub(slug,catalog){
  if(!HUB_ROUTES.includes(slug))throw Error('Unregistered keyword hub '+slug);
  const m=target[slug],prefix='../',body=generators[slug](catalog);
@@ -295,7 +309,7 @@ export function renderKeywordHub(slug,catalog){
  '<a class="header-status" href="../validation-status/"><span class="status-dot"></span> Accuracy record</a></div></header>'+
  '<main class="container hub-page"><nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../">Elden Ring Calculator</a></li><li aria-current="page">'+e(m.title)+'</li></ol></nav><section class="hero hub-hero"><div class="eyebrow">Source-attributed Elden Ring reference · browser-only</div><h1>'+e(m.h1)+'</h1><p>'+e(m.lead)+'</p><span class="pill">'+e(m.badge)+'</span></section>'+
  '<nav class="hub-anchor" aria-label="Related topic references">'+related+'</nav>'+body+renderDecision(slug)+(intentGuides[slug]?.()||'')+caveat+
- '<section class="panel hub-panel hub-footer-links"><h2>Next: use the right dedicated calculator</h2><p>'+link('../build-planner/','Build Calculator')+' · '+link('../weapon-database/','Weapon Database')+' · '+link('../armor-optimizer/','Armor Optimizer')+' · '+link('../equip-load-calculator/','Equip Load')+' · '+link('../validation-status/','Accuracy & Sources')+'</p></section></main>'+
+ renderFollowUp(slug)+'</main>'+ 
  '<footer class="site-footer"><div class="container footer-flex"><div><a class="footer-brand" href="../">✧ ELDEN RING CALCULATOR</a><p>Unofficial fan-made reference. Not affiliated with FromSoftware or Bandai Namco Entertainment.</p></div><div class="footer-links"><a href="../validation-status/">Accuracy &amp; sources</a><a href="../privacy/">Privacy</a><a href="../about/">About</a></div></div></footer>'+
  '<script type="module" src="../src/keyword-hubs-client.mjs"></script></body></html>';
 }
