@@ -56,17 +56,60 @@ export function answer(key,values) {
   return plans[key].result(numbers)
 }
 
+export function compareRows(key,values) {
+  const plan=plans[key]
+  if (!plan || values.length!==plan.fields.length) return []
+  const scale=key==='weapons'?10:1
+  if (values.some(v=>String(v).trim()===''||!Number.isInteger(Number(v)*scale)||v<0||v>99999)) return []
+  const [a,b,c,d,e]=values.map(Number)
+  if ((key==='weapons' && (!a || c>b)) || (key==='armor' && b>a) ||
+      (key==='talismans' && (!a || e>100)) || (key==='spells' && (!c || !d))) return []
+  switch (key) {
+    case 'weapons': return [['Before',b],['After',Math.round((b-c+d)*10)/10],['Heavy at',Math.round(a*70)/100]]
+    case 'armor': return [['Current Poise',a],['After swap',a-b+c],['Target',d]]
+    case 'talismans': return [['Extra HP gained',d],['Damage prevented',b*e/100]]
+    case 'spells': {
+      const spent=c+d ? Math.max(0,Math.floor((a-b-e)/(c+d)))*(c+d) : 0
+      return [['Available FP',a],['Opener',b],['Full combos',spent],['Reserved',e],['FP short for opener + reserve',Math.max(0,b+e-a)]].filter(([,v],i)=>i<4||v)
+    }
+    default: return []
+  }
+}
+
+function draw(box,key,values) {
+  const rows=compareRows(key,values)
+  const max=Math.max(1,...rows.map(row=>row[1]))
+  const chart=box.querySelector('[data-chart]')
+  chart.replaceChildren()
+  for (const [name,value] of rows) {
+    const label=document.createElement('label')
+    label.style.cssText='display:block;margin:.65rem 0;line-height:1.5'
+    label.textContent=name+' · '+value
+    const meter=document.createElement('meter')
+    meter.max=max
+    meter.value=value
+    meter.style.cssText='display:block;width:100%;height:1rem'
+    label.append(meter)
+    chart.append(label)
+  }
+}
+
 export function renderDecision(key) {
   const p=plans[key]
   if (!p?.fields) return ''
   const inputs=p.fields.map(([name,value])=>'<label>'+name+'<input type="number" min="0" max="99999" step="'+(key==='weapons'?'0.1':'1')+'" value="'+value+'"></label>').join('')
-  return '<section class="panel hub-panel" id="decision" data-decision="'+key+'"><h2>'+p.title+'</h2><p>'+p.intro+'</p><div class="hub-controls">'+inputs+'</div><p role="status" aria-live="polite">'+answer(key,p.fields.map(f=>f[1]))+'</p></section><script type="module" src="../src/gear-decisions.mjs"></script>'
+  return '<section class="panel hub-panel" id="decision" data-decision="'+key+'"><h2>'+p.title+'</h2><p>'+p.intro+'</p><div class="hub-controls">'+inputs+'</div><p role="status" aria-live="polite">'+answer(key,p.fields.map(f=>f[1]))+'</p><div data-chart></div></section><script type="module" src="../src/gear-decisions.mjs"></script>'
 }
 
 if (typeof document !== 'undefined') {
   const box=document.querySelector('[data-decision]')
   if (box) {
-    const refresh=()=>{ box.querySelector('[role="status"]').textContent=answer(box.dataset.decision,Array.from(box.querySelectorAll('input'),el=>el.value)) }
+    const refresh=()=>{
+      const values=Array.from(box.querySelectorAll('input'),el=>el.value)
+      box.querySelector('[role="status"]').textContent=answer(box.dataset.decision,values)
+      draw(box,box.dataset.decision,values)
+    }
+    window.addEventListener('pageshow',refresh)
     box.addEventListener('input',refresh)
     refresh()
   }
