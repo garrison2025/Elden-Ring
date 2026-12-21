@@ -951,3 +951,16 @@ body[data-page="respec"] .respec-helper-item,
 
 /* Keyword hub directory: content-first cards, no full-screen animation or external assets. */
 .hub-topic-directory{margin:3rem 0}.hub-topic-directory .section-head{margin-bottom:1rem}.hub-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hub-home-card{display:flex;flex-direction:column;min-height:145px;padding:20px 22px;text-decoration:none;border-color:#4d4b40;background:#1b2326;transition:border-color .16s,transform .16s}.hub-home-card strong{font-size:1.02rem;line-height:1.35;color:#f1d29e}.hub-home-card span{margin-top:12px;font-size:.84rem;line-height:1.6;color:#b9c4bf}.hub-home-card:hover{border-color:#e4bc7b}.hub-home-card:focus-visible{outline:2px solid #f1d29e;outline-offset:2px}@media(max-width:840px){.hub-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:570px){.hub-home-grid{grid-template-columns:1fr}.hub-home-card{min-height:110px;padding:18px}}@media(prefers-reduced-motion:reduce){.hub-home-card{transition:none}}
+
+.evidence-jumps{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.evidence-jumps a,.evidence-notes summary{display:flex;align-items:center;min-height:44px;padding:.65rem .9rem;border:1px solid #596570;border-radius:10px;color:#f2d39c;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+.evidence-notes{margin:1rem 0;text-align:left}
+.evidence-notes summary::before{content:"+";margin-right:.65rem}
+.evidence-notes[open] summary::before{content:"−"}
+:is(#four-engine-final-disposition,#tarnished-armor-568-double-read,#reg-seven-audit,#combat-data-audit-20261101,#ref72-search,#decision){scroll-margin-top:7rem}
+@media(max-width:600px){
+.evidence-jumps a,.home-end .hero-actions .btn{width:100%;white-space:normal;justify-content:center;min-height:46px}
+.home-end .hero-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.home-end .hero-actions .btn{margin:0}
+#decision .hub-controls input,#ref72-search{font-size:16px;min-height:44px;max-width:100%}
+}
