@@ -1,0 +1,59 @@
+name: Site regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/site-regression.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Repository checks
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee /tmp/check.log
+      - name: Production artifact
+        if: always()
+        run: |
+          CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
+          npm run verify:deployment
+          npm run audit:seo
+      - name: Mobile layout
+        if: always()
+        run: |
+          npm install --prefix "$RUNNER_TEMP" --no-save --ignore-scripts playwright-core@1.56.1
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory dist &
+          node <<'JS'
+          const { chromium } = require(process.env.RUNNER_TEMP+'/node_modules/playwright-core');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            try {
+              const routes=[...require('fs').readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+              if(routes.length!==29)throw Error('Unexpected route count '+routes.length);
+              let failures=[];
+              for(const width of [320,390]){
+                const page=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true});
+                await page.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:8080'?r.continue():r.abort());
+                page.on('pageerror',err=>failures.push([width,page.url(),err.message]));
+                for(const path of routes){
+                  const res=await page.goto('http://127.0.0.1:8080'+path);
+                  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+                  const result=await page.evaluate(()=>[document.documentElement.scrollWidth,document.querySelectorAll('h1').length]);
+                  if(!res.ok()||result[0]>width+1||result[1]!==1)failures.push([width,path,result]);
+                }
+                await page.close();
+              }
+              console.log('Mobile checks',routes.length*2,JSON.stringify(failures));
+              if(failures.length)process.exitCode=1;
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
