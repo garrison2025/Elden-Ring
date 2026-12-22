@@ -24,9 +24,11 @@ jobs:
       - name: Production artifact
         if: always()
         run: |
-          CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
+          export CF_PAGES=1 CF_PAGES_BRANCH=main
+          npm run build
           npm run verify:deployment
           npm run audit:seo
+          node scripts/audit-keyword-map.mjs
       - name: Mobile layout
         if: always()
         run: |

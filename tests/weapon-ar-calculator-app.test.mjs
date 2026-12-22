@@ -57,7 +57,8 @@ test('homepage, catalog and source navigation expose the simple AR mode without 
  const catalogScript=read('public/src/weapon-catalog-app.mjs');
  const navigation=read('scripts/navigation.mjs');
  assert.match(home,/href="weapon-ar-calculator\/"/);
- assert.match(home,/10 \/ WEAPON AR/);
+ assert.match(home,/href="weapon-ar-calculator\/"[^>]*>\s*<span class="tool-icon">11 \/ WEAPON AR<\/span>/);
+ assert.deepEqual([...home.matchAll(/<span class="tool-icon">(\d+) \/ /g)].map(m=>Number(m[1])),Array.from({length:12},(_,i)=>i+1));
  assert.match(home,/href="weapon-data-workbench\/"/);
  assert.match(catalog,/id="catalog-ar-source-link" href="\.\.\/weapon-ar-calculator\/"/);
  assert.match(catalogScript,/makeQuickArCalculatorUrl\(chosen\.name,arStats/);
