@@ -67,7 +67,7 @@
 <tbody id="damage-enemy-fields"></tbody></table></div>
 <button type="button" id="damage-reset-enemy" class="btn alt">Reset to fictional example</button>
 <div id="enemy-profile-library" class="decision-workspace" role="region" aria-labelledby="enemy-profile-title">
-<div class="eyebrow">Local data · no external requests</div><h3 id="enemy-profile-title">Enemy profiles &amp; damage-type weakness</h3>
+<div class="eyebrow">Enemy profiles · processed in your browser</div><h3 id="enemy-profile-title">Enemy profiles &amp; damage-type weakness</h3>
 <p>Use your own documented encounter data, including phase and journey. Import or export a JSON file; no named enemy defense values are invented. Compare all eight damage channels at equal AR to identify the highest modeled damage under the current inputs.</p>
 <p class="note">Also accepts the community <a href="https://github.com/kideuler/Elden-Ring-Calculator/blob/7eb16017c50831d685ac95f95b8daadd700fa6b3/data/bosses.json" rel="noopener noreferrer">84-encounter NG JSON format</a>. Obtain a local copy only if permitted by the source rights, then import it here. No automatic download or bundled copy. Only defense and damage negation are read; patch, phase-specific coverage and game-client accuracy are unverified.</p>
 <div class="decision-grid"><label class="field">Import local enemy profiles<input id="enemy-profile-file" type="file" accept=".json,application/json"></label><label class="field">Loaded encounter<select id="enemy-profile-select" disabled><option value="">Choose a profile</option></select></label></div>
@@ -555,7 +555,7 @@ My actual attack is Repeating Thrust, and I have confirmed the integer effective
 <p id="damage-evidence-feedback" class="note" role="status" aria-live="polite">Manual transcription only. No API, upload, account or persistent storage. A matching number does not prove accuracy.</p>
 <div id="damage-evidence-summary" class="note">No observed evidence compared.</div>
 <div class="table-wrap"><table class="datatable"><thead><tr><th>Landed hit</th><th>Move</th><th>Experimental prediction</th><th>Observed total</th><th>Observed − prediction</th><th>Phase</th></tr></thead><tbody id="damage-evidence-rows"></tbody></table></div>
-<p class="note"><strong>Release gate:</strong> exports are explicitly <code>UNREVIEWED-PLAYER-COMBAT-TRANSCRIPTION</code>, not approved fixtures. Original footage, game version, weapon stats, enemy state, actual hit count and damage readout must be independently checked before any result can be considered a verified game-client golden. Integer-rounded agreement is only a comparison statistic; exact model stage rounding and source eligibility are still unverified.</p>
+<p class="note"><strong>What your export means:</strong> The file is marked <code>UNREVIEWED-PLAYER-COMBAT-TRANSCRIPTION</code>. Keep the original footage so a reviewer can check the game version, weapon stats, enemy state, hit count and damage readout. Two results can round to the same integer even when the underlying calculations differ. A match alone cannot verify the game’s rounding rules.</p>
 </section>
 <section class="panel damage-evidence-recheck" id="damage-evidence-recheck-lab" aria-labelledby="damage-evidence-recheck-heading">
 <div class="eyebrow">Independent local recheck / unreviewed only</div>
